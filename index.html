@@ -3,30 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lumina Books — Plataforma de Aluguel de Livros</title>
-    <!-- Tailwind CSS -->
+    <title>Lumina Books — Demo de Aluguel por Prazo</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Fonte Inter e Merriweather (para o leitor estilo Kindle) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .reader-font {
-            font-family: 'Merriweather', serif;
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out;
-        }
+        body { font-family: 'Inter', sans-serif; }
+        .reader-font { font-family: 'Merriweather', serif; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Temas do Leitor */
         .theme-light { background-color: #ffffff; color: #1e293b; }
         .theme-sepia { background-color: #f4ecd8; color: #433422; }
         .theme-dark  { background-color: #0f172a; color: #e2e8f0; }
@@ -34,21 +24,19 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Cabeçalho / Navegação -->
+    <!-- Cabeçalho -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <!-- Logo -->
             <button onclick="switchTab('catalog')" class="flex items-center gap-2.5 text-left group">
                 <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm group-hover:bg-amber-700 transition">
                     <i data-lucide="book-open" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg block leading-none">Lumina<span class="text-amber-600">Books</span></span>
-                    <span class="text-[10px] font-medium text-slate-500 tracking-wide uppercase">Acervo Digital</span>
+                    <span class="text-[10px] font-medium text-slate-500 tracking-wide uppercase">Demo Prazo em Dias</span>
                 </div>
             </button>
 
-            <!-- Links de Navegação -->
             <nav class="flex items-center gap-1 sm:gap-2">
                 <button onclick="switchTab('catalog')" id="nav-catalog" class="px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white">
                     <i data-lucide="compass" class="w-4 h-4"></i>
@@ -57,7 +45,7 @@
                 <button onclick="switchTab('library')" id="nav-library" class="px-3 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
                     <i data-lucide="library" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Meus Livros</span>
-                    <span id="library-badge" class="ml-0.5 bg-amber-100 text-amber-800 text-xs font-semibold px-1.5 py-0.5 rounded-full">1</span>
+                    <span id="library-badge" class="ml-0.5 bg-amber-100 text-amber-800 text-xs font-semibold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
                 <button onclick="switchTab('admin')" id="nav-admin" class="px-3 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -74,20 +62,19 @@
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
 
-        <!-- TELA 1: CATÁLOGO / VITRINE -->
+        <!-- TELA 1: CATÁLOGO -->
         <section id="view-catalog" class="fade-in">
-            <!-- Hero Banner -->
             <div class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-6 sm:p-10 mb-8 shadow-lg">
                 <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-amber-500/20 blur-3xl"></div>
                 <div class="relative z-10 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-4">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Leitura estilo Kindle direto no navegador
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Acesso temporário com bloqueio automático
                     </span>
                     <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
-                        Alugue livros digitais com liberação instantânea via Pix.
+                        Alugue livros digitais por dias determinados via Pix.
                     </h1>
                     <p class="text-slate-300 text-sm sm:text-base mb-6">
-                        Escolha seu título, pague apenas pelo tempo que precisar ler e aproveite o leitor com modo noturno, sépia e ajuste de fonte.
+                        Demonstração interativa: alugue um título, veja a contagem de dias na estante e teste o bloqueio ao expirar o prazo.
                     </p>
                     <div class="flex flex-wrap gap-3">
                         <button onclick="document.getElementById('catalog-grid').scrollIntoView({behavior: 'smooth'})" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition shadow-sm">
@@ -100,11 +87,10 @@
                 </div>
             </div>
 
-            <!-- Cabeçalho da Lista -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <h2 class="text-xl font-bold text-slate-900">Catálogo Disponível</h2>
-                    <p class="text-sm text-slate-500">Todos os títulos incluem acesso imediato após a confirmação.</p>
+                    <p class="text-sm text-slate-500">Cada obra define quantos dias de leitura o cliente recebe.</p>
                 </div>
                 <div class="relative w-full sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -112,42 +98,39 @@
                 </div>
             </div>
 
-            <!-- Grade de Livros -->
-            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Preenchido via JavaScript -->
-            </div>
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
-        <!-- TELA 2: MEUS LIVROS (ESTANTE) -->
+        <!-- TELA 2: MEUS LIVROS -->
         <section id="view-library" class="hidden fade-in">
-            <div class="mb-6">
-                <h1 class="text-2xl font-bold text-slate-900">Meus Livros Alugados</h1>
-                <p class="text-sm text-slate-500">Clique em "Ler Agora" para abrir o leitor integrado estilo Kindle.</p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Meus Livros Alugados</h1>
+                    <p class="text-sm text-slate-500">Acesso controlado por data de expiração. Use "Simular Expiração" para demonstrar o bloqueio.</p>
+                </div>
+                <button onclick="resetDemoState()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition self-start sm:self-auto">
+                    Resetar Demo
+                </button>
             </div>
-            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Preenchido via JavaScript -->
-            </div>
+            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
-        <!-- TELA 3: PAINEL ADMIN (ÁREA DA AUTORA/CLIENTE) -->
+        <!-- TELA 3: PAINEL ADMIN -->
         <section id="view-admin" class="hidden fade-in">
-            <!-- Bloqueio de Segurança do Admin (Demo) -->
             <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 shadow-sm text-center my-8">
                 <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <i data-lucide="lock" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-xl font-bold text-slate-900 mb-1">Área Restrita da Autora</h1>
-                <p class="text-sm text-slate-500 mb-6">
-                    No site oficial, esta rota fica oculta e protegida por autenticação e regras no servidor (RLS).
-                </p>
+                <p class="text-sm text-slate-500 mb-6">Demonstração local do painel de publicação e métricas.</p>
                 <form onsubmit="handleAdminUnlock(event)" class="space-y-3 text-left">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail de Administradora</label>
                         <input type="email" id="admin-email" required value="autora@luminabooks.com.br" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Senha de Acesso <span class="text-slate-400 font-normal">(demo: 1234)</span></label>
-                        <input type="password" id="admin-password" required placeholder="••••" value="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Senha <span class="text-slate-400 font-normal">(demo: 1234)</span></label>
+                        <input type="password" id="admin-password" required value="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
                     </div>
                     <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
                         <i data-lucide="key-round" class="w-4 h-4"></i> Desbloquear Painel
@@ -156,7 +139,6 @@
             </div>
 
             <div id="admin-panel-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Coluna Esquerda: Formulário de Cadastro -->
                 <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
                     <div class="flex items-center justify-between gap-3 mb-6">
                         <div class="flex items-center gap-3">
@@ -165,7 +147,7 @@
                             </div>
                             <div>
                                 <h1 class="text-xl font-bold text-slate-900">Publicar Novo Livro</h1>
-                                <p class="text-sm text-slate-500">Área exclusiva para a autora cadastrar obras sem mexer no código.</p>
+                                <p class="text-sm text-slate-500">Define valor e quantidade de dias de acesso.</p>
                             </div>
                         </div>
                         <button onclick="lockAdmin()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1">
@@ -173,7 +155,7 @@
                         </button>
                     </div>
 
-                    <form id="admin-book-form" onsubmit="handlePublishBook(event)" class="space-y-4">
+                    <form onsubmit="handlePublishBook(event)" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Título do Livro</label>
@@ -188,7 +170,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
-                                <select id="book-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">
+                                <select id="book-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                                     <option value="Romance">Romance</option>
                                     <option value="Suspense">Suspense</option>
                                     <option value="Fantasia">Fantasia</option>
@@ -196,23 +178,18 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Valor do Aluguel (R$)</label>
-                                <input type="number" step="0.10" min="1" id="book-price" required value="9.90" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Valor (R$)</label>
+                                <input type="number" step="0.10" min="1" id="book-price" required value="9.90" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Prazo (Dias)</label>
-                                <input type="number" min="1" id="book-days" required value="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <input type="number" min="1" id="book-days" required value="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Sinopse Curta</label>
-                            <textarea id="book-synopsis" rows="3" required placeholder="Descreva a história para atrair os leitores..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
-                        </div>
-
-                        <div class="p-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-center">
-                            <i data-lucide="file-text" class="w-6 h-6 text-slate-400 mx-auto mb-1"></i>
-                            <p class="text-xs font-medium text-slate-600">No sistema oficial, aqui você seleciona a <strong>Capa (JPG/PNG)</strong> e o arquivo <strong>EPUB/PDF</strong> direto para o Supabase Storage.</p>
+                            <textarea id="book-synopsis" rows="3" required placeholder="Descreva a história..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
                         </div>
 
                         <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2">
@@ -221,42 +198,32 @@
                     </form>
                 </div>
 
-                <!-- Coluna Direita: Resumo de Vendas -->
                 <div class="space-y-6">
                     <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-sm">
                         <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-4">Resumo Financeiro (Demo)</h2>
                         <div class="space-y-4">
                             <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
                                 <span class="text-xs text-slate-400 block">Receita de Aluguéis</span>
-                                <span id="stat-revenue" class="text-2xl font-extrabold text-amber-400">R$ 9,90</span>
+                                <span id="stat-revenue" class="text-2xl font-extrabold text-amber-400">R$ 0,00</span>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
                                     <span class="text-xs text-slate-400 block">Livros Ativos</span>
-                                    <span id="stat-books" class="text-xl font-bold text-white">3</span>
+                                    <span id="stat-books" class="text-xl font-bold text-white">0</span>
                                 </div>
                                 <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
                                     <span class="text-xs text-slate-400 block">Aluguéis</span>
-                                    <span id="stat-rentals" class="text-xl font-bold text-emerald-400">1</span>
+                                    <span id="stat-rentals" class="text-xl font-bold text-emerald-400">0</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
-                            <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i> Automação Ativa
-                        </h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Na versão oficial, o pagamento via <strong>Mercado Pago / Asaas</strong> aciona um webhook na Vercel que libera o livro automaticamente no banco e bloqueia quando o prazo vence.
-                        </p>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- MODAL DE LOGIN / CADASTRO DO LEITOR -->
+    <!-- MODAL AUTH -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
             <div class="flex items-start justify-between mb-4">
@@ -264,41 +231,37 @@
                     <span class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Conta do Leitor</span>
                     <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900 mt-0.5">Entrar na sua estante</h3>
                 </div>
-                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Abas Entrar / Criar Conta -->
             <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
-                <button type="button" onclick="setAuthMode('login')" id="tab-auth-login" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Entrar</button>
-                <button type="button" onclick="setAuthMode('register')" id="tab-auth-register" class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Criar Conta</button>
+                <button type="button" onclick="setAuthMode('login')" id="tab-auth-login" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Entrar</button>
+                <button type="button" onclick="setAuthMode('register')" id="tab-auth-register" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Criar Conta</button>
             </div>
 
-            <form id="auth-form" onsubmit="handleUserAuth(event)" class="space-y-3">
+            <form onsubmit="handleUserAuth(event)" class="space-y-3">
                 <div id="auth-name-field" class="hidden">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Seu Nome</label>
-                    <input type="text" id="auth-name" placeholder="Ex: Maria Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <input type="text" id="auth-name" placeholder="Ex: Maria Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
-                    <input type="email" id="auth-email" required placeholder="voce@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <input type="email" id="auth-email" required placeholder="voce@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
-                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition shadow-sm mt-2">
                     Entrar na Conta
                 </button>
             </form>
-            <p class="text-[11px] text-slate-500 text-center mt-4">
-                No projeto oficial, o cadastro e a senha são gerenciados com criptografia pelo <strong>Supabase Auth</strong>.
-            </p>
         </div>
     </div>
 
-    <!-- MODAL DE CHECKOUT PIX AUTOMÁTICO -->
+    <!-- MODAL CHECKOUT PIX -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
             <div class="flex items-start justify-between mb-4">
@@ -306,7 +269,7 @@
                     <span class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Checkout Pix Instantâneo</span>
                     <h3 id="checkout-title" class="text-lg font-bold text-slate-900 mt-0.5">Alugar Livro</h3>
                 </div>
-                <button onclick="closeCheckout()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                <button onclick="closeCheckout()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -322,14 +285,11 @@
                 </div>
             </div>
 
-            <!-- QR Code Pix Simulado -->
             <div class="flex flex-col items-center justify-center p-5 rounded-2xl border border-slate-200 bg-white mb-5">
                 <div class="w-36 h-36 bg-slate-900 rounded-xl p-3 flex items-center justify-center mb-3">
                     <i data-lucide="qr-code" class="w-full h-full text-white"></i>
                 </div>
-                <p class="text-xs text-slate-500 text-center">
-                    Escaneie o QR Code ou clique abaixo para simular a aprovação automática do webhook.
-                </p>
+                <p class="text-xs text-slate-500 text-center">Simulação de aprovação automática via webhook.</p>
             </div>
 
             <button onclick="confirmSimulatedPayment()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2">
@@ -338,52 +298,45 @@
         </div>
     </div>
 
-    <!-- MODAL DO LEITOR ESTILO KINDLE -->
+    <!-- MODAL LEITOR -->
     <div id="reader-modal" class="fixed inset-0 z-50 hidden flex flex-col theme-sepia transition-colors duration-200">
-        <!-- Barra Superior do Leitor -->
         <div class="h-14 px-4 sm:px-6 border-b border-black/10 flex items-center justify-between gap-4 shrink-0">
-            <button onclick="closeReader()" class="px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-black/5 flex items-center gap-1.5 transition">
+            <button onclick="closeReader()" class="px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-black/5 flex items-center gap-1.5">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
             </button>
             <div class="text-center truncate">
-                <h3 id="reader-book-title" class="text-sm font-bold truncate">Título do Livro</h3>
+                <h3 id="reader-book-title" class="text-sm font-bold truncate">Título</h3>
                 <span id="reader-book-author" class="text-[11px] opacity-70 block">Autor</span>
             </div>
-            <!-- Controles de Fonte e Tema -->
             <div class="flex items-center gap-1.5">
-                <button onclick="changeFontSize(-2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-xs flex items-center justify-center" title="Diminuir fonte">A-</button>
-                <button onclick="changeFontSize(2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-sm flex items-center justify-center" title="Aumentar fonte">A+</button>
+                <button onclick="changeFontSize(-2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-xs">A-</button>
+                <button onclick="changeFontSize(2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-sm">A+</button>
                 <div class="h-5 w-px bg-black/10 mx-1"></div>
-                <button onclick="setReaderTheme('theme-light')" class="w-6 h-6 rounded-full bg-white border border-slate-300 shadow-sm" title="Modo Claro"></button>
-                <button onclick="setReaderTheme('theme-sepia')" class="w-6 h-6 rounded-full bg-[#f4ecd8] border border-amber-300 shadow-sm" title="Modo Sépia"></button>
-                <button onclick="setReaderTheme('theme-dark')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-600 shadow-sm" title="Modo Noturno"></button>
+                <button onclick="setReaderTheme('theme-light')" class="w-6 h-6 rounded-full bg-white border border-slate-300"></button>
+                <button onclick="setReaderTheme('theme-sepia')" class="w-6 h-6 rounded-full bg-[#f4ecd8] border border-amber-300"></button>
+                <button onclick="setReaderTheme('theme-dark')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-600"></button>
             </div>
         </div>
-
-        <!-- Área de Texto -->
         <div class="flex-1 overflow-y-auto px-6 py-10 sm:py-14">
-            <article id="reader-content" class="reader-font max-w-2xl mx-auto leading-relaxed space-y-6" style="font-size: 18px;">
-                <!-- Preenchido via JavaScript -->
-            </article>
+            <article id="reader-content" class="reader-font max-w-2xl mx-auto leading-relaxed space-y-6" style="font-size: 18px;"></article>
         </div>
-
-        <!-- Barra Inferior de Progresso -->
         <div class="h-12 px-6 border-t border-black/10 flex items-center justify-between text-xs opacity-75 shrink-0">
             <span>Capítulo 1 — Amostra do Leitor Integrado</span>
-            <span id="reader-expiry-label">Acesso válido por 7 dias</span>
+            <span id="reader-expiry-label"></span>
         </div>
     </div>
 
-    <!-- Toast de Notificação -->
+    <!-- TOAST -->
     <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 fade-in">
         <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
         <span id="toast-message"></span>
     </div>
 
-    <!-- JavaScript da Aplicação -->
     <script>
-        // Dados iniciais (mock) para demonstração
-        const books = [
+        const STORAGE_KEY = "lumina_demo_state_v1";
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        const defaultBooks = [
             {
                 id: 1,
                 title: "A Casa na Colina de Vidro",
@@ -394,9 +347,9 @@
                 coverColor: "from-slate-800 to-slate-950",
                 synopsis: "Quando herda uma antiga residência no litoral, Helena descobre diários escondidos que revelam um segredo de trinta anos.",
                 sampleText: [
-                    "A neblina daquela manhã parecia ter vontade própria, deslizando pelas janelas altas da sala de estar como se procurasse algo perdido no tempo. Helena segurou a xícara de café quente entre as mãos e observou o jardim abandonado.",
-                    "A chave de latão que encontrara dentro do relógio de parede não abria nenhuma porta do térreo. Seu avô sempre fora meticuloso com suas anotações, mas naquela última página do caderno de couro havia apenas uma frase: 'Nem tudo que reflete a luz é transparente.'",
-                    "Ao subir os degraus de madeira que rangiam suavemente sob seus pés, ela sentiu que a casa não estava realmente vazia — ela apenas guardava silêncio há tempo demais."
+                    "A neblina daquela manhã parecia ter vontade própria, deslizando pelas janelas altas da sala de estar como se procurasse algo perdido no tempo.",
+                    "A chave de latão que encontrara dentro do relógio de parede não abria nenhuma porta do térreo.",
+                    "Ao subir os degraus de madeira, ela sentiu que a casa guardava silêncio há tempo demais."
                 ]
             },
             {
@@ -407,11 +360,10 @@
                 price: 12.90,
                 days: 15,
                 coverColor: "from-amber-700 to-orange-950",
-                synopsis: "Entre livrarias antigas e bondes amarelos, dois desconhecidos trocam bilhetes dentro de livros usados sem nunca revelar seus nomes.",
+                synopsis: "Entre livrarias antigas e bondes amarelos, dois desconhecidos trocam bilhetes dentro de livros usados.",
                 sampleText: [
-                    "O primeiro bilhete caiu de uma edição gasta de Fernando Pessoa na terça-feira chuvosa. Era escrito a lápis, com uma caligrafia apressada, mas incrivelmente gentil.",
-                    "'Se você comprou este livro porque também sente que alguns dias merecem uma trilha sonora de chuva, deixe uma resposta na página 42 da próxima edição que devolver ao sebo.'",
-                    "No sábado seguinte, mesmo sem saber quem leria aquelas palavras, ele voltou à Rua do Carmo com um envelope dobrado cuidadosamente dentro do bolso do casaco."
+                    "O primeiro bilhete caiu de uma edição gasta de Fernando Pessoa na terça-feira chuvosa.",
+                    "Se você também sente que alguns dias merecem chuva, deixe uma resposta na página 42."
                 ]
             },
             {
@@ -422,296 +374,361 @@
                 price: 14.90,
                 days: 30,
                 coverColor: "from-emerald-700 to-teal-950",
-                synopsis: "Um guia prático e direto para construir rotina criativa, eliminar distrações digitais e tirar projetos do papel.",
+                synopsis: "Um guia prático para construir rotina criativa e eliminar distrações digitais.",
                 sampleText: [
-                    "A produtividade real não nasce de agendas lotadas, mas da clareza sobre o que merece o seu silêncio na primeira hora da manhã.",
-                    "Quando você reduz o número de decisões triviais logo ao acordar, preserva energia mental exatamente para o trabalho que exige profundidade, criatividade e coragem.",
-                    "Nos próximos capítulos, vamos construir um ambiente onde começar a tarefa mais importante do dia se torna o caminho de menor resistência."
+                    "A produtividade real não nasce de agendas lotadas, mas da clareza sobre o que merece o seu silêncio."
                 ]
             }
         ];
 
-        // Livros já alugados inicialmente (id: prazo)
-        const rentedBooks = {
-            1: { expiresAt: "7 dias restantes" }
-        };
+        function createInitialState() {
+            const now = Date.now();
+            return {
+                books: defaultBooks,
+                rentals: {
+                    1: { expiresAt: now + 7 * DAY_MS, daysGranted: 7, rentalsCount: 1 }
+                },
+                totalRevenue: 9.90,
+                isAdminUnlocked: false,
+                currentUser: null
+            };
+        }
 
+        let state = loadState();
         let selectedBookId = null;
         let currentFontSize = 18;
-        let totalRevenue = 9.90;
-        let isAdminUnlocked = false;
-        let currentUser = null;
         let authMode = 'login';
 
-        // Inicialização
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return createInitialState();
+                return JSON.parse(raw);
+            } catch {
+                return createInitialState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function resetDemoState() {
+            state = createInitialState();
+            saveState();
+            renderCatalog();
+            renderLibrary();
+            updateStats();
+            showToast("Demonstração resetada.");
+        }
+
+        function getRentalStatus(bookId) {
+            const rental = state.rentals[bookId];
+            if (!rental) return { status: "none", label: "Não alugado", daysLeft: 0 };
+            const diffMs = rental.expiresAt - Date.now();
+            if (diffMs <= 0) {
+                return { status: "expired", label: "Acesso expirado", daysLeft: 0, expiresAt: rental.expiresAt };
+            }
+            const daysLeft = Math.max(1, Math.ceil(diffMs / DAY_MS));
+            return {
+                status: "active",
+                label: `${daysLeft} ${daysLeft === 1 ? "dia restante" : "dias restantes"}`,
+                daysLeft,
+                expiresAt: rental.expiresAt
+            };
+        }
+
+        function formatBRL(value) {
+            return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        }
+
+        function formatDateBR(ts) {
+            return new Date(ts).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
             renderCatalog();
             renderLibrary();
             updateStats();
+            syncAuthUI();
+            syncAdminUI();
         });
 
-        // Autenticação do Leitor (Simulação)
-        function openAuthModal() {
-            if (currentUser) {
-                showToast(`Você está logado(a) como ${currentUser.name} (${currentUser.email}).`);
-                return;
-            }
-            document.getElementById('auth-modal').classList.remove('hidden');
-        }
-
-        function closeAuthModal() {
-            document.getElementById('auth-modal').classList.add('hidden');
-        }
-
-        function setAuthMode(mode) {
-            authMode = mode;
-            const isRegister = mode === 'register';
-            document.getElementById('auth-name-field').classList.toggle('hidden', !isRegister);
-            document.getElementById('auth-modal-title').textContent = isRegister ? 'Criar conta de leitor' : 'Entrar na sua estante';
-            document.getElementById('auth-submit-btn').textContent = isRegister ? 'Cadastrar e Entrar' : 'Entrar na Conta';
-
-            const loginTab = document.getElementById('tab-auth-login');
-            const regTab = document.getElementById('tab-auth-register');
-            if (isRegister) {
-                regTab.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-                loginTab.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-            } else {
-                loginTab.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-                regTab.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-            }
-        }
-
-        function handleUserAuth(event) {
-            event.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const nameInput = document.getElementById('auth-name').value.trim();
-            const name = authMode === 'register' && nameInput ? nameInput : email.split('@')[0];
-
-            currentUser = { name, email };
-            document.getElementById('auth-btn-text').textContent = name;
-            document.getElementById('nav-auth').classList.remove('bg-amber-600', 'hover:bg-amber-700');
-            document.getElementById('nav-auth').classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-            closeAuthModal();
-            showToast(authMode === 'register' ? `Conta criada! Bem-vindo(a), ${name}.` : `Login realizado! Bem-vindo(a), ${name}.`);
-        }
-
-        // Trava de Segurança do Painel Admin (Simulação)
-        function handleAdminUnlock(event) {
-            event.preventDefault();
-            const pwd = document.getElementById('admin-password').value;
-            if (pwd === '1234') {
-                isAdminUnlocked = true;
-                document.getElementById('admin-lock-screen').classList.add('hidden');
-                document.getElementById('admin-panel-content').classList.remove('hidden');
-                showToast('Painel Administrativo desbloqueado.');
-            } else {
-                showToast('Senha incorreta. Para a demo, use: 1234');
-            }
-        }
-
-        function lockAdmin() {
-            isAdminUnlocked = false;
-            document.getElementById('admin-panel-content').classList.add('hidden');
-            document.getElementById('admin-lock-screen').classList.remove('hidden');
-            showToast('Painel Administrativo bloqueado.');
-        }
-
-        // Alternar entre telas (Catálogo, Meus Livros, Painel Admin)
         function switchTab(tab) {
-            ['catalog', 'library', 'admin'].forEach(id => {
-                document.getElementById(`view-${id}`).classList.add('hidden');
-                const navBtn = document.getElementById(`nav-${id}`);
-                navBtn.className = "px-3 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100";
+            ["catalog", "library", "admin"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle("hidden", v !== tab);
+                const nav = document.getElementById(`nav-${v}`);
+                nav.className = v === tab
+                    ? "px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white"
+                    : "px-3 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100";
             });
-            document.getElementById(`view-${tab}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`nav-${tab}`);
-            activeBtn.className = "px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white";
+            if (tab === "library") renderLibrary();
+            if (tab === "admin") updateStats();
             lucide.createIcons();
         }
 
-        // Renderizar Catálogo
         function renderCatalog() {
-            const query = (document.getElementById('search-input')?.value || '').toLowerCase();
-            const grid = document.getElementById('catalog-grid');
-            const filtered = books.filter(b =>
-                b.title.toLowerCase().includes(query) ||
-                b.author.toLowerCase().includes(query) ||
-                b.category.toLowerCase().includes(query)
+            const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
+            const grid = document.getElementById("catalog-grid");
+            const filtered = state.books.filter(b =>
+                b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
             );
 
             grid.innerHTML = filtered.map(book => {
-                const isRented = Boolean(rentedBooks[book.id]);
+                const rental = getRentalStatus(book.id);
+                let actionBtn = "";
+                if (rental.status === "active") {
+                    actionBtn = `<button onclick="openReader(${book.id})" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Ler Agora (${rental.label})</button>`;
+                } else if (rental.status === "expired") {
+                    actionBtn = `<button onclick="openCheckout(${book.id})" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">Renovar Acesso (${formatBRL(book.price)})</button>`;
+                } else {
+                    actionBtn = `<button onclick="openCheckout(${book.id})" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Alugar por ${book.days} dias · ${formatBRL(book.price)}</button>`;
+                }
+
                 return `
-                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                        <!-- Capa Estilizada -->
-                        <div class="h-44 bg-gradient-to-br ${book.coverColor} p-5 flex flex-col justify-between text-white relative">
-                            <span class="self-start px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-semibold">${book.category}</span>
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="h-40 bg-gradient-to-br ${book.coverColor} p-5 text-white flex flex-col justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full self-start">${book.category}</span>
                             <div>
-                                <h3 class="font-bold text-lg leading-snug line-clamp-2">${book.title}</h3>
-                                <p class="text-xs text-white/75 mt-1">${book.author}</p>
+                                <h3 class="font-bold text-lg leading-snug">${book.title}</h3>
+                                <p class="text-xs text-white/80">${book.author}</p>
                             </div>
                         </div>
-                        <!-- Corpo do Card -->
                         <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                            <p class="text-sm text-slate-600 line-clamp-3">${book.synopsis}</p>
-                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block">${book.days} dias de acesso</span>
-                                    <span class="text-lg font-extrabold text-slate-900">R$ ${book.price.toFixed(2).replace('.', ',')}</span>
-                                </div>
-                                ${isRented ? `
-                                    <button onclick="openReader(${book.id})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5">
-                                        <i data-lucide="book-open" class="w-4 h-4"></i> Ler Agora
-                                    </button>
-                                ` : `
-                                    <button onclick="openCheckout(${book.id})" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">
-                                        Alugar
-                                    </button>
-                                `}
-                            </div>
+                            <p class="text-sm text-slate-600">${book.synopsis}</p>
+                            ${actionBtn}
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join("");
             lucide.createIcons();
         }
 
-        // Renderizar Estante (Meus Livros)
         function renderLibrary() {
-            const grid = document.getElementById('library-grid');
-            const myBooks = books.filter(b => rentedBooks[b.id]);
+            const grid = document.getElementById("library-grid");
+            const ids = Object.keys(state.rentals).map(Number);
+            document.getElementById("library-badge").textContent = ids.length;
 
-            if (myBooks.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200"><p class="text-slate-500 text-sm">Você ainda não alugou nenhum livro.</p></div>`;
+            if (!ids.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-10 text-center text-sm text-slate-500">Nenhum livro alugado ainda.</div>`;
                 return;
             }
 
-            grid.innerHTML = myBooks.map(book => `
-                <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
-                    <div class="h-36 bg-gradient-to-br ${book.coverColor} p-5 flex flex-col justify-between text-white">
-                        <span class="self-start px-2.5 py-1 rounded-full bg-emerald-500/30 text-emerald-100 text-[11px] font-semibold">Liberado • ${rentedBooks[book.id].expiresAt}</span>
+            grid.innerHTML = ids.map(id => {
+                const book = state.books.find(b => b.id === id);
+                if (!book) return "";
+                const r = getRentalStatus(id);
+                const isExpired = r.status === "expired";
+
+                return `
+                    <div class="bg-white rounded-3xl border ${isExpired ? "border-rose-200" : "border-slate-200"} p-5 shadow-sm flex flex-col justify-between gap-4">
                         <div>
-                            <h3 class="font-bold text-base leading-snug">${book.title}</h3>
-                            <p class="text-xs text-white/75">${book.author}</p>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${isExpired ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
+                                    ${isExpired ? "Expirado" : r.label}
+                                </span>
+                                <span class="text-[11px] text-slate-400">Vence em ${formatDateBR(state.rentals[id].expiresAt)}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base">${book.title}</h3>
+                            <p class="text-xs text-slate-500">${book.author}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            ${isExpired
+                                ? `<button onclick="openCheckout(${book.id})" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">Renovar por ${book.days} dias (${formatBRL(book.price)})</button>`
+                                : `<button onclick="openReader(${book.id})" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Ler Agora</button>`
+                            }
+                            ${!isExpired
+                                ? `<button onclick="simulateExpire(${book.id})" class="w-full py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold transition">Simular Expiração (Demo)</button>`
+                                : ""
+                            }
                         </div>
                     </div>
-                    <div class="p-5 mt-auto">
-                        <button onclick="openReader(${book.id})" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-                            <i data-lucide="book-open-check" class="w-4 h-4"></i> Abrir Leitor Kindle
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join("");
+        }
+
+        function simulateExpire(bookId) {
+            if (!state.rentals[bookId]) return;
+            state.rentals[bookId].expiresAt = Date.now() - 1000;
+            saveState();
+            renderLibrary();
+            renderCatalog();
+            showToast("Prazo encerrado: o acesso ao livro foi bloqueado.");
+        }
+
+        function openCheckout(bookId) {
+            const book = state.books.find(b => b.id === bookId);
+            if (!book) return;
+            selectedBookId = bookId;
+            document.getElementById("checkout-title").textContent = book.title;
+            document.getElementById("checkout-days").textContent = `${book.days} dias`;
+            document.getElementById("checkout-price").textContent = formatBRL(book.price);
+            document.getElementById("checkout-modal").classList.remove("hidden");
             lucide.createIcons();
         }
 
-        // Abrir / Fechar Checkout Pix
-        function openCheckout(bookId) {
-            selectedBookId = bookId;
-            const book = books.find(b => b.id === bookId);
-            document.getElementById('checkout-title').textContent = `Alugar: ${book.title}`;
-            document.getElementById('checkout-days').textContent = `${book.days} dias`;
-            document.getElementById('checkout-price').textContent = `R$ ${book.price.toFixed(2).replace('.', ',')}`;
-            document.getElementById('checkout-modal').classList.remove('hidden');
-        }
-
         function closeCheckout() {
-            document.getElementById('checkout-modal').classList.add('hidden');
+            document.getElementById("checkout-modal").classList.add("hidden");
+            selectedBookId = null;
         }
 
         function confirmSimulatedPayment() {
-            const book = books.find(b => b.id === selectedBookId);
-            rentedBooks[book.id] = { expiresAt: `${book.days} dias restantes` };
-            totalRevenue += book.price;
+            const book = state.books.find(b => b.id === selectedBookId);
+            if (!book) return;
+            const now = Date.now();
+            const currentExp = state.rentals[book.id]?.expiresAt;
+            const baseTime = currentExp && currentExp > now ? currentExp : now;
+
+            state.rentals[book.id] = {
+                expiresAt: baseTime + book.days * DAY_MS,
+                daysGranted: book.days,
+                rentalsCount: (state.rentals[book.id]?.rentalsCount || 0) + 1
+            };
+            state.totalRevenue += book.price;
+            saveState();
             closeCheckout();
+            updateStats();
             renderCatalog();
             renderLibrary();
-            updateStats();
-            showToast(`Pagamento aprovado! "${book.title}" liberado em Meus Livros.`);
+            switchTab("library");
+            showToast(`Acesso liberado por +${book.days} dias!`);
         }
 
-        // Leitor estilo Kindle
         function openReader(bookId) {
-            const book = books.find(b => b.id === bookId);
-            document.getElementById('reader-book-title').textContent = book.title;
-            document.getElementById('reader-book-author').textContent = book.author;
-            document.getElementById('reader-expiry-label').textContent = `Acesso ativo: ${rentedBooks[book.id].expiresAt}`;
-
-            const contentEl = document.getElementById('reader-content');
-            contentEl.innerHTML = `
-                <h2 class="text-2xl font-bold mb-6">${book.title}</h2>
-                ${book.sampleText.map(p => `<p>${p}</p>`).join('')}
-                <p class="opacity-60 italic text-sm pt-6 border-t border-black/10">Fim da prévia de demonstração. Na versão oficial, o livro completo em EPUB ou PDF é carregado aqui de forma segura.</p>
-            `;
-            document.getElementById('reader-modal').classList.remove('hidden');
+            const status = getRentalStatus(bookId);
+            if (status.status !== "active") {
+                showToast("Seu acesso expirou. Renove para continuar lendo.");
+                renderLibrary();
+                return;
+            }
+            const book = state.books.find(b => b.id === bookId);
+            if (!book) return;
+            document.getElementById("reader-book-title").textContent = book.title;
+            document.getElementById("reader-book-author").textContent = book.author;
+            document.getElementById("reader-expiry-label").textContent = `${status.label} · Vence em ${formatDateBR(status.expiresAt)}`;
+            document.getElementById("reader-content").innerHTML = book.sampleText.map(p => `<p>${p}</p>`).join("");
+            document.getElementById("reader-modal").classList.remove("hidden");
         }
 
         function closeReader() {
-            document.getElementById('reader-modal').classList.add('hidden');
+            document.getElementById("reader-modal").classList.add("hidden");
         }
 
         function changeFontSize(delta) {
             currentFontSize = Math.min(28, Math.max(14, currentFontSize + delta));
-            document.getElementById('reader-content').style.fontSize = `${currentFontSize}px`;
+            document.getElementById("reader-content").style.fontSize = `${currentFontSize}px`;
         }
 
         function setReaderTheme(themeClass) {
-            const modal = document.getElementById('reader-modal');
-            modal.classList.remove('theme-light', 'theme-sepia', 'theme-dark');
+            const modal = document.getElementById("reader-modal");
+            modal.classList.remove("theme-light", "theme-sepia", "theme-dark");
             modal.classList.add(themeClass);
         }
 
-        // Publicar Novo Livro no Painel Admin
-        function handlePublishBook(event) {
-            event.preventDefault();
-            const title = document.getElementById('book-title').value.trim();
-            const author = document.getElementById('book-author').value.trim();
-            const category = document.getElementById('book-category').value;
-            const price = parseFloat(document.getElementById('book-price').value);
-            const days = parseInt(document.getElementById('book-days').value, 10);
-            const synopsis = document.getElementById('book-synopsis').value.trim();
+        function openAuthModal() {
+            if (state.currentUser) {
+                showToast(`Logado como ${state.currentUser.name} (${state.currentUser.email}).`);
+                return;
+            }
+            document.getElementById("auth-modal").classList.remove("hidden");
+        }
 
-            const palettes = ["from-indigo-800 to-slate-950", "from-rose-800 to-slate-950", "from-sky-800 to-slate-950"];
+        function closeAuthModal() {
+            document.getElementById("auth-modal").classList.add("hidden");
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isRegister = mode === "register";
+            document.getElementById("auth-name-field").classList.toggle("hidden", !isRegister);
+            document.getElementById("auth-modal-title").textContent = isRegister ? "Criar conta de leitor" : "Entrar na sua estante";
+            document.getElementById("auth-submit-btn").textContent = isRegister ? "Cadastrar e Entrar" : "Entrar na Conta";
+        }
+
+        function handleUserAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById("auth-email").value.trim();
+            const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0];
+            state.currentUser = { name, email };
+            saveState();
+            syncAuthUI();
+            closeAuthModal();
+            showToast(`Bem-vindo(a), ${name}!`);
+        }
+
+        function syncAuthUI() {
+            const el = document.getElementById("auth-btn-text");
+            if (state.currentUser) {
+                el.textContent = state.currentUser.name.split(" ")[0];
+            }
+        }
+
+        function handleAdminUnlock(e) {
+            e.preventDefault();
+            const pass = document.getElementById("admin-password").value;
+            if (pass !== "1234") {
+                showToast("Senha inválida (use 1234 na demo).");
+                return;
+            }
+            state.isAdminUnlocked = true;
+            saveState();
+            syncAdminUI();
+            updateStats();
+        }
+
+        function lockAdmin() {
+            state.isAdminUnlocked = false;
+            saveState();
+            syncAdminUI();
+        }
+
+        function syncAdminUI() {
+            document.getElementById("admin-lock-screen").classList.toggle("hidden", state.isAdminUnlocked);
+            document.getElementById("admin-panel-content").classList.toggle("hidden", !state.isAdminUnlocked);
+        }
+
+        function handlePublishBook(e) {
+            e.preventDefault();
             const newBook = {
                 id: Date.now(),
-                title,
-                author,
-                category,
-                price,
-                days,
-                coverColor: palettes[Math.floor(Math.random() * palettes.length)],
-                synopsis,
+                title: document.getElementById("book-title").value.trim(),
+                author: document.getElementById("book-author").value.trim(),
+                category: document.getElementById("book-category").value,
+                price: parseFloat(document.getElementById("book-price").value),
+                days: parseInt(document.getElementById("book-days").value, 10),
+                coverColor: "from-indigo-800 to-slate-950",
+                synopsis: document.getElementById("book-synopsis").value.trim(),
                 sampleText: [
-                    synopsis,
-                    "Este é um exemplo de capítulo carregado automaticamente após o cadastro no painel administrativo."
+                    "Capítulo 1 — Prévia publicada diretamente pelo Painel Admin da autora.",
+                    "Na versão oficial, o arquivo EPUB/PDF fica protegido no Storage e só é entregue após validação do prazo."
                 ]
             };
-
-            books.unshift(newBook);
-            document.getElementById('admin-book-form').reset();
-            renderCatalog();
+            state.books.unshift(newBook);
+            saveState();
+            e.target.reset();
             updateStats();
-            showToast(`Livro "${title}" publicado com sucesso na vitrine!`);
+            renderCatalog();
+            switchTab("catalog");
+            showToast(`"${newBook.title}" publicado com acesso de ${newBook.days} dias.`);
         }
 
-        // Atualizar Contadores
         function updateStats() {
-            const rentalCount = Object.keys(rentedBooks).length;
-            document.getElementById('library-badge').textContent = rentalCount;
-            document.getElementById('stat-books').textContent = books.length;
-            document.getElementById('stat-rentals').textContent = rentalCount;
-            document.getElementById('stat-revenue').textContent = `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`;
+            const totalRentals = Object.values(state.rentals).reduce((acc, r) => acc + (r.rentalsCount || 1), 0);
+            document.getElementById("stat-revenue").textContent = formatBRL(state.totalRevenue);
+            document.getElementById("stat-books").textContent = state.books.length;
+            document.getElementById("stat-rentals").textContent = totalRentals;
+            document.getElementById("library-badge").textContent = Object.keys(state.rentals).length;
         }
 
-        // Toast de Feedback
-        let toastTimeout;
+        let toastTimer = null;
         function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3500);
+            const el = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
         }
     </script>
 </body>
