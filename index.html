@@ -1,336 +1,337 @@
-const STORAGE_KEY = "silvio_siqueira_essencia_v1";
-const DAY_MS = 24 * 60 * 60 * 1000;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silvio Siqueira — Obras &amp; Consciência</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #f8f5ed;
+            --navy-deep: #0b1836;
+            --gold: #c9a13b;
+            --gold-bright: #e6c66d;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-cream);
+            color: #1a2234;
+        }
+        .editorial-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .reader-font { font-family: 'Merriweather', serif; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-bg {
+            background:
+                radial-gradient(circle at 22% 16%, rgba(230, 198, 109, 0.18), transparent 40%),
+                radial-gradient(circle at 78% 75%, rgba(230, 198, 109, 0.12), transparent 48%),
+                linear-gradient(110deg, #0b1733 0%, #14284e 52%, #22375a 72%, #a88d65 100%);
+        }
+        .book-3d {
+            box-shadow:
+                -6px 12px 24px rgba(5, 11, 26, 0.55),
+                inset 3px 0 6px rgba(255, 255, 255, 0.25),
+                inset -2px 0 4px rgba(0, 0, 0, 0.35);
+            transform: perspective(900px) rotateY(-6deg);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .book-3d:hover {
+            transform: perspective(900px) rotateY(0deg) translateY(-6px);
+            box-shadow: -2px 18px 28px rgba(5, 11, 26, 0.65);
+        }
+        .shelf-marble {
+            background: linear-gradient(180deg, #f3ede2 0%, #e4d8c3 45%, #c8b698 100%);
+            box-shadow: 0 18px 30px -10px rgba(0, 0, 0, 0.55);
+        }
+        .theme-light { background-color: #ffffff; color: #1e293b; }
+        .theme-sepia { background-color: #f4ecd8; color: #433422; }
+        .theme-dark  { background-color: #0f172a; color: #e2e8f0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-const defaultBooks = [
-    {
-        id: 1,
-        title: "Inteligência & Saúde",
-        author: "Silvio Siqueira",
-        category: "Viver 120 Anos",
-        price: 12.90,
-        days: 15,
-        coverStyle: "bg-gradient-to-b from-[#173d68] via-[#2a5c8a] to-[#0e2642]",
-        accent: "text-[#f2d27a]",
-        synopsis: "Viver 120 anos sem tomar remédios: causas emocionais das doenças, perdão, Evangelho no Lar e remédios naturais.",
-        sampleText: [
-            "A maior prova da existência de Deus é a nossa capacidade de pensar. Tudo começa no pensamento — e o perdão liberta o corpo e a alma.",
-            "Saúde não se compra apenas em farmácia: nasce do equilíbrio entre alimentação natural, movimento, gratidão e paz interior."
-        ]
-    },
-    {
-        id: 2,
-        title: "A Cura da Loucura",
-        author: "Silvio Siqueira",
-        category: "Viver 120 Anos",
-        price: 12.90,
-        days: 15,
-        coverStyle: "bg-gradient-to-b from-[#2f2b4d] via-[#4a416b] to-[#1a172c]",
-        accent: "text-[#e9d8a6]",
-        synopsis: "Parte I da série: o poder do pensamento para transformar hábitos, combater o egoísmo e cultivar a saúde mental.",
-        sampleText: [
-            "Todo pensamento emite energia e constrói o campo ao nosso redor. Vigiar a palavra e escolher a compaixão é o início da cura."
-        ]
-    },
-    {
-        id: 3,
-        title: "Viver com a Natureza",
-        author: "Silvio Siqueira",
-        category: "Viver 120 Anos",
-        price: 12.90,
-        days: 15,
-        coverStyle: "bg-gradient-to-b from-[#1d3f4d] via-[#315d5d] to-[#12262e]",
-        accent: "text-[#f5d073]",
-        synopsis: "Parte II / Caminho da imortalidade: ervas, sol, água, ar puro, meditação e comunhão com a criação.",
-        sampleText: [
-            "Penso mal, logo adoeço. Retornar ao contato simples com a natureza, o sol da manhã e a oração restaura o corpo."
-        ]
-    },
-    {
-        id: 4,
-        title: "A Arte de Eliminar Problemas",
-        author: "Silvio Siqueira",
-        category: "Saúde & Consciência",
-        price: 14.90,
-        days: 30,
-        coverStyle: "bg-gradient-to-b from-[#112447] via-[#263f69] to-[#0b152a]",
-        accent: "text-[#f2d27a]",
-        synopsis: "Maior conhecimento, menor sofrimento: como lidar com críticas, ansiedade, relacionamentos e reprogramações mentais.",
-        sampleText: [
-            "Felicidade consiste em ser grato pelo que se tem e não sofrer pelo que ainda não se tem."
-        ]
-    },
-    {
-        id: 5,
-        title: "O Passado Continua",
-        author: "Silvio Siqueira",
-        category: "Obras Mediúnicas",
-        price: 9.90,
-        days: 15,
-        coverStyle: "bg-gradient-to-b from-[#332c54] to-[#171329]",
-        accent: "text-[#e9d8a6]",
-        synopsis: "Romance e reflexão sobre a continuidade da vida, mediunidade como dom e aprendizado pelo perdão.",
-        sampleText: [
-            "A vida não se encerra no túmulo; cada encontro traz a oportunidade de reparar e amar melhor."
-        ]
-    },
-    {
-        id: 6,
-        title: "Expansão da Consciência",
-        author: "Silvio Siqueira",
-        category: "Obras Mediúnicas",
-        price: 14.90,
-        days: 30,
-        coverStyle: "bg-gradient-to-b from-[#152d4f] to-[#091324]",
-        accent: "text-[#f2d27a]",
-        synopsis: "Tratado acessível para ampliar a compreensão espiritual e a responsabilidade diante do próximo.",
-        sampleText: [
-            "Quando a consciência se abre para o bem comum, o conhecimento deixa de ser teoria e vira serviço."
-        ]
-    }
-];
-
-function createInitialState() {
-    return {
-        books: defaultBooks,
-        rentals: {},
-        totalRevenue: 0
-    };
-}
-
-let state = loadState();
-let selectedBookId = null;
-let currentFontSize = 18;
-
-function loadState() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : createInitialState();
-    } catch {
-        return createInitialState();
-    }
-}
-
-function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function resetDemoState() {
-    state = createInitialState();
-    saveState();
-    renderHeroShelf();
-    renderCatalog();
-    renderLibrary();
-    showToast("Demonstração resetada.");
-}
-
-function formatBRL(v) {
-    return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function formatDateBR(ts) {
-    return new Date(ts).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
-}
-
-function getRentalStatus(bookId) {
-    const r = state.rentals[bookId];
-    if (!r) return { status: "none", label: "Não alugado", daysLeft: 0 };
-    const diff = r.expiresAt - Date.now();
-    if (diff <= 0) return { status: "expired", label: "Acesso expirado", daysLeft: 0, expiresAt: r.expiresAt };
-    const daysLeft = Math.max(1, Math.ceil(diff / DAY_MS));
-    return { status: "active", label: `${daysLeft} ${daysLeft === 1 ? "dia restante" : "dias restantes"}`, daysLeft, expiresAt: r.expiresAt };
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    lucide.createIcons();
-    renderHeroShelf();
-    renderCatalog();
-    renderLibrary();
-});
-
-function switchTab(tab) {
-    ["catalog", "library"].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== tab);
-    });
-    if (tab === "library") renderLibrary();
-    lucide.createIcons();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function focusSearch() {
-    switchTab("catalog");
-    setTimeout(() => {
-        const input = document.getElementById("search-input");
-        input.scrollIntoView({ behavior: "smooth", block: "center" });
-        input.focus();
-    }, 150);
-}
-
-function filterAndScroll(cat) {
-    switchTab("catalog");
-    document.getElementById("category-filter").value = cat;
-    renderCatalog();
-    setTimeout(() => {
-        document.getElementById("catalog-section").scrollIntoView({ behavior: "smooth" });
-    }, 100);
-}
-
-function renderHeroShelf() {
-    const el = document.getElementById("hero-books-shelf");
-    el.innerHTML = state.books.slice(0, 4).map(b => `
-        <button onclick="openCheckout(${b.id})" class="book-3d ${b.coverStyle} rounded-r-md rounded-l-[2px] border border-[#e6c66d]/35 p-3 h-48 sm:h-52 flex flex-col justify-between text-center">
-            <span class="text-[9px] text-white/80 font-medium">${b.author}</span>
-            <span class="editorial-serif text-base sm:text-lg font-bold leading-tight text-white">${b.title}</span>
-            <span class="text-[9px] font-bold uppercase tracking-wider ${b.accent}">${b.days} dias</span>
-        </button>
-    `).join("");
-}
-
-function renderCatalog() {
-    const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
-    const cat = document.getElementById("category-filter").value;
-    const grid = document.getElementById("catalog-grid");
-
-    const filtered = state.books.filter(b =>
-        (cat === "all" || b.category === cat) &&
-        b.title.toLowerCase().includes(q)
-    );
-
-    grid.innerHTML = filtered.map(b => {
-        const r = getRentalStatus(b.id);
-        const btn = r.status === "active"
-            ? `<button onclick="openReader(${b.id})" class="w-full py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Ler Agora (${r.label})</button>`
-            : `<button onclick="openCheckout(${b.id})" class="w-full py-2.5 rounded-lg bg-[#0e1b38] hover:bg-[#192f5e] text-[#f7e7be] text-xs font-bold transition">${r.status === "expired" ? "Renovar" : "Alugar"} · ${formatBRL(b.price)}</button>`;
-
-        return `
-            <div class="bg-white rounded-2xl border border-[#e4dbc7] overflow-hidden shadow-sm flex flex-col">
-                <div class="${b.coverStyle} h-44 p-4 text-white flex flex-col justify-between text-center">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full self-center">${b.category}</span>
-                    <h3 class="editorial-serif text-2xl font-bold leading-tight">${b.title}</h3>
-                    <span class="text-[11px] ${b.accent} font-semibold">Acesso por ${b.days} dias</span>
+    <!-- CABEÇALHO -->
+    <header class="sticky top-0 z-40 bg-[#fdfbf6]/95 backdrop-blur-md border-b-2 border-[#d4af4c]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+            <button onclick="switchTab('catalog')" class="flex items-center gap-3 text-left group">
+                <div class="editorial-serif text-4xl font-bold leading-none tracking-tighter text-[#c9a13b] select-none">
+                    SS
                 </div>
-                <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-                    <p class="text-xs text-slate-600 leading-relaxed">${b.synopsis}</p>
-                    ${btn}
+                <div class="leading-tight">
+                    <span class="editorial-serif font-bold text-[#0e1b38] text-lg sm:text-xl tracking-wide block uppercase">Silvio Siqueira</span>
+                    <span class="text-[9px] sm:text-[10px] font-semibold text-[#5a5346] tracking-[0.14em] uppercase block">Obras &amp; Consciência</span>
                 </div>
+            </button>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#2c3342]">
+                <button onclick="filterAndScroll('all')" class="hover:text-[#b8892a] transition">Obras</button>
+                <button onclick="filterAndScroll('Obras Mediúnicas')" class="hover:text-[#b8892a] transition">Obras Mediúnicas</button>
+                <button onclick="filterAndScroll('Saúde & Consciência')" class="hover:text-[#b8892a] transition">Saúde &amp; Consciência</button>
+                <button onclick="filterAndScroll('Viver 120 Anos')" class="hover:text-[#b8892a] transition">Série 120 Anos</button>
+                <button onclick="switchTab('catalog'); document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="text-[#c9971e] font-semibold hover:text-[#9c7212] transition">Alugar / Comprar</button>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="focusSearch()" title="Buscar obras" class="p-2 rounded-full text-[#1f2937] hover:bg-[#efe8d7] transition">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+                <button onclick="switchTab('library')" title="Meus Livros" class="relative p-2 rounded-full text-[#1f2937] hover:bg-[#efe8d7] transition">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="library-badge" class="absolute -top-0.5 -right-0.5 bg-[#c9971e] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
             </div>
-        `;
-    }).join("");
-    lucide.createIcons();
-}
+        </div>
+    </header>
 
-function renderLibrary() {
-    const grid = document.getElementById("library-grid");
-    const ids = Object.keys(state.rentals).map(Number);
-    document.getElementById("library-badge").textContent = ids.length;
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 w-full">
 
-    if (!ids.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-[#e4dbc7] p-10 text-center text-sm text-slate-500">Nenhuma obra alugada ainda.</div>`;
-        return;
-    }
+        <!-- TELA 1: CATÁLOGO -->
+        <section id="view-catalog" class="fade-in">
+            <div class="hero-bg relative overflow-hidden border-b border-[#c9a13b]/40">
+                <div class="pointer-events-none absolute -left-8 top-6 w-48 h-48 rounded-full border border-[#e6c66d]/15"></div>
+                <div class="pointer-events-none absolute left-10 -bottom-16 w-64 h-64 rounded-full bg-[#e6c66d]/10 blur-3xl"></div>
 
-    grid.innerHTML = ids.map(id => {
-        const b = state.books.find(x => x.id === id);
-        if (!b) return "";
-        const r = getRentalStatus(id);
-        const exp = r.status === "expired";
-        return `
-            <div class="bg-white rounded-2xl border ${exp ? "border-rose-300" : "border-[#e4dbc7]"} p-5 shadow-sm flex flex-col justify-between gap-4">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${exp ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">${r.label}</span>
-                        <span class="text-xs text-slate-500">Até ${formatDateBR(r.expiresAt)}</span>
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 sm:pb-16">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <div class="lg:col-span-5 text-white relative z-10">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e6c66d] mb-3">
+                                Viver 120 Anos · Saúde &amp; Espiritualidade
+                            </p>
+                            <h1 class="editorial-serif text-4xl sm:text-5xl font-bold leading-[1.05] text-white mb-4">
+                                Silvio Siqueira —<br>
+                                Obras de Luz,<br>
+                                Consciência e Saúde
+                            </h1>
+                            <p class="text-slate-200/90 text-sm sm:text-[15px] leading-relaxed mb-7 max-w-md">
+                                Ensinamentos sobre reforma íntima, remédios naturais, perdão e expansão da consciência — com acesso digital por prazo determinado via Pix.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-full bg-[#d4a638] hover:bg-[#be922c] text-[#0c1a36] text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md">
+                                    Explorar Catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="document.getElementById('author-modal').classList.remove('hidden')" class="text-xs sm:text-sm font-medium text-white/90 hover:text-[#e6c66d] underline underline-offset-4 transition">
+                                    Conheça o Autor
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 relative z-10 flex flex-col items-center lg:items-end">
+                            <div id="hero-books-shelf" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5 items-end w-full max-w-2xl px-2"></div>
+                            <div class="shelf-marble w-full max-w-2xl h-4 rounded-sm mt-1"></div>
+                        </div>
                     </div>
-                    <h3 class="editorial-serif text-2xl font-bold text-[#0e1b38]">${b.title}</h3>
-                    <p class="text-xs text-slate-500">${b.author}</p>
-                </div>
-                <div class="flex flex-col gap-2">
-                    ${exp
-                        ? `<button onclick="openCheckout(${b.id})" class="w-full py-2.5 rounded-lg bg-[#c9971e] text-white text-sm font-semibold">Renovar por ${b.days} dias</button>`
-                        : `<button onclick="openReader(${b.id})" class="w-full py-2.5 rounded-lg bg-[#0e1b38] text-[#f7e7be] text-sm font-semibold">Abrir Leitor</button>`
-                    }
-                    ${!exp ? `<button onclick="simulateExpiration(${b.id})" class="w-full py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold">Simular Expiração</button>` : ""}
                 </div>
             </div>
-        `;
-    }).join("");
-}
 
-function simulateExpiration(bookId) {
-    if (!state.rentals[bookId]) return;
-    state.rentals[bookId].expiresAt = Date.now() - 5000;
-    saveState();
-    renderCatalog();
-    renderLibrary();
-    showToast("Prazo expirado para demonstração.");
-}
+            <!-- COLEÇÕES EM DESTAQUE -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <button onclick="filterAndScroll('Viver 120 Anos')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#173d68] to-[#0e2642] text-[#f2d27a] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            120 Anos
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Série Viver 120 Anos</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">Inteligência &amp; Saúde, A Cura da Loucura e Viver com a Natureza.</p>
+                        </div>
+                    </button>
 
-function openCheckout(bookId) {
-    const b = state.books.find(x => x.id === bookId);
-    if (!b) return;
-    selectedBookId = bookId;
-    document.getElementById("checkout-title").textContent = b.title;
-    document.getElementById("checkout-days").textContent = `${b.days} dias`;
-    document.getElementById("checkout-price").textContent = formatBRL(b.price);
-    document.getElementById("checkout-modal").classList.remove("hidden");
-    lucide.createIcons();
-}
+                    <button onclick="filterAndScroll('Obras Mediúnicas')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#3b345e] to-[#1a172c] text-[#e9d8a6] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            Mediúnicas
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Obras Mediúnicas</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">O Passado Continua, Contos de Francisco e Expansão da Consciência.</p>
+                        </div>
+                    </button>
 
-function closeCheckout() {
-    selectedBookId = null;
-    document.getElementById("checkout-modal").classList.add("hidden");
-}
+                    <button onclick="filterAndScroll('Saúde & Consciência')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#1d3f4d] to-[#12262e] text-[#f5d073] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            Cura &amp; Vida
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Saúde &amp; Soluções</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">A Arte de Eliminar Problemas, Coragem para Ser Feliz e Evangelho no Lar.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
 
-function confirmSimulatedPayment() {
-    const b = state.books.find(x => x.id === selectedBookId);
-    if (!b) return;
-    const prev = state.rentals[b.id];
-    state.rentals[b.id] = {
-        expiresAt: Date.now() + b.days * DAY_MS,
-        daysGranted: b.days,
-        rentalsCount: (prev?.rentalsCount || 0) + 1
-    };
-    state.totalRevenue = Number((state.totalRevenue + b.price).toFixed(2));
-    saveState();
-    closeCheckout();
-    renderCatalog();
-    renderLibrary();
-    showToast(`Acesso liberado por ${b.days} dias!`);
-}
+            <!-- FAIXA DE ESSÊNCIA -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 mb-12">
+                <div class="bg-white rounded-2xl border border-[#e4dbc7] p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+                        <div class="border-b md:border-b-0 md:border-r border-[#ece4d3] pb-4 md:pb-0 md:pr-6">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Princípio Central</span>
+                            <p class="editorial-serif italic text-xl text-[#0e1b38] mt-1">“Penso mal, logo adoeço. A alegria é mãe da saúde.”</p>
+                        </div>
+                        <div class="border-b md:border-b-0 md:border-r border-[#ece4d3] pb-4 md:pb-0 md:pr-6">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Pilares da Obra</span>
+                            <p class="text-sm text-slate-600 mt-1">Conhecimento, autoconhecimento, perdão, alimentação natural e Evangelho no Lar.</p>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Canal &amp; Atendimento</span>
+                            <p class="text-sm text-slate-600 mt-1">YouTube <strong>Caminhos de Felicidade</strong> · Santos/SP · WhatsApp (13) 99669-6644.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-function openReader(bookId) {
-    const b = state.books.find(x => x.id === bookId);
-    const r = getRentalStatus(bookId);
-    if (!b || r.status !== "active") {
-        showToast("O prazo desta obra expirou.");
-        return;
-    }
-    document.getElementById("reader-book-title").textContent = b.title;
-    document.getElementById("reader-book-author").textContent = b.author;
-    document.getElementById("reader-expiry-label").textContent = `Válido até ${formatDateBR(r.expiresAt)}`;
-    document.getElementById("reader-content").innerHTML = (b.sampleText || [b.synopsis]).map(p => `<p>${p}</p>`).join("");
-    document.getElementById("reader-modal").classList.remove("hidden");
-}
+            <!-- CATÁLOGO COMPLETO -->
+            <div id="catalog-section" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 border-b border-[#e4dbc7] pb-4">
+                    <div>
+                        <h2 class="editorial-serif text-3xl font-bold text-[#0e1b38]">Catálogo de Obras</h2>
+                        <p class="text-sm text-slate-600">Alugue por prazo determinado via Pix ou abra sua estante em Meus Livros.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="category-filter" onchange="renderCatalog()" class="px-3.5 py-2 rounded-lg border border-[#d8cbb0] bg-white text-sm text-slate-700 focus:ring-2 focus:ring-[#c9a13b] focus:outline-none">
+                            <option value="all">Todas as coleções</option>
+                            <option value="Viver 120 Anos">Viver 120 Anos</option>
+                            <option value="Obras Mediúnicas">Obras Mediúnicas</option>
+                            <option value="Saúde & Consciência">Saúde &amp; Consciência</option>
+                        </select>
+                        <div class="relative w-full sm:w-56">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Buscar obra..." class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-[#d8cbb0] bg-white text-sm focus:ring-2 focus:ring-[#c9a13b] focus:outline-none">
+                        </div>
+                    </div>
+                </div>
 
-function closeReader() {
-    document.getElementById("reader-modal").classList.add("hidden");
-}
+                <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            </div>
+        </section>
 
-function changeFontSize(d) {
-    currentFontSize = Math.min(28, Math.max(14, currentFontSize + d));
-    document.getElementById("reader-content").style.fontSize = `${currentFontSize}px`;
-}
+        <!-- TELA 2: MEUS LIVROS -->
+        <section id="view-library" class="hidden fade-in max-w-6xl mx-auto px-4 sm:px-6 py-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 border-b border-[#e4dbc7] pb-4">
+                <div>
+                    <h1 class="editorial-serif text-3xl font-bold text-[#0e1b38]">Meus Livros Alugados</h1>
+                    <p class="text-sm text-slate-600">Acesso controlado por data de expiração. Use "Simular Expiração" para demonstrar o bloqueio.</p>
+                </div>
+                <button onclick="resetDemoState()" class="px-4 py-2 rounded-lg border border-[#d8cbb0] bg-white hover:bg-[#efe9da] text-xs font-bold text-[#0e1b38] transition">
+                    Resetar Demo
+                </button>
+            </div>
+            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+    </main>
 
-function setReaderTheme(t) {
-    const m = document.getElementById("reader-modal");
-    m.classList.remove("theme-light", "theme-sepia", "theme-dark");
-    m.classList.add(t);
-}
+    <!-- RODAPÉ -->
+    <footer class="bg-[#f5efe2] border-t border-[#e2d6be] py-6 px-4 text-center">
+        <p class="text-xs sm:text-sm font-medium text-[#2c2a24]">
+            Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo
+        </p>
+        <p class="text-[11px] text-[#6b6252] mt-1">
+            Santos — SP · WhatsApp (13) 99669-6644 · silviotsiqueira@yahoo.com.br
+        </p>
+        <div class="text-[#c9a13b] text-sm tracking-[0.35em] mt-2">
+            — ❖ —
+        </div>
+    </footer>
 
-let toastTimer = null;
-function showToast(msg) {
-    const el = document.getElementById("toast");
-    document.getElementById("toast-message").textContent = msg;
-    el.classList.remove("hidden");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
-}
+    <!-- MODAL CONHEÇA O AUTOR -->
+    <div id="author-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#e4dbc7] shadow-2xl fade-in">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#b8892a]">Terapeuta Holístico &amp; Escritor</span>
+                    <h3 class="editorial-serif text-2xl font-bold text-[#0e1b38]">Silvio Tadeu de Siqueira</h3>
+                </div>
+                <button onclick="document.getElementById('author-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                Com décadas de atuação terapêutica e atendimento na maca no <strong>Lar Espírita Frei Betto de Cristo</strong> (São Vicente/Santos — SP), reúne em suas obras psicografia, saúde integral, alimentação natural, perdão e educação da mente.
+            </p>
+            <div class="bg-[#f8f5ed] rounded-xl p-3.5 border border-[#e4dbc7] text-xs text-slate-700 space-y-1 mb-4">
+                <p><strong>Canal YouTube:</strong> Caminhos de Felicidade — Silvio Siqueira</p>
+                <p><strong>Pedidos / Exemplares:</strong> WhatsApp (13) 99669-6644 · silviotsiqueira@yahoo.com.br</p>
+            </div>
+            <button onclick="document.getElementById('author-modal').classList.add('hidden')" class="w-full py-2.5 rounded-lg bg-[#0e1b38] text-[#f7e7be] text-sm font-semibold">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT PIX -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-[#e4dbc7] shadow-2xl fade-in">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <span class="text-xs font-bold text-[#b8892a] uppercase tracking-wider">Checkout Pix Instantâneo</span>
+                    <h3 id="checkout-title" class="editorial-serif text-2xl font-bold text-[#0e1b38] mt-0.5">Alugar Obra</h3>
+                </div>
+                <button onclick="closeCheckout()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-[#f8f5ed] rounded-xl p-4 mb-5 border border-[#e4dbc7] flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-500 block">Acesso liberado por</span>
+                    <span id="checkout-days" class="text-sm font-bold text-[#0e1b38]">15 dias</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-500 block">Valor total</span>
+                    <span id="checkout-price" class="text-xl font-extrabold text-[#b8892a]">R$ 12,90</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-center justify-center p-5 rounded-xl border border-[#e4dbc7] bg-white mb-5">
+                <div class="w-36 h-36 bg-[#0e1b38] rounded-xl p-3 flex items-center justify-center mb-3">
+                    <i data-lucide="qr-code" class="w-full h-full text-[#e6c66d]"></i>
+                </div>
+                <p class="text-xs text-slate-500 text-center">Simulação de aprovação automática via Pix.</p>
+            </div>
+            <button onclick="confirmSimulatedPayment()" class="w-full py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simular Pagamento Aprovado
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL LEITOR -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden flex flex-col theme-sepia transition-colors duration-200">
+        <div class="h-14 px-4 sm:px-6 border-b border-black/10 flex items-center justify-between gap-4 shrink-0">
+            <button onclick="closeReader()" class="px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-black/5 flex items-center gap-1.5">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
+            </button>
+            <div class="text-center truncate">
+                <h3 id="reader-book-title" class="text-sm font-bold truncate">Título</h3>
+                <span id="reader-book-author" class="text-[11px] opacity-70 block">Silvio Siqueira</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="changeFontSize(-2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-xs">A-</button>
+                <button onclick="changeFontSize(2)" class="w-8 h-8 rounded-lg hover:bg-black/10 font-bold text-sm">A+</button>
+                <div class="h-5 w-px bg-black/10 mx-1"></div>
+                <button onclick="setReaderTheme('theme-light')" class="w-6 h-6 rounded-full bg-white border border-slate-300"></button>
+                <button onclick="setReaderTheme('theme-sepia')" class="w-6 h-6 rounded-full bg-[#f4ecd8] border border-amber-300"></button>
+                <button onclick="setReaderTheme('theme-dark')" class="w-6 h-6 rounded-full bg-slate-900 border border-slate-600"></button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto px-6 py-10 sm:py-14">
+            <article id="reader-content" class="reader-font max-w-2xl mx-auto leading-relaxed space-y-6" style="font-size: 18px;"></article>
+        </div>
+        <div class="h-12 px-6 border-t border-black/10 flex items-center justify-between text-xs opacity-75 shrink-0">
+            <span>Trecho do Leitor Integrado</span>
+            <span id="reader-expiry-label"></span>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-[#0e1b38] border border-[#c9a13b] text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 fade-in">
+        <i data-lucide="info" class="w-4 h-4 text-[#e6c66d]"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
