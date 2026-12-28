@@ -57,10 +57,9 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- CABEÇALHO EXATO DA IMAGEM -->
+    <!-- CABEÇALHO -->
     <header class="sticky top-0 z-40 bg-[#fdfbf6]/95 backdrop-blur-md border-b-2 border-[#d4af4c]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-            <!-- Monograma SS + Nome -->
             <button onclick="switchTab('catalog')" class="flex items-center gap-3 text-left group">
                 <div class="editorial-serif text-4xl font-bold leading-none tracking-tighter text-[#c9a13b] select-none">
                     SS
@@ -71,7 +70,6 @@
                 </div>
             </button>
 
-            <!-- Menu Central -->
             <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#2c3342]">
                 <button onclick="filterAndScroll('all')" class="hover:text-[#b8892a] transition">Obras</button>
                 <button onclick="filterAndScroll('Obras Mediúnicas')" class="hover:text-[#b8892a] transition">Evangelho no Lar</button>
@@ -79,9 +77,8 @@
                 <button onclick="switchTab('catalog'); document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="text-[#c9971e] font-semibold hover:text-[#9c7212] transition">Comprar</button>
             </nav>
 
-            <!-- Ícones Direita (Busca e Sacola/Meus Livros) -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="focusSearch()" title="Buscar livros" class="p-2 rounded-full text-[#1f2937] hover:bg-[#efe8d7] transition">
+                <button onclick="focusSearch()" title="Buscar obras" class="p-2 rounded-full text-[#1f2937] hover:bg-[#efe8d7] transition">
                     <i data-lucide="search" class="w-5 h-5"></i>
                 </button>
                 <button onclick="switchTab('library')" title="Meus Livros" class="relative p-2 rounded-full text-[#1f2937] hover:bg-[#efe8d7] transition">
@@ -98,17 +95,14 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="flex-1 w-full">
 
-        <!-- TELA 1: INÍCIO / CATÁLOGO -->
+        <!-- TELA 1: CATÁLOGO -->
         <section id="view-catalog" class="fade-in">
-            <!-- HERO EXATO DA IMAGEM -->
             <div class="hero-bg relative overflow-hidden border-b border-[#c9a13b]/40">
-                <!-- Detalhes botânicos dourados sutis -->
                 <div class="pointer-events-none absolute -left-8 top-6 w-48 h-48 rounded-full border border-[#e6c66d]/15"></div>
                 <div class="pointer-events-none absolute left-10 -bottom-16 w-64 h-64 rounded-full bg-[#e6c66d]/10 blur-3xl"></div>
 
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-10 sm:pb-14">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                        <!-- Texto Esquerda -->
                         <div class="lg:col-span-5 text-white relative z-10">
                             <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e6c66d] mb-3">
                                 Livros e Ensinamentos
@@ -131,7 +125,6 @@
                             </div>
                         </div>
 
-                        <!-- Prateleira com os 4 Livros Exatos -->
                         <div class="lg:col-span-7 relative z-10 flex flex-col items-center lg:items-end">
                             <div id="hero-books-shelf" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5 items-end w-full max-w-2xl px-2"></div>
                             <div class="shelf-marble w-full max-w-2xl h-4 rounded-sm mt-1"></div>
@@ -140,10 +133,9 @@
                 </div>
             </div>
 
-            <!-- DOIS CARDS HORIZONTAIS EXATOS -->
+            <!-- DOIS CARDS HORIZONTAIS -->
             <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 mb-14">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Card 1: Obras Mediúnicas -->
                     <button onclick="filterAndScroll('Obras Mediúnicas')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-6 flex items-center gap-5 text-left transition group">
                         <div class="relative w-20 h-24 shrink-0 flex items-center justify-center">
                             <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#2f3d66] to-[#1a2442] text-white p-1.5 text-[7px] editorial-serif font-bold -rotate-12 shadow-md absolute left-0">
@@ -165,7 +157,6 @@
                         </div>
                     </button>
 
-                    <!-- Card 2: Saúde & Consciência -->
                     <button onclick="filterAndScroll('Saúde & Consciência')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-6 flex items-center gap-5 text-left transition group">
                         <div class="relative w-20 h-24 shrink-0 flex items-center justify-center">
                             <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#1f4d3f] to-[#0e261f] text-white p-1.5 text-[7px] editorial-serif font-bold -rotate-12 shadow-md absolute left-0">
@@ -189,7 +180,7 @@
                 </div>
             </div>
 
-            <!-- SEÇÃO DO CATÁLOGO (ALUGUEL POR PRAZO) -->
+            <!-- CATÁLOGO -->
             <div id="catalog-section" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 border-b border-[#e4dbc7] pb-4">
                     <div>
@@ -233,7 +224,7 @@
                 <div class="w-14 h-14 rounded-full bg-[#0e1b38] text-[#e6c66d] flex items-center justify-center mx-auto mb-4 border border-[#c9a13b]">
                     <i data-lucide="lock" class="w-6 h-6"></i>
                 </div>
-                <h1 class="editorial-serif text-2xl font-bold text-[#0e1b38] mb-1">Área Restrita</h1>
+                <h1 class="editorial-serif text-2xl font-bold text-[#0e1b38] mb-1">Área Restrita — Silvio Siqueira</h1>
                 <p class="text-sm text-slate-500 mb-6">Painel de publicação de obras e acompanhamento financeiro.</p>
                 <form onsubmit="handleAdminUnlock(event)" class="space-y-3 text-left">
                     <div>
@@ -313,7 +304,7 @@
         </section>
     </main>
 
-    <!-- RODAPÉ EXATO DA IMAGEM -->
+    <!-- RODAPÉ -->
     <footer class="bg-[#f5efe2] border-t border-[#e2d6be] py-6 px-4 text-center">
         <p class="text-xs sm:text-sm font-medium text-[#2c2a24]">
             Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo
@@ -410,7 +401,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = "silvio_siqueira_demo_v1";
+        const STORAGE_KEY = "silvio_siqueira_obras_v1";
         const DAY_MS = 24 * 60 * 60 * 1000;
 
         const defaultBooks = [
