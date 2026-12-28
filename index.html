@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Silvio Siqueira — Obras & Consciência</title>
+    <title>Silvio Siqueira — Obras &amp; Consciência</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,9 +30,9 @@
         }
         .hero-bg {
             background:
-                radial-gradient(circle at 30% 18%, rgba(230, 198, 109, 0.16), transparent 40%),
-                radial-gradient(circle at 75% 75%, rgba(230, 198, 109, 0.12), transparent 45%),
-                linear-gradient(110deg, #0b1733 0%, #14284e 48%, #22375a 65%, #b59a72 100%);
+                radial-gradient(circle at 22% 16%, rgba(230, 198, 109, 0.18), transparent 40%),
+                radial-gradient(circle at 78% 75%, rgba(230, 198, 109, 0.12), transparent 48%),
+                linear-gradient(110deg, #0b1733 0%, #14284e 52%, #22375a 72%, #a88d65 100%);
         }
         .book-3d {
             box-shadow:
@@ -70,11 +70,12 @@
                 </div>
             </button>
 
-            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#2c3342]">
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#2c3342]">
                 <button onclick="filterAndScroll('all')" class="hover:text-[#b8892a] transition">Obras</button>
-                <button onclick="filterAndScroll('Obras Mediúnicas')" class="hover:text-[#b8892a] transition">Evangelho no Lar</button>
+                <button onclick="filterAndScroll('Obras Mediúnicas')" class="hover:text-[#b8892a] transition">Obras Mediúnicas</button>
                 <button onclick="filterAndScroll('Saúde & Consciência')" class="hover:text-[#b8892a] transition">Saúde &amp; Consciência</button>
-                <button onclick="switchTab('catalog'); document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="text-[#c9971e] font-semibold hover:text-[#9c7212] transition">Comprar</button>
+                <button onclick="filterAndScroll('Viver 120 Anos')" class="hover:text-[#b8892a] transition">Série 120 Anos</button>
+                <button onclick="switchTab('catalog'); document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="text-[#c9971e] font-semibold hover:text-[#9c7212] transition">Alugar / Comprar</button>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
@@ -97,15 +98,16 @@
 
         <!-- TELA 1: CATÁLOGO -->
         <section id="view-catalog" class="fade-in">
+            <!-- HERO -->
             <div class="hero-bg relative overflow-hidden border-b border-[#c9a13b]/40">
                 <div class="pointer-events-none absolute -left-8 top-6 w-48 h-48 rounded-full border border-[#e6c66d]/15"></div>
                 <div class="pointer-events-none absolute left-10 -bottom-16 w-64 h-64 rounded-full bg-[#e6c66d]/10 blur-3xl"></div>
 
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-10 sm:pb-14">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 sm:pb-16">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                         <div class="lg:col-span-5 text-white relative z-10">
                             <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e6c66d] mb-3">
-                                Livros e Ensinamentos
+                                Viver 120 Anos · Saúde &amp; Espiritualidade
                             </p>
                             <h1 class="editorial-serif text-4xl sm:text-5xl font-bold leading-[1.05] text-white mb-4">
                                 Silvio Siqueira —<br>
@@ -113,7 +115,7 @@
                                 Consciência e Saúde
                             </h1>
                             <p class="text-slate-200/90 text-sm sm:text-[15px] leading-relaxed mb-7 max-w-md">
-                                Descubra ensinamentos que unem espiritualidade, saúde integral e expansão da consciência para uma vida plena e longeva.
+                                Ensinamentos sobre reforma íntima, remédios naturais, perdão e expansão da consciência — com acesso digital por prazo determinado via Pix.
                             </p>
                             <div class="flex flex-wrap items-center gap-4">
                                 <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-full bg-[#d4a638] hover:bg-[#be922c] text-[#0c1a36] text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md">
@@ -133,63 +135,72 @@
                 </div>
             </div>
 
-            <!-- DOIS CARDS HORIZONTAIS -->
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 mb-14">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <button onclick="filterAndScroll('Obras Mediúnicas')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-6 flex items-center gap-5 text-left transition group">
-                        <div class="relative w-20 h-24 shrink-0 flex items-center justify-center">
-                            <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#2f3d66] to-[#1a2442] text-white p-1.5 text-[7px] editorial-serif font-bold -rotate-12 shadow-md absolute left-0">
-                                O Passado<br>Continua
-                            </div>
-                            <div class="w-14 h-20 rounded-sm bg-gradient-to-b from-[#4d4a6e] to-[#232138] text-white p-1.5 text-[8px] editorial-serif font-bold rotate-6 shadow-lg absolute right-0 flex flex-col justify-between">
-                                <span class="text-[6px] opacity-80">Silvio Siqueira</span>
-                                <span>O Passado Continua</span>
-                            </div>
+            <!-- COLEÇÕES EM DESTAQUE -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <button onclick="filterAndScroll('Viver 120 Anos')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#173d68] to-[#0e2642] text-[#f2d27a] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            120 Anos
                         </div>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Obras Mediúnicas</h2>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                                Estudos, romances e mensagens de iluminação espiritual e sabedoria para o cotidiano.
-                            </p>
-                            <span class="inline-flex items-center gap-1 text-xs font-bold text-[#141c2c] mt-2.5 group-hover:text-[#b8892a]">
-                                Ver Coleção <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </span>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Série Viver 120 Anos</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">Inteligência &amp; Saúde, A Cura da Loucura e Viver com a Natureza.</p>
                         </div>
                     </button>
 
-                    <button onclick="filterAndScroll('Saúde & Consciência')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-6 flex items-center gap-5 text-left transition group">
-                        <div class="relative w-20 h-24 shrink-0 flex items-center justify-center">
-                            <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#1f4d3f] to-[#0e261f] text-white p-1.5 text-[7px] editorial-serif font-bold -rotate-12 shadow-md absolute left-0">
-                                Passos de<br>Evolução
-                            </div>
-                            <div class="w-14 h-20 rounded-sm bg-gradient-to-b from-[#1c4678] to-[#0c2340] text-white p-1.5 text-[8px] editorial-serif font-bold rotate-6 shadow-lg absolute right-0 flex flex-col justify-between">
-                                <span class="text-[6px] opacity-80">Silvio Siqueira</span>
-                                <span>Inteligência &amp; Saúde</span>
-                            </div>
+                    <button onclick="filterAndScroll('Obras Mediúnicas')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#3b345e] to-[#1a172c] text-[#e9d8a6] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            Mediúnicas
                         </div>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Saúde &amp; Consciência</h2>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                                Ciência, autocuidado e espiritualidade integrados para o bem-estar do corpo e da mente.
-                            </p>
-                            <span class="inline-flex items-center gap-1 text-xs font-bold text-[#141c2c] mt-2.5 group-hover:text-[#b8892a]">
-                                Ver Coleção <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </span>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Obras Mediúnicas</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">O Passado Continua, Contos de Francisco e Expansão da Consciência.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="filterAndScroll('Saúde & Consciência')" class="bg-white rounded-2xl border border-[#ece4d3] shadow-md hover:shadow-lg hover:border-[#d4af4c] p-5 flex items-center gap-4 text-left transition group">
+                        <div class="w-12 h-16 rounded-sm bg-gradient-to-b from-[#1d3f4d] to-[#12262e] text-[#f5d073] p-1.5 text-[8px] editorial-serif font-bold flex items-end shrink-0 shadow">
+                            Cura &amp; Vida
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-[#141c2c] group-hover:text-[#b8892a] transition">Saúde &amp; Soluções</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">A Arte de Eliminar Problemas, Coragem para Ser Feliz e Evangelho no Lar.</p>
                         </div>
                     </button>
                 </div>
             </div>
 
-            <!-- CATÁLOGO -->
+            <!-- FAIXA DE ESSÊNCIA DO AUTOR -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 mb-12">
+                <div class="bg-white rounded-2xl border border-[#e4dbc7] p-6 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+                        <div class="border-b md:border-b-0 md:border-r border-[#ece4d3] pb-4 md:pb-0 md:pr-6">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Princípio Central</span>
+                            <p class="editorial-serif italic text-xl text-[#0e1b38] mt-1">“Penso mal, logo adoeço. A alegria é mãe da saúde.”</p>
+                        </div>
+                        <div class="border-b md:border-b-0 md:border-r border-[#ece4d3] pb-4 md:pb-0 md:pr-6">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Pilares da Obra</span>
+                            <p class="text-sm text-slate-600 mt-1">Conhecimento, autoconhecimento, perdão, alimentação natural e Evangelho no Lar.</p>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b8892a]">Canal &amp; Atendimento</span>
+                            <p class="text-sm text-slate-600 mt-1">YouTube <strong>Caminhos de Felicidade</strong> · Santos/SP · WhatsApp (13) 99669-6644.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÁLOGO COMPLETO -->
             <div id="catalog-section" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 border-b border-[#e4dbc7] pb-4">
                     <div>
                         <h2 class="editorial-serif text-3xl font-bold text-[#0e1b38]">Catálogo de Obras</h2>
-                        <p class="text-sm text-slate-600">Escolha uma obra para alugar por prazo determinado via Pix.</p>
+                        <p class="text-sm text-slate-600">Alugue por prazo determinado via Pix ou abra sua estante em Meus Livros.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="category-filter" onchange="renderCatalog()" class="px-3.5 py-2 rounded-lg border border-[#d8cbb0] bg-white text-sm text-slate-700 focus:ring-2 focus:ring-[#c9a13b] focus:outline-none">
                             <option value="all">Todas as coleções</option>
+                            <option value="Viver 120 Anos">Viver 120 Anos</option>
                             <option value="Obras Mediúnicas">Obras Mediúnicas</option>
                             <option value="Saúde & Consciência">Saúde &amp; Consciência</option>
                         </select>
@@ -229,7 +240,7 @@
                 <form onsubmit="handleAdminUnlock(event)" class="space-y-3 text-left">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail de Administrador</label>
-                        <input type="email" id="admin-email" required value="contato@silviosiqueira.com.br" class="w-full px-3.5 py-2.5 rounded-lg border border-[#d8cbb0] text-sm">
+                        <input type="email" id="admin-email" required value="silviotsiqueira@yahoo.com.br" class="w-full px-3.5 py-2.5 rounded-lg border border-[#d8cbb0] text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Senha <span class="text-slate-400 font-normal">(demo: 1234)</span></label>
@@ -256,6 +267,7 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Coleção</label>
                                 <select id="book-category" class="w-full px-3.5 py-2.5 rounded-lg border border-[#d8cbb0] text-sm bg-white">
+                                    <option value="Viver 120 Anos">Viver 120 Anos</option>
                                     <option value="Obras Mediúnicas">Obras Mediúnicas</option>
                                     <option value="Saúde & Consciência">Saúde &amp; Consciência</option>
                                 </select>
@@ -309,6 +321,9 @@
         <p class="text-xs sm:text-sm font-medium text-[#2c2a24]">
             Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo
         </p>
+        <p class="text-[11px] text-[#6b6252] mt-1">
+            Santos — SP · WhatsApp (13) 99669-6644 · silviotsiqueira@yahoo.com.br
+        </p>
         <div class="text-[#c9a13b] text-sm tracking-[0.35em] mt-2">
             — ❖ —
         </div>
@@ -316,16 +331,23 @@
 
     <!-- MODAL CONHEÇA O AUTOR -->
     <div id="author-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-[#e4dbc7] shadow-2xl fade-in">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-[#e4dbc7] shadow-2xl fade-in">
             <div class="flex items-start justify-between mb-3">
-                <h3 class="editorial-serif text-2xl font-bold text-[#0e1b38]">Silvio Siqueira</h3>
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#b8892a]">Terapeuta Holístico &amp; Escritor</span>
+                    <h3 class="editorial-serif text-2xl font-bold text-[#0e1b38]">Silvio Tadeu de Siqueira</h3>
+                </div>
                 <button onclick="document.getElementById('author-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                Autor dedicado a obras que aproximam espiritualidade, saúde integral e expansão da consciência, com todos os direitos autorais e renda revertidos em benefício do <strong>Lar Espírita Frei Betto de Cristo</strong>.
+            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                Com décadas de atuação terapêutica e atendimento na maca no <strong>Lar Espírita Frei Betto de Cristo</strong> (São Vicente/Santos — SP), reúne em suas obras psicografia, saúde integral, alimentação natural, perdão e educação da mente.
             </p>
+            <div class="bg-[#f8f5ed] rounded-xl p-3.5 border border-[#e4dbc7] text-xs text-slate-700 space-y-1 mb-4">
+                <p><strong>Canal YouTube:</strong> Caminhos de Felicidade — Silvio Siqueira</p>
+                <p><strong>Pedidos / Exemplares:</strong> WhatsApp (13) 99669-6644 · silviotsiqueira@yahoo.com.br</p>
+            </div>
             <button onclick="document.getElementById('author-modal').classList.add('hidden')" class="w-full py-2.5 rounded-lg bg-[#0e1b38] text-[#f7e7be] text-sm font-semibold">
                 Fechar
             </button>
@@ -389,7 +411,7 @@
             <article id="reader-content" class="reader-font max-w-2xl mx-auto leading-relaxed space-y-6" style="font-size: 18px;"></article>
         </div>
         <div class="h-12 px-6 border-t border-black/10 flex items-center justify-between text-xs opacity-75 shrink-0">
-            <span>Capítulo 1 — Amostra do Leitor Integrado</span>
+            <span>Trecho do Leitor Integrado</span>
             <span id="reader-expiry-label"></span>
         </div>
     </div>
@@ -401,7 +423,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = "silvio_siqueira_obras_v1";
+        const STORAGE_KEY = "silvio_siqueira_essencia_v1";
         const DAY_MS = 24 * 60 * 60 * 1000;
 
         const defaultBooks = [
@@ -409,57 +431,85 @@
                 id: 1,
                 title: "Inteligência & Saúde",
                 author: "Silvio Siqueira",
-                category: "Saúde & Consciência",
+                category: "Viver 120 Anos",
                 price: 12.90,
                 days: 15,
                 coverStyle: "bg-gradient-to-b from-[#173d68] via-[#2a5c8a] to-[#0e2642]",
                 accent: "text-[#f2d27a]",
-                synopsis: "Integração entre ciência, autocuidado e equilíbrio interior para uma vida plena e saudável.",
+                synopsis: "Viver 120 anos sem tomar remédios: causas emocionais das doenças, perdão, Evangelho no Lar e remédios naturais.",
                 sampleText: [
-                    "Cuidar do corpo com consciência é reconhecer que a saúde nasce do diálogo diário entre pensamento, emoção e hábito.",
-                    "Nesta obra, reunimos princípios práticos para cultivar serenidade e vitalidade."
+                    "A maior prova da existência de Deus é a nossa capacidade de pensar. Tudo começa no pensamento — e o perdão liberta o corpo e a alma.",
+                    "Saúde não se compra apenas em farmácia: nasce do equilíbrio entre alimentação natural, movimento, gratidão e paz interior."
                 ]
             },
             {
                 id: 2,
+                title: "A Cura da Loucura",
+                author: "Silvio Siqueira",
+                category: "Viver 120 Anos",
+                price: 12.90,
+                days: 15,
+                coverStyle: "bg-gradient-to-b from-[#2f2b4d] via-[#4a416b] to-[#1a172c]",
+                accent: "text-[#e9d8a6]",
+                synopsis: "Parte I da série: o poder do pensamento para transformar hábitos, combater o egoísmo e cultivar a saúde mental.",
+                sampleText: [
+                    "Todo pensamento emite energia e constrói o campo ao nosso redor. Vigiar a palavra e escolher a compaixão é o início da cura."
+                ]
+            },
+            {
+                id: 3,
+                title: "Viver com a Natureza",
+                author: "Silvio Siqueira",
+                category: "Viver 120 Anos",
+                price: 12.90,
+                days: 15,
+                coverStyle: "bg-gradient-to-b from-[#1d3f4d] via-[#315d5d] to-[#12262e]",
+                accent: "text-[#f5d073]",
+                synopsis: "Parte II / Caminho da imortalidade: ervas, sol, água, ar puro, meditação e comunhão com a criação.",
+                sampleText: [
+                    "Penso mal, logo adoeço. Retornar ao contato simples com a natureza, o sol da manhã e a oração restaura o corpo."
+                ]
+            },
+            {
+                id: 4,
+                title: "A Arte de Eliminar Problemas",
+                author: "Silvio Siqueira",
+                category: "Saúde & Consciência",
+                price: 14.90,
+                days: 30,
+                coverStyle: "bg-gradient-to-b from-[#112447] via-[#263f69] to-[#0b152a]",
+                accent: "text-[#f2d27a]",
+                synopsis: "Maior conhecimento, menor sofrimento: como lidar com críticas, ansiedade, relacionamentos e reprogramações mentais.",
+                sampleText: [
+                    "Felicidade consiste em ser grato pelo que se tem e não sofrer pelo que ainda não se tem."
+                ]
+            },
+            {
+                id: 5,
                 title: "O Passado Continua",
                 author: "Silvio Siqueira",
                 category: "Obras Mediúnicas",
                 price: 9.90,
                 days: 15,
-                coverStyle: "bg-gradient-to-b from-[#2f2b4d] via-[#4a416b] to-[#1a172c]",
+                coverStyle: "bg-gradient-to-b from-[#332c54] to-[#171329]",
                 accent: "text-[#e9d8a6]",
-                synopsis: "Reflexões sobre a continuidade da vida e as escolhas que moldam nossa caminhada espiritual.",
+                synopsis: "Romance e reflexão sobre a continuidade da vida, mediunidade como dom e aprendizado pelo perdão.",
                 sampleText: [
-                    "Nada do que aprendemos se perde no tempo; cada experiência permanece como semente de amadurecimento."
+                    "A vida não se encerra no túmulo; cada encontro traz a oportunidade de reparar e amar melhor."
                 ]
             },
             {
-                id: 3,
-                title: "Passos de Evolução",
-                author: "Silvio Siqueira",
-                category: "Saúde & Consciência",
-                price: 11.90,
-                days: 15,
-                coverStyle: "bg-gradient-to-b from-[#1d3f4d] via-[#315d5d] to-[#12262e]",
-                accent: "text-[#f5d073]",
-                synopsis: "Um caminho luminoso de autoconhecimento, disciplina amorosa e crescimento diário.",
-                sampleText: [
-                    "Evoluir não exige pressa, mas constância nas pequenas decisões que tomamos todos os dias."
-                ]
-            },
-            {
-                id: 4,
+                id: 6,
                 title: "Expansão da Consciência",
                 author: "Silvio Siqueira",
                 category: "Obras Mediúnicas",
                 price: 14.90,
                 days: 30,
-                coverStyle: "bg-gradient-to-b from-[#112447] via-[#263f69] to-[#0b152a]",
+                coverStyle: "bg-gradient-to-b from-[#152d4f] to-[#091324]",
                 accent: "text-[#f2d27a]",
-                synopsis: "Estudos e mensagens que convidam o leitor a ampliar o olhar sobre si mesmo e sobre o universo.",
+                synopsis: "Tratado acessível para ampliar a compreensão espiritual e a responsabilidade diante do próximo.",
                 sampleText: [
-                    "Quando a mente silencia, a consciência percebe conexões que a rotina raramente permite notar."
+                    "Quando a consciência se abre para o bem comum, o conhecimento deixa de ser teoria e vira serviço."
                 ]
             }
         ];
