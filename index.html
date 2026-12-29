@@ -1,357 +1,2090 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Silvio Siqueira — Obras & Consciência</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --navy-950:#081220; --navy-900:#0B192C; --navy-800:#162D4C;
-      --gold-600:#A88332; --gold-500:#C9A24B; --gold-400:#E2BE6A; --gold-100:#F5EBD4;
-      --ivory-50:#FCF9F2; --ivory-100:#F7F3EA; --ivory-200:#EFE9DC; --ivory-300:#E3DACB;
-      --ink:#182230; --muted:#5B6676; --line:#E7E1D6; --white:#FFFFFF;
-      --serif:'Cormorant Garamond',Georgia,serif; --sans:'Plus Jakarta Sans',system-ui,sans-serif;
-      --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
-      --shadow-card:0 14px 32px rgba(11,25,44,.08); --shadow-soft:0 6px 18px rgba(11,25,44,.06);
-    }
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:var(--sans);background:var(--ivory-100);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
-    button,input,select{font-family:inherit} button{cursor:pointer;border:none;background:none} img{max-width:100%;display:block}
-    .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .view{display:none;flex:1}.view.active{display:block}
+// =========================================================================
+// FILTROS, STORIES DO CATÁLOGO, BOTTOM SHEET E CARREGAMENTO RESILIENTE
+// =========================================================================
+window.ativarStoryCatalogo = function (tipo) {
+const alvo = normalizarBusca(tipo);
+const botoes = Array.from(document.querySelectorAll('#grupoBotoesCategoria button'));
+const btnMatch = botoes.find(b => normalizarBusca(b.innerText).includes(alvo));
+document.getElementById('campoBusca').value = '';
+if (btnMatch) {
+btnMatch.click();
+} else {
+document.getElementById('campoBusca').value = tipo;
+filtrarImoveis();
+}
+dispararEventoGA('filter_applied', { filter_type: 'story_atalho', filter_value: tipo });
+document.getElementById('gridImoveis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
-    /* TOPO */
-    .topbar{background:var(--ivory-50);border-bottom:2px solid var(--gold-500);position:sticky;top:0;z-index:100}
-    .topbar-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{display:flex;align-items:center;gap:10px;text-align:left}
-    .brand-mono{font-family:var(--serif);font-size:2.1rem;font-weight:700;color:var(--gold-500);letter-spacing:-5px;padding-right:4px}
-    .brand strong{display:block;font-family:var(--serif);font-size:1.15rem;color:var(--navy-900);line-height:1.05}
-    .brand span{font-size:.62rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
-    .nav-links{display:flex;gap:24px}
-    .nav-link{font-size:.9rem;font-weight:500;color:var(--navy-900);padding:6px 2px;position:relative}
-    .nav-link.active{color:var(--gold-600)}
-    .nav-link.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--gold-500)}
-    .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ivory-300);background:#fff;color:var(--navy-900)}
+window.irParaAvaliarPTAM = function () {
+iniciarFluxoVendaOuAvaliacao('avaliacao');
+};
 
-    /* BOTÕES */
-    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:8px;background:linear-gradient(180deg,#E6C677,#C9A24B);color:var(--navy-950);font-weight:700;font-size:.88rem}
-    .btn-dark{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--navy-900);color:#fff;font-weight:600;font-size:.86rem}
-    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:.8rem;font-weight:600}
-    .pill.active{background:var(--navy-900);color:var(--gold-400);border-color:var(--navy-900)}
+window.onAlterarFiltroAvancado = function (tipo) {
+const mapaIds = { cidade: 'filtroCidade', quartos: 'filtroQuartos', faixa_preco: 'filtroFaixaPreco' };
+const val = document.getElementById(mapaIds[tipo])?.value || 'todos';
+dispararEventoGA('filter_applied', { filter_type: tipo, filter_value: val });
+filtrarImoveis();
+};
 
-    /* HOME (ESSÊNCIA PRESERVADA) */
-    .home-wrap{max-width:1180px;margin:0 auto;padding:22px 24px 40px;width:100%}
-    .hero-banner{border-radius:var(--radius-md);overflow:hidden;min-height:420px;display:grid;grid-template-columns:1.05fr .95fr;background:radial-gradient(circle at 22% 18%,rgba(201,162,75,.24),transparent 42%),linear-gradient(135deg,#0B1A2E 0%,#122844 55%,#0A1626 100%);box-shadow:var(--shadow-card)}
-    .hero-copy{padding:48px 42px;display:flex;flex-direction:column;justify-content:center;color:#fff}
-    .hero-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:2px;color:var(--gold-400);margin-bottom:12px}
-    .hero-title{font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3.1rem);line-height:1.06;color:var(--ivory-50);margin-bottom:14px}
-    .hero-desc{font-size:.94rem;color:rgba(247,243,234,.85);max-width:410px;margin-bottom:24px}
-    .hero-stage{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:30px 20px 0}
-    .hero-books{display:flex;align-items:flex-end;justify-content:center;gap:6px;z-index:3;transform:translateY(10px)}
-    .hero-book{width:102px;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;overflow:hidden;position:relative;background:var(--navy-800);box-shadow:-6px 10px 20px rgba(0,0,0,.45);cursor:pointer}
-    .hero-book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .hero-shelf{width:100%;height:44px;background:linear-gradient(180deg,#EFE6D5 0%,#D8C8AE 55%,#B7A384 100%);z-index:2}
-    .collections-row{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:24px}
-    .col-card{background:#fff;border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:22px 24px;display:flex;align-items:center;gap:18px;box-shadow:var(--shadow-soft);cursor:pointer}
-    .col-card h3{font-family:var(--serif);font-size:1.6rem;color:var(--navy-900)}
-    .col-card p{font-size:.88rem;color:var(--muted)}
+window.alternarFiltrosAvancadosMobile = function (forcar) {
+const p = document.getElementById('painelFiltrosAvancados');
+const bd = document.getElementById('backdropFiltrosAvancados');
+if (!p) return;
+const abrir = typeof forcar === 'boolean' ? forcar : p.classList.contains('hidden');
+if (abrir) {
+elementoFocoAntesModal = document.activeElement;
+p.classList.remove('hidden');
+bd?.classList.remove('hidden');
+document.body.classList.add('overflow-hidden');
+ativarFocusTrap(p);
+} else {
+p.classList.add('hidden');
+bd?.classList.add('hidden');
+if (document.getElementById('modalDetalhesImovel')?.classList.contains('hidden')) {
+document.body.classList.remove('overflow-hidden');
+}
+desativarFocusTrap(true);
+}
+};
 
-    /* CATÁLOGO */
-    .page-wrap{max-width:1180px;margin:26px auto 52px;padding:0 24px;width:100%}
-    .toolbar{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:20px}
-    .search-box{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px}
-    .search-box input{width:100%;border:none;background:transparent;outline:none}
-    .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
-    .book-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
-    .book-cover{width:124px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;position:relative;background:var(--navy-900);color:#fff;margin-bottom:12px;cursor:pointer}
-    .book-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .book-card h4{font-family:var(--serif);font-size:1.2rem;color:var(--navy-900)}
-    .book-price{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+function puxarPlanilha(url, timeoutMs = 12000) {
+const cb = Math.floor(Date.now() / (1000 * 60 * 2));
+return new Promise(resolve => {
+let finalizado = false;
+const timer = setTimeout(() => {
+if (!finalizado) { finalizado = true; resolve({ ok: false, data: [] }); }
+}, timeoutMs);
 
-    /* LEITOR EMBUTIDO */
-    .reader-shell{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;margin-top:20px;box-shadow:var(--shadow-soft)}
-    .reader-bar{background:var(--navy-900);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .reader-frame{width:100%;height:72vh;min-height:420px;border:none;display:block;background:#F4F1EA}
+Papa.parse(url + (url.includes('?') ? '&' : '?') + "_nocache=" + cb, {
+download: true, header: true, skipEmptyLines: 'greedy',
+complete: res => {
+if (finalizado) return;
+finalizado = true;
+clearTimeout(timer);
+resolve({ ok: true, data: res.data && res.data.length ? res.data : [] });
+},
+error: () => {
+if (finalizado) return;
+finalizado = true;
+clearTimeout(timer);
+resolve({ ok: false, data: [] });
+}
+});
+});
+}
 
-    /* FORMULÁRIOS & MODAL */
-    .auth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:20px}
-    .card-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:20px}
-    .form-group{margin-bottom:12px}.form-group label{display:block;font-size:.78rem;font-weight:600;margin-bottom:4px}
-    .form-group input,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:.88rem}
-    .modal{position:fixed;inset:0;background:rgba(8,18,32,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:250}.modal.open{display:flex}
-    .modal-box{background:var(--ivory-50);border:1px solid var(--gold-500);border-radius:var(--radius-lg);max-width:480px;width:100%;padding:24px;max-height:92vh;overflow-y:auto}
-    .fmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-    .fmt-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 6px;font-size:.8rem;text-align:center}.fmt-btn.active{border-color:var(--gold-500);background:var(--gold-100);font-weight:700}
-    .toast-wrap{position:fixed;bottom:76px;right:20px;z-index:400;display:flex;flex-direction:column;gap:8px}.toast{background:var(--navy-900);color:#fff;border:1px solid var(--gold-500);padding:11px 16px;border-radius:8px;font-size:.85rem}
+function renderizarSkeletonsCatalogo() {
+const grid = document.getElementById('gridImoveis');
+if (!grid) return;
+const itemSkel = (extraCls) => `
+<div class="surface-card rounded-[28px] p-4 ${extraCls} flex-col gap-3 min-h-[540px]" aria-hidden="true">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="space-y-1.5"><div class="h-3 w-24 skeleton-wave rounded-full"></div><div class="h-2.5 w-32 skeleton-wave rounded-full"></div></div></div>
+<div class="h-6 w-16 skeleton-wave rounded-full"></div>
+</div>
+<div class="w-full aspect-[4/5] sm:aspect-square skeleton-wave rounded-[20px]"></div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex gap-2"><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="w-10 h-10 rounded-full skeleton-wave"></div></div>
+<div class="h-10 w-28 rounded-full skeleton-wave"></div>
+</div>
+<div class="space-y-2"><div class="h-6 w-1/2 skeleton-wave rounded-full"></div><div class="h-4 w-5/6 skeleton-wave rounded-full"></div><div class="h-14 w-full skeleton-wave rounded-2xl"></div></div>
+</div>`;
+grid.innerHTML = itemSkel('flex') + itemSkel('hidden md:flex') + itemSkel('hidden lg:flex');
+}
 
-    /* BARRA INFERIOR NO CELULAR */
-    .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--ivory-50);border-top:1px solid var(--line);padding:8px 12px;justify-content:space-around;z-index:120}
-    .mobile-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;color:var(--muted);font-weight:600}
-    .mobile-nav button.active{color:var(--gold-600)}
+function aplicarDadosNaTela(dadosImov, dadosBan, dadosCur, dadosEdif, dadosGaleria) {
+document.getElementById('erroCarregamentoCatalogo')?.classList.add('hidden');
+curiosidadesGlobais = (dadosCur || []).filter(d => getVal(d, ['Titulo_Curiosidade', 'Titulo']));
+edificiosGlobais = dadosEdif || [];
+processarGaleriaAutomatizada(dadosGaleria || [], dadosImov || [], edificiosGlobais);
+renderizarBanners(dadosBan || []);
 
-    .footer{background:var(--ivory-200);border-top:1px solid var(--ivory-300);text-align:center;padding:22px 18px;margin-top:auto}
-    @media(max-width:860px){.hero-banner,.collections-row,.auth-grid,.toolbar{grid-template-columns:1fr}.nav-links{display:none}.mobile-nav{display:flex}body{padding-bottom:64px}.hero-book{width:76px}}
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="brand" onclick="showView('home')">
-        <span class="brand-mono">SS</span>
-        <div class="brand"><strong>SILVIO SIQUEIRA</strong><span>Obras &amp; Consciência</span></div>
-      </button>
-      <nav class="nav-links">
-        <button class="nav-link active" data-v="home" onclick="showView('home')">Obras</button>
-        <button class="nav-link" data-v="explorar" onclick="showView('explorar')">Catálogo</button>
-        <button class="nav-link" data-v="area" onclick="showView('area')">Minha Área</button>
-      </nav>
-      <div style="display:flex;gap:8px">
-        <button class="icon-btn" title="Minha Área" onclick="showView('area')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></button>
-        <button class="icon-btn" title="Acesso restrito" onclick="showView('admin')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
-      </div>
-    </div>
-  </header>
+const validosRaw = (dadosImov || []).filter(imv => getVal(imv, ['Titulo_Imovel', 'Titulo', 'Nome']) || getVal(imv, ['Valor_Imovel', 'Valor']));
+const limiteNovos = Math.max(0, validosRaw.length - 2);
+validosRaw.forEach((imv, idx) => { imv._isNovo = validosRaw.length >= 4 && idx >= limiteNovos; });
 
-  <main id="view-home" class="view active">
-    <div class="home-wrap">
-      <section class="hero-banner">
-        <div class="hero-copy">
-          <span class="hero-eyebrow">LIVROS E ENSINAMENTOS</span>
-          <h1 class="hero-title">Silvio Siqueira — Obras de Luz, Consciência e Saúde</h1>
-          <p class="hero-desc">Edições físicas definitivas e leitura digital por prazo definido em benefício do Lar Espírita Frei Betto de Cristo.</p>
-          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-            <button class="btn-gold" onclick="showView('explorar')">Explorar Catálogo →</button>
-            <button style="color:var(--ivory-50);font-weight:500" onclick="showView('area')">Minha Área</button>
-          </div>
-        </div>
-        <div class="hero-stage">
-          <div id="home-shelf" class="hero-books"></div>
-          <div class="hero-shelf"></div>
-        </div>
-      </section>
-      <section id="home-collections" class="collections-row"></section>
-    </div>
-  </main>
+const pesoCategoriaCompra = (im) => {
+const cat = normalizarTextoPesquisa(getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']));
+if (/venda|compra/.test(cat)) return 1;
+if (/lancamento|oportunidade/.test(cat)) return 2;
+if (/locac|alug/.test(cat)) return 3;
+if (/temporad/.test(cat)) return 4;
+return 5;
+};
 
-  <section id="view-explorar" class="view">
-    <div class="page-wrap">
-      <div class="toolbar">
-        <div class="search-box"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca" type="search" placeholder="Buscar obra ou coleção..." /></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="pill active" onclick="setFiltro('TODOS',this)">Todos</button>
-          <button class="pill" onclick="setFiltro('FISICO',this)">Físico</button>
-          <button class="pill" onclick="setFiltro('PDF',this)">PDF</button>
-          <button class="pill" onclick="setFiltro('COMBO',this)">Combo</button>
-        </div>
-      </div>
-      <div id="grid-catalogo" class="catalog-grid"></div>
-    </div>
-  </section>
+const statusDisponivel = (im) => {
+const st = normalizarTextoPesquisa(getVal(im, ['Status_Venda', 'Status']));
+if (!st || /dispon|ativ/.test(st)) return 0;
+return 1;
+};
 
-  <section id="view-area" class="view">
-    <div class="page-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
-        <h2 id="leitor-nome" style="font-family:var(--serif);font-size:2rem">Minha Área</h2>
-        <button id="btn-sair-leitor" class="pill" style="display:none" onclick="sairLeitor()">Sair</button>
-      </div>
-      <div id="painel-auth" class="auth-grid">
-        <div class="card-box">
-          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Entrar</h3>
-          <div class="form-group"><label>E-mail</label><input id="login-email" type="email" /></div>
-          <div class="form-group"><label>Senha</label><input id="login-senha" type="password" /></div>
-          <button class="btn-dark" style="width:100%" onclick="loginLeitor()">Entrar</button>
-        </div>
-        <div class="card-box">
-          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Criar conta</h3>
-          <div class="form-group"><label>Nome</label><input id="cad-nome" type="text" /></div>
-          <div class="form-group"><label>E-mail</label><input id="cad-email" type="email" /></div>
-          <div class="form-group"><label>Senha (mín. 6)</label><input id="cad-senha" type="password" /></div>
-          <label style="display:flex;gap:8px;font-size:.82rem;margin-bottom:12px"><input id="cad-promo" type="checkbox" checked /> Receber lançamentos e promoções</label>
-          <button class="btn-gold" style="width:100%" onclick="registrarLeitor()">Cadastrar e entrar</button>
-        </div>
-      </div>
-      <div id="bar-promo" class="card-box" style="display:none;margin-bottom:18px">
-        <label style="display:flex;gap:8px;font-size:.86rem"><input id="pref-promo" type="checkbox" onchange="salvarPromo(this.checked)" /> Receber novidades e promoções nos canais oficiais</label>
-      </div>
-      <div id="grid-estante" class="catalog-grid"></div>
+const listaOrdenada = validosRaw.slice().sort((a, b) => {
+const dispA = statusDisponivel(a), dispB = statusDisponivel(b);
+if (dispA !== dispB) return dispA - dispB;
 
-      <!-- LEITOR INTERNO -->
-      <div id="leitor-box" class="reader-shell" style="display:none">
-        <div class="reader-bar">
-          <strong id="leitor-livro-titulo">Leitura</strong>
-          <div style="display:flex;gap:10px;align-items:center">
-            <input id="leitor-pag" type="number" min="0" placeholder="Pág." style="width:78px;padding:6px 8px;border-radius:6px;border:none" />
-            <button class="btn-gold" onclick="salvarLeituraAtual()">Salvar progresso</button>
-            <button class="pill" onclick="fecharLeitor()">Fechar</button>
-          </div>
-        </div>
-        <iframe id="leitor-frame" class="reader-frame" sandbox="allow-scripts allow-same-origin"></iframe>
-      </div>
-    </div>
-  </section>
+const catA = pesoCategoriaCompra(a), catB = pesoCategoriaCompra(b);
+if (catA !== catB) return catA - catB;
 
-  <section id="view-admin" class="view">
-    <div class="page-wrap" style="max-width:520px">
-      <div id="adm-login" class="card-box">
-        <h2 style="font-family:var(--serif);font-size:1.9rem;margin-bottom:10px">Acesso Restrito</h2>
-        <div class="form-group"><label>Senha</label><input id="adm-senha" type="password" /></div>
-        <button class="btn-gold" style="width:100%" onclick="loginAdmin()">Entrar</button>
-      </div>
-      <div id="adm-painel" class="card-box" style="display:none">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-          <h3 style="font-family:var(--serif);font-size:1.5rem">Cadastrar / Editar Obra</h3>
-          <button class="pill" onclick="sairAdmin()">Sair</button>
-        </div>
-        <input type="hidden" id="f-id" />
-        <div class="form-group"><label>Título *</label><input id="f-titulo" type="text" /></div>
-        <div class="form-group"><label>Coleção</label><input id="f-colecao" type="text" value="Obras Mediúnicas" /></div>
-        <div class="form-group"><label>Formato</label><select id="f-formato"><option value="AMBOS">Físico e PDF</option><option value="FISICO">Físico</option><option value="PDF">PDF</option></select></div>
-        <div class="form-group"><label>Preços (Físico / PDF / Combo)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="f-pf" type="number" step="0.01" placeholder="Físico" /><input id="f-pp" type="number" step="0.01" placeholder="PDF" /><input id="f-pc" type="number" step="0.01" placeholder="Combo" /></div></div>
-        <div class="form-group"><label>Dias acesso PDF (0 = livre)</label><input id="f-dias" type="number" min="0" value="0" /></div>
-        <div class="form-group"><label>Capa URL</label><input id="f-capa" type="text" /></div>
-        <button class="btn-gold" style="width:100%" onclick="salvarObra()">Salvar obra</button>
-        <div id="adm-lista" style="margin-top:16px"></div>
-      </div>
-    </div>
-  </section>
+const temFotoA = extrairFotosDoImovel(a).length > 0 ? 0 : 1;
+const temFotoB = extrairFotosDoImovel(b).length > 0 ? 0 : 1;
+if (temFotoA !== temFotoB) return temFotoA - temFotoB;
 
-  <div id="modal-ck" class="modal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="ck-titulo" style="font-family:var(--serif);font-size:1.6rem">Pedido</h3><button onclick="fecharModal()">✕</button></div>
-      <div id="ck-formatos" class="fmt-grid"></div>
-      <div class="form-group"><label>Nome *</label><input id="ck-nome" type="text" /></div>
-      <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
-      <div id="ck-end" class="form-group"><label>Endereço *</label><input id="ck-endereco" type="text" /></div>
-      <div id="ck-resumo" style="font-size:.88rem;font-weight:700;margin-bottom:12px"></div>
-      <button class="btn-gold" style="width:100%" onclick="confirmarPedido()">Confirmar pedido</button>
-    </div>
-  </div>
+const destA = getVal(a, ['Destaque_Tag', 'Destaque']) ? 0 : 1;
+const destB = getVal(b, ['Destaque_Tag', 'Destaque']) ? 0 : 1;
+if (destA !== destB) return destA - destB;
 
-  <nav class="mobile-nav">
-    <button class="active" data-v="home" onclick="showView('home')">Início</button>
-    <button data-v="explorar" onclick="showView('explorar')">Catálogo</button>
-    <button data-v="area" onclick="showView('area')">Minha Área</button>
-    <button data-v="admin" onclick="showView('admin')">Admin</button>
-  </nav>
+const vidA = getVal(a, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']) ? 0 : 1;
+const vidB = getVal(b, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']) ? 0 : 1;
+if (vidA !== vidB) return vidA - vidB;
 
-  <footer class="footer">
-    <p id="footer-texto">Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo</p>
-  </footer>
-  <div id="toast-wrap" class="toast-wrap"></div>
+const precoA = extrairNumeroPreco(getVal(a, ['Valor_Imovel', 'Valor'])) || Number.MAX_SAFE_INTEGER;
+const precoB = extrairNumeroPreco(getVal(b, ['Valor_Imovel', 'Valor'])) || Number.MAX_SAFE_INTEGER;
+return precoA - precoB;
+});
 
-  <script>
-    const CATALOGO_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRijG9sDMVgA1MqE-zGL_5qZJ1G7VdYu3H_4WAQwlnra0KJwZHO3rKb4VunPCDay2lWr4PN4Qy35b6h/pub?gid=0&single=true&output=csv';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwLHL-70q4vUneJpk0fz75I1cMzB-UHfOQ5xPt1uUI6yqbG2USbRydcsJ9R5ywKfqNx/exec';
+const abertoAntes = imovelAtualSlug;
+renderizarImoveis(listaOrdenada);
+atualizarIndiceAutocomplete(todosImoveisGlobais);
+restaurarEstadoSessaoUI();
+filtrarImoveis();
 
-    const st = { livros:[], config:{}, filtro:'TODOS', busca:'', ckLivro:null, ckFmt:'PDF', leituraAtual:null, admToken:sessionStorage.getItem('ss_adm')||'', usrToken:sessionStorage.getItem('ss_usr')||'' };
-    const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const num = v => { const n = Number(String(v??'0').replace(/R\$/gi,'').replace(/\s+/g,'').replace(/\.(?=\d{3}(,|$))/g,'').replace(',','.')); return Number.isFinite(n)?n:0; };
-    const moeda = v => 'R$ ' + num(v).toFixed(2).replace('.',',');
-    const safeUrl = u => { try { const p = new URL(u, location.origin); return p.protocol==='https:'||p.protocol==='http:'; } catch { return false; } };
-    function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;document.getElementById('toast-wrap').appendChild(el);setTimeout(()=>el.remove(),3200)}
-    async function post(p){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return JSON.parse(await r.text())}
+if (abertoAntes) imovelAtualSlug = abertoAntes;
+else checarQueryURL();
+}
 
-    function parseCSV(txt){
-      const rows=[];let cur='',line=[],q=false;
-      for(let i=0;i<txt.length;i++){const c=txt[i],n=txt[i+1];if(c==='"'&&q&&n==='"'){cur+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){line.push(cur);cur=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;line.push(cur);if(line.some(x=>x.trim()))rows.push(line);line=[];cur=''}else cur+=c}
-      if(line.length||cur){line.push(cur);if(line.some(x=>x.trim()))rows.push(line)}
-      if(!rows.length)return[];const h=rows[0].map(x=>x.trim());
-      return rows.slice(1).map(cols=>{const o={};h.forEach((k,i)=>o[k]=(cols[i]??'').trim());return o});
-    }
+async function carregarPlanilhasCatalogo(forcarVisual = false) {
+let usouCache = false;
+if (forcarVisual) {
+document.getElementById('erroCarregamentoCatalogo')?.classList.add('hidden');
+document.getElementById('semResultados')?.classList.add('hidden');
+renderizarSkeletonsCatalogo();
+} else {
+try {
+const salvo = JSON.parse(localStorage.getItem(CHAVE_CACHE_PLANILHA) || 'null');
+if (salvo && Array.isArray(salvo.imoveis) && salvo.imoveis.length) {
+aplicarDadosNaTela(salvo.imoveis, salvo.banners || [], salvo.curiosidades || [], salvo.edificios || [], salvo.galeria || []);
+usouCache = true;
+}
+} catch (e) {}
+}
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('busca').addEventListener('input', e => { st.busca = e.target.value.trim().toLowerCase(); renderCatalogo(); });
-      document.getElementById('modal-ck').addEventListener('click', e => { if (e.target.id==='modal-ck') fecharModal(); });
-      await carregarVitrine();
-      if (st.usrToken) carregarBiblioteca();
-    });
+try {
+const [rImov, rBan, rCur, rEdif, rGal] = await Promise.all([
+puxarPlanilha(urlImoveis), puxarPlanilha(urlBanner), puxarPlanilha(urlCuriosidades),
+puxarPlanilha(urlEdificios), puxarPlanilha(urlGaleria)
+]);
+if (rImov.data.length) {
+try {
+localStorage.setItem(CHAVE_CACHE_PLANILHA, JSON.stringify({
+imoveis: rImov.data, banners: rBan.data, curiosidades: rCur.data, edificios: rEdif.data, galeria: rGal.data
+}));
+} catch (e) {}
+aplicarDadosNaTela(rImov.data, rBan.data, rCur.data, rEdif.data, rGal.data);
+if (forcarVisual) mostrarNotificacao('Catálogo atualizado com sucesso!');
+} else if (!usouCache) {
+document.getElementById('gridImoveis').innerHTML = '';
+document.getElementById('contadorResultados').innerText = 'Não foi possível carregar agora';
+document.getElementById('erroCarregamentoCatalogo')?.classList.remove('hidden');
+document.getElementById('loaderImovelLink')?.classList.add('hidden');
+}
+} catch (err) {
+if (!usouCache) {
+document.getElementById('gridImoveis').innerHTML = '';
+document.getElementById('contadorResultados').innerText = 'Não foi possível carregar agora';
+document.getElementById('erroCarregamentoCatalogo')?.classList.remove('hidden');
+document.getElementById('loaderImovelLink')?.classList.add('hidden');
+}
+}
+}
 
-    function showView(v){
-      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-      document.getElementById('view-'+v).classList.add('active');
-      document.querySelectorAll('.nav-link,.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
-      if (v==='admin' && st.admToken) listarAdmin();
-      window.scrollTo({top:0,behavior:'smooth'});
-    }
+window.recarregarPlanilhaCatalogo = function () {
+carregarPlanilhasCatalogo(true);
+};
 
-    async function carregarVitrine(){
-      const [csvR, apiR] = await Promise.allSettled([
-        fetch(CATALOGO_CSV_URL,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(parseCSV),
-        fetch(`${API_URL}?acao=vitrine`).then(r=>r.ok?r.json():Promise.reject())
-      ]);
-      if (apiR.status==='fulfilled' && apiR.value?.ok) st.config = apiR.value.config||{};
-      if (csvR.status==='fulfilled' && csvR.value.length) st.livros = csvR.value.filter(l=>String(l.Ativo||'SIM').toUpperCase()==='SIM'&&l.Titulo);
-      else if (apiR.status==='fulfilled' && apiR.value?.livros?.length) st.livros = apiR.value.livros;
-      if (st.config.TEXTO_RODAPE) document.getElementById('footer-texto').textContent = st.config.TEXTO_RODAPE;
-      renderHome(); renderCatalogo();
-    }
+document.addEventListener("DOMContentLoaded", () => {
+carregarFavoritos();
+carregarComparador();
+carregarVistos();
+capturarOrigemTrafego();
+verificarBannerLGPD();
+iniciarAnimacoesScroll();
+iniciarBalaoBoasVindasZap();
+restaurarRascunhoFormulario();
 
-    function renderHome(){
-      const shelf = st.livros.slice(0,4);
-      document.getElementById('home-shelf').innerHTML = shelf.map(l=>`<div class="hero-book" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}</div>`).join('');
-      const cols = [...new Set(st.livros.map(l=>l.Colecao).filter(Boolean))].slice(0,2);
-      document.getElementById('home-collections').innerHTML = cols.map(c=>`<article class="col-card" onclick="st.busca='${esc(c.toLowerCase())}';renderCatalogo();showView('explorar')"><div><h3>${esc(c)}</h3><p>Edições físicas definitivas e digitais.</p></div></article>`).join('');
-    }
+configurarAutocomplete('inputHeroIA', 'acListaHero', (val) => {
+document.getElementById('inputHeroIA').value = val;
+document.getElementById('campoBusca').value = val;
+filtrarImoveis();
+dispararEventoGA('search', { search_term: val, origin: 'hero_autocomplete' });
+document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' });
+});
 
-    function setFiltro(f,btn){st.filtro=f;document.querySelectorAll('.toolbar .pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');renderCatalogo()}
-    function renderCatalogo(){
-      const lista = st.livros.filter(l=>(!st.busca||l.Titulo.toLowerCase().includes(st.busca)||(l.Colecao||'').toLowerCase().includes(st.busca))&&(st.filtro==='TODOS'||String(l.Formato_Venda).toUpperCase()===st.filtro||String(l.Formato_Venda).toUpperCase()==='AMBOS'));
-      document.getElementById('grid-catalogo').innerHTML = lista.map(l=>`<article class="book-card"><div class="book-cover" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}</div><h4>${esc(l.Titulo)}</h4><div class="book-price">PDF ${moeda(l.Preco_PDF)} · Físico ${moeda(l.Preco_Fisico)}</div><button class="btn-dark" style="width:100%" onclick="abrirCheckout('${esc(l.ID_Livro)}')">Escolher</button></article>`).join('');
-    }
+configurarAutocomplete('campoBusca', 'acListaCatalogo', (val) => {
+document.getElementById('campoBusca').value = val;
+filtrarImoveis();
+dispararEventoGA('search', { search_term: val, origin: 'catalog_autocomplete' });
+});
 
-    function abrirCheckout(id){
-      const l=st.livros.find(x=>x.ID_Livro===id);if(!l)return;st.ckLivro=l;
-      const fmt=String(l.Formato_Venda||'AMBOS').toUpperCase(),ops=[];
-      if(fmt!=='FISICO')ops.push({id:'PDF',label:'PDF',p:num(l.Preco_PDF)});
-      if(fmt!=='PDF')ops.push({id:'FISICO',label:'Físico',p:num(l.Preco_Fisico)});
-      if(fmt==='AMBOS')ops.push({id:'COMBO',label:'Combo',p:num(l.Preco_Combo)});
-      st.ckFmt=ops[0]?.id||'PDF';
-      document.getElementById('ck-titulo').textContent=l.Titulo;
-      document.getElementById('ck-formatos').innerHTML=ops.map(o=>`<button type="button" class="fmt-btn ${o.id===st.ckFmt?'active':''}" onclick="st.ckFmt='${o.id}';atualizarCk()">${esc(o.label)}<br>${moeda(o.p)}</button>`).join('');
-      atualizarCk(); document.getElementById('modal-ck').classList.add('open');
-    }
-    function atualizarCk(){
-      const l=st.ckLivro,pdf=st.ckFmt==='PDF';
-      document.getElementById('ck-end').style.display=pdf?'none':'block';
-      const p=st.ckFmt==='FISICO'?num(l.Preco_Fisico):st.ckFmt==='COMBO'?num(l.Preco_Combo):num(l.Preco_PDF);
-      const fr=pdf?0:(num(st.config.FRETE_FIXO_FALLBACK)||18);
-      document.getElementById('ck-resumo').textContent=`Total: ${moeda(p+fr)} (Frete: ${pdf?'Grátis':moeda(fr)})`;
-    }
-    function fecharModal(){document.getElementById('modal-ck').classList.remove('open')}
-    async function confirmarPedido(){
-      const nome=document.getElementById('ck-nome').value.trim(),email=document.getElementById('ck-email').value.trim();
-      if(!nome||!email)return toast('Informe nome e e-mail.');
-      const r=await post({acao:'criarPedido',idLivro:st.ckLivro.ID_Livro,formato:st.ckFmt,cliente:{nome,email,endereco:document.getElementById('ck-endereco').value.trim(),aceitaPromocoes:true}});
-      if(!r.ok)return toast(r.erro); toast('Pedido '+r.idPedido); fecharModal();
-    }
+window.addEventListener('popstate', () => {
+const modalAberto = !document.getElementById('modalDetalhesImovel')?.classList.contains('hidden');
+if (modalAberto) {
+fecharModalDetalhes(true);
+} else {
+const p = new URLSearchParams(window.location.search);
+const s = p.get('i') || p.get('imovel');
+if (s) {
+const achado = encontrarImovelPorParametroUrl(s);
+if (achado) abrirModalDetalhes(achado, 0, true);
+}
+}
+});
 
-    async function registrarLeitor(){const r=await post({acao:'registrarConta',nome:document.getElementById('cad-nome').value.trim(),email:document.getElementById('cad-email').value.trim(),senha:document.getElementById('cad-senha').value,aceitaPromocoes:document.getElementById('cad-promo').checked});if(!r.ok)return toast(r.erro);st.usrToken=r.userToken;sessionStorage.setItem('ss_usr',r.userToken);carregarBiblioteca()}
-    async function loginLeitor(){const r=await post({acao:'loginConta',email:document.getElementById('login-email').value.trim(),senha:document.getElementById('login-senha').value});if(!r.ok)return toast(r.erro);st.usrToken=r.userToken;sessionStorage.setItem('ss_usr',r.userToken);carregarBiblioteca()}
-    function sairLeitor(){st.usrToken='';sessionStorage.removeItem('ss_usr');document.getElementById('painel-auth').style.display='grid';document.getElementById('bar-promo').style.display='none';document.getElementById('btn-sair-leitor').style.display='none';document.getElementById('grid-estante').innerHTML='';fecharLeitor()}
-    async function carregarBiblioteca(){
-      const r=await post({acao:'minhaArea',userToken:st.usrToken});if(!r.ok){sairLeitor();return}
-      document.getElementById('painel-auth').style.display='none';document.getElementById('bar-promo').style.display='block';document.getElementById('btn-sair-leitor').style.display='inline-flex';
-      document.getElementById('pref-promo').checked=!!r.aceitaPromocoes;document.getElementById('leitor-nome').textContent='Olá, '+(r.leitor||'Leitor').split(' ')[0];
-      document.getElementById('grid-estante').innerHTML=(r.estante||[]).map(i=>`<article class="book-card"><div class="book-cover">${safeUrl(i.Capa_URL)?`<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">`:''}</div><h4>${esc(i.Titulo)}</h4><div class="book-price">${esc(i.Status_Entrega)} · ${num(i.Pagina_Atual)}/${num(i.Total_Paginas)||300} pág.</div>${safeUrl(i.Link_PDF)?`<button class="btn-dark" onclick='abrirLeitor(${JSON.stringify(i)})'>Ler no site</button>`:''}</article>`).join('');
-    }
-    function abrirLeitor(item){st.leituraAtual=item;document.getElementById('leitor-livro-titulo').textContent=item.Titulo;document.getElementById('leitor-pag').value=item.Pagina_Atual||0;document.getElementById('leitor-frame').src=item.Link_PDF;document.getElementById('leitor-box').style.display='block'}
-    function fecharLeitor(){document.getElementById('leitor-box').style.display='none';document.getElementById('leitor-frame').src=''}
-    async function salvarLeituraAtual(){
-      if(!st.leituraAtual)return;const pag=Math.max(0,num(document.getElementById('leitor-pag').value));const tot=Math.max(1,num(st.leituraAtual.Total_Paginas)||300);
-      const pct=Math.min(100,Math.round((pag/tot)*100));
-      const r=await post({acao:'atualizarProgresso',userToken:st.usrToken,idPedido:st.leituraAtual.ID_Pedido,idLivro:st.leituraAtual.ID_Livro,paginaAtual:pag,progresso:pct});
-      if(r.ok)toast('Progresso salvo ('+pct+'%).');
-    }
-    async function salvarPromo(v){const r=await post({acao:'atualizarPromocoes',userToken:st.usrToken,aceitaPromocoes:v});if(r.ok)toast('Preferência salva.')}
+const params = new URLSearchParams(window.location.search);
+if (params.has('i') || params.has('imovel')) document.getElementById('loaderImovelLink')?.classList.remove('hidden');
 
-    async function loginAdmin(){const r=await post({acao:'loginAdmin',senha:document.getElementById('adm-senha').value});if(!r.ok)return toast(r.erro);st.admToken=r.token;sessionStorage.setItem('ss_adm',r.token);document.getElementById('adm-login').style.display='none';document.getElementById('adm-painel').style.display='block';listarAdmin()}
-    function sairAdmin(){st.admToken='';sessionStorage.removeItem('ss_adm');document.getElementById('adm-painel').style.display='none';document.getElementById('adm-login').style.display='block'}
-    async function listarAdmin(){const r=await post({acao:'adminListarLivros',token:st.admToken});if(!r.ok){sairAdmin();return}document.getElementById('adm-lista').innerHTML=(r.livros||[]).map(l=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(l.Titulo)} (${num(l.Dias_Acesso_PDF)}d)</span><button class="pill" onclick='editar(${JSON.stringify(l)})'>Editar</button></div>`).join('')}
-    function editar(l){document.getElementById('f-id').value=l.ID_Livro;document.getElementById('f-titulo').value=l.Titulo||'';document.getElementById('f-colecao').value=l.Colecao||'';document.getElementById('f-formato').value=l.Formato_Venda||'AMBOS';document.getElementById('f-pf').value=l.Preco_Fisico||0;document.getElementById('f-pp').value=l.Preco_PDF||0;document.getElementById('f-pc').value=l.Preco_Combo||0;document.getElementById('f-dias').value=l.Dias_Acesso_PDF||0;document.getElementById('f-capa').value=l.Capa_URL||''}
-    async function salvarObra(){const r=await post({acao:'adminSalvarLivro',token:st.admToken,livro:{ID_Livro:document.getElementById('f-id').value,Titulo:document.getElementById('f-titulo').value.trim(),Colecao:document.getElementById('f-colecao').value,Formato_Venda:document.getElementById('f-formato').value,Preco_Fisico:document.getElementById('f-pf').value,Preco_PDF:document.getElementById('f-pp').value,Preco_Combo:document.getElementById('f-pc').value,Dias_Acesso_PDF:document.getElementById('f-dias').value,Capa_URL:document.getElementById('f-capa').value.trim()}});if(!r.ok)return toast(r.erro);toast('Obra salva.');listarAdmin();carregarVitrine()}
-  </script>
+carregarPlanilhasCatalogo(false);
+});
+
+function renderizarBanners(banners) {
+const ativos = (banners || []).filter(b => {
+const st = getVal(b, ['Banner_Ativo', 'Ativo']).toLowerCase();
+return (st === 'sim' || st === 'ok' || st === '') && getVal(b, ['Banner_Titulo', 'Titulo']) && isUrlValida(getVal(b, ['Banner_Imagem', 'Link_Imagem', 'Foto']));
+});
+const container = document.getElementById('containerBannerDinamico');
+if (!ativos.length || !container) return;
+totalBanners = ativos.length; currentBannerIndex = 0;
+
+let slidesHtml = '', dotsHtml = '';
+ativos.forEach((b, i) => {
+const img = otimizarImagem(getVal(b, ['Banner_Imagem', 'Link_Imagem', 'Foto']), 1200);
+const tit = getVal(b, ['Banner_Titulo', 'Titulo']);
+const sub = getVal(b, ['Banner_Subtitulo', 'Subtitulo', 'Descricao']);
+const ref = getVal(b, ['Lista_Referencias', 'Acao_Botao', 'Link']);
+const tag = getVal(b, ['Tag_Aviso']) || 'Destaque';
+
+slidesHtml += `<div class="banner-slide ${i === 0 ? 'ativo' : ''} flex flex-col justify-end cursor-pointer" onclick="acaoBotaoBanner('${escJS(ref)}','${escJS(tit)}',event)">
+<img src="${esc(img)}" alt="${esc(tit)}" class="absolute inset-0 w-full h-full object-cover" ${i ? 'loading="lazy"' : ''} />
+<div class="absolute inset-0 bg-gradient-to-t from-[#081316]/90 via-[#0A181B]/35 to-transparent"></div>
+<div class="relative z-20 p-5 sm:p-9 text-white text-left max-w-xl">
+<span class="inline-block bg-km-laranja text-white kicker-label px-3.5 py-1.5 rounded-full mb-2.5 shadow-sm">${esc(tag)}</span>
+<h3 class="font-serif text-xl sm:text-3xl font-extrabold leading-tight mb-1.5">${esc(tit)}</h3>
+${sub ? `<p class="text-xs sm:text-sm text-white/90 line-clamp-2 mb-3.5">${esc(sub)}</p>` : ''}
+<span class="btn-press inline-flex items-center gap-2 text-xs font-extrabold bg-white hover:bg-km-laranja text-km-petroleo hover:text-white px-4 py-2 rounded-full transition">Ver oportunidade <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i></span>
+</div>
+</div>`;
+dotsHtml += `<button type="button" aria-label="Ver banner ${i + 1}" class="w-3 h-3 rounded-full ${i === 0 ? 'bg-km-laranja scale-110' : 'bg-white/50'} cursor-pointer transition" onclick="window.irParaBanner(${i},event)"></button>`;
+});
+
+container.innerHTML = slidesHtml +
+(totalBanners > 1 ? `<div class="absolute bottom-0 inset-x-0 h-1 bg-white/15 z-30"><div id="barraTempoBannerAtivo" class="h-full bg-km-laranja banner-progress-bar"></div></div><div id="indicadoresBannerDots" class="absolute bottom-4 right-4 z-30 flex gap-2 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full">${dotsHtml}</div>` : '');
+container.classList.remove('hidden');
+
+let sx = 0;
+container.ontouchstart = e => { sx = e.changedTouches[0].screenX; };
+container.ontouchend = e => { const d = e.changedTouches[0].screenX - sx; if (Math.abs(d) > 45) window.mudarBanner(d < 0 ? 1 : -1); };
+reiniciarTimerBanner();
+}
+
+function reiniciarTimerBanner() {
+if (window.bannerInterval) clearInterval(window.bannerInterval);
+const barra = document.getElementById('barraTempoBannerAtivo');
+if (barra) { barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = 'bannerProgress 6s linear infinite'; }
+if (totalBanners > 1) window.bannerInterval = setInterval(() => window.mudarBanner(1), 6000);
+}
+
+function atualizarBannerVisual(idx) {
+const slides = document.querySelectorAll('.banner-slide');
+const dots = document.querySelectorAll('#indicadoresBannerDots button');
+if (!slides.length) return;
+slides[currentBannerIndex]?.classList.remove('ativo');
+if (dots[currentBannerIndex]) dots[currentBannerIndex].className = 'w-3 h-3 rounded-full bg-white/50 cursor-pointer transition';
+currentBannerIndex = (idx + totalBanners) % totalBanners;
+slides[currentBannerIndex]?.classList.add('ativo');
+if (dots[currentBannerIndex]) dots[currentBannerIndex].className = 'w-3 h-3 rounded-full bg-km-laranja scale-110 cursor-pointer transition';
+reiniciarTimerBanner();
+}
+
+window.mudarBanner = d => atualizarBannerVisual(currentBannerIndex + d);
+window.irParaBanner = (i, e) => { if (e) e.stopPropagation(); atualizarBannerVisual(i); };
+
+window.acaoBotaoBanner = function (ref, tit, e) {
+if (e) { e.preventDefault(); e.stopPropagation(); }
+const termo = (ref || tit || '').toLowerCase();
+if (/contato|whatsapp|vender|avaliar/.test(termo)) { irParaVenderImovel(); return; }
+const imv = todosImoveisGlobais.find(i => normalizarBusca(getVal(i, ['Titulo_Imovel', 'Titulo'])) === normalizarBusca(ref || tit));
+if (imv) abrirModalDetalhes(imv);
+else { document.getElementById('campoBusca').value = ref || tit; filtrarImoveis(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); }
+};
+
+// =========================================================================
+// INTERAÇÕES DO CARD ESTILO POST DO INSTAGRAM
+// =========================================================================
+window.syncCardCarousel = function (trackEl, totalSlides) {
+if (!trackEl || !trackEl.clientWidth) return;
+const idx = Math.max(0, Math.min(totalSlides - 1, Math.round(trackEl.scrollLeft / trackEl.clientWidth)));
+const card = trackEl.closest('.card-imovel-item');
+if (!card) return;
+const counter = card.querySelector('[data-card-counter]');
+if (counter) counter.innerText = `${idx + 1}/${totalSlides}`;
+card.querySelectorAll('[data-card-dot]').forEach((dot, i) => {
+dot.className = i === idx
+? 'w-2 h-2 rounded-full bg-km-laranja transition-all'
+: 'w-1.5 h-1.5 rounded-full bg-km-petroleo/25 transition-all';
+});
+};
+
+window.compartilharCardImovel = function (slug, event) {
+if (event) { event.preventDefault(); event.stopPropagation(); }
+const im = encontrarImovelPorParametroUrl(slug);
+const tit = im ? (getVal(im, ['Titulo_Imovel', 'Titulo']) || 'Imóvel') : 'Imóvel';
+const url = gerarLinkCurtoImovel(slug);
+if (navigator.share) navigator.share({ title: tit, url }).catch(() => copiarTextoParaAreaTransferencia(`${tit}\n${url}`));
+else copiarTextoParaAreaTransferencia(`${tit}\n${url}`);
+};
+
+window.alternarExpandirTituloCard = function (btn, event) {
+if (event) { event.preventDefault(); event.stopPropagation(); }
+const wrap = btn.closest('[data-caption-wrap]');
+const tit = wrap?.querySelector('[data-card-titulo]');
+if (!tit) return;
+const expandido = !tit.classList.contains('line-clamp-2');
+tit.classList.toggle('line-clamp-2', expandido);
+btn.innerText = expandido ? 'mais' : 'menos';
+};
+
+function dispararCoracaoCentralCard(midiaBox) {
+if (!midiaBox) return;
+midiaBox.querySelector('.heart-burst-overlay')?.remove();
+const heart = document.createElement('div');
+heart.className = 'heart-burst-overlay heart-burst-anim absolute left-1/2 top-1/2 z-40 pointer-events-none text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]';
+heart.innerHTML = '<i class="fas fa-heart text-6xl text-rose-500" aria-hidden="true"></i>';
+midiaBox.appendChild(heart);
+setTimeout(() => heart.remove(), 760);
+}
+
+// =========================================================================
+// 3) RENDERIZAÇÃO DA VITRINE
+// =========================================================================
+function renderizarImoveis(imoveis) {
+todosImoveisGlobais = (imoveis || []).filter(imv => getVal(imv, ['Titulo_Imovel', 'Titulo', 'Nome']) || getVal(imv, ['Valor_Imovel', 'Valor']));
+const grid = document.getElementById('gridImoveis');
+grid.innerHTML = '';
+if (!todosImoveisGlobais.length) { document.getElementById('semResultados')?.classList.remove('hidden'); return; }
+
+const usadosSlugs = new Set();
+const frag = document.createDocumentFragment();
+
+todosImoveisGlobais.forEach((imovel, index) => {
+const titulo = getVal(imovel, ['Titulo_Imovel', 'Titulo', 'Nome']) || "Imóvel Exclusivo";
+const valorRaw = getVal(imovel, ['Valor_Imovel', 'Valor']);
+const categoria = getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']) || 'Venda';
+const slugCurto = gerarCodigoCurtoUnico(imovel, index, usadosSlugs);
+imovel._slug = slugCurto;
+imovel._slugLongo = gerarSlug(titulo) || `imovel-${index}`;
+
+const valorStr = formatarMoeda(valorRaw);
+const bairro = obterBairroDoImovel(imovel);
+const cidade = getVal(imovel, ['Cidade', 'Local']) || '';
+const localTxt = [bairro, cidade].filter(Boolean).join(' • ') || 'Baixada Santista';
+const quartosRaw = getVal(imovel, ['Quartos', 'Dormitorios']);
+const metragemRaw = getVal(imovel, ['Area_m2', 'Area']);
+const vagasRaw = getVal(imovel, ['Vagas', 'Vaga']);
+const metCard = montarMetricasGrid(metragemRaw, quartosRaw, vagasRaw, true);
+
+const fotosProprias = ordenarFotosPorAmbiente(extrairFotosDoImovel(imovel));
+const edifDados = buscarDadosDoEdificio(imovel);
+const fotosCard = fotosProprias.length ? ordenarFotosParaCapaCard(fotosProprias) : edifDados.fotosAC;
+imovel._fotos = fotosProprias;
+imovel._tagsAmbientes = [...new Set(fotosProprias.flatMap(f => obterTagsSeparadas(f.tag)).filter(t => t && t !== 'Principal' && t !== 'Ambiente'))];
+
+const videoUrl = sanitizarUrlExterna(getVal(imovel, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']));
+const destaqueTagRaw = getVal(imovel, ['Destaque_Tag', 'Destaque']);
+const exibirDestaque = destaqueTagRaw && normalizarBusca(destaqueTagRaw) !== normalizarBusca(categoria);
+
+const seloFotoHTML = videoUrl
+? `<span class="bg-km-petroleo/90 backdrop-blur-sm text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm inline-flex items-center gap-1 uppercase tracking-wider"><i class="fas fa-play text-km-laranja text-[9px]" aria-hidden="true"></i> Vídeo</span>`
+: (exibirDestaque
+? `<span class="bg-km-petroleo/90 backdrop-blur-sm text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">${esc(destaqueTagRaw)}</span>`
+: '');
+
+const carouselId = `carro_${index}`;
+const fotosVisiveis = fotosCard.slice(0, 6);
+const totalSlides = fotosVisiveis.length;
+const totalFotosReal = fotosCard.length;
+
+let midiaHTML = '';
+let dotsHTML = '';
+
+if (totalSlides > 0) {
+const slidesHTML = fotosVisiveis.map((f, fIdx) => {
+const areaAlt = padronizarNomeAmbiente(f.tag);
+const altDescritivo = `${areaAlt !== 'Principal' && areaAlt !== 'Ambiente' ? areaAlt + ' — ' : ''}${titulo} em ${localTxt}`;
+return `<div class="carrossel-slide-item h-full bg-km-claro">
+<img src="${esc(otimizarImagem(f.url, 720))}" alt="${esc(altDescritivo)}" loading="${fIdx === 0 && index < 4 ? 'eager' : 'lazy'}" decoding="async" class="w-full h-full object-cover" />
+</div>`;
+}).join('');
+
+midiaHTML = `
+<div class="card-media-box relative w-full aspect-[4/5] sm:aspect-square bg-km-claro rounded-[20px] overflow-hidden border-[1.5px] border-km-petroleo select-none">
+<div id="${carouselId}" onscroll="syncCardCarousel(this, ${totalSlides})" class="flex w-full h-full overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">${slidesHTML}</div>
+<div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
+
+${seloFotoHTML ? `<div class="absolute top-3 left-3 z-20 pointer-events-none">${seloFotoHTML}</div>` : ''}
+
+${totalSlides > 1 ? `
+<div data-card-counter class="num-center absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none">1/${totalSlides}</div>
+<button type="button" onclick="event.stopPropagation(); mudarSlideNativo('${carouselId}', -1)" aria-label="Foto anterior" class="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-km-laranja text-white w-11 h-11 rounded-full items-center justify-center z-30 opacity-0 group-hover:opacity-100 focus:opacity-100 transition backdrop-blur-sm"><i class="fas fa-chevron-left text-xs" aria-hidden="true"></i></button>
+<button type="button" onclick="event.stopPropagation(); mudarSlideNativo('${carouselId}', 1)" aria-label="Próxima foto" class="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-km-laranja text-white w-11 h-11 rounded-full items-center justify-center z-30 opacity-0 group-hover:opacity-100 focus:opacity-100 transition backdrop-blur-sm"><i class="fas fa-chevron-right text-xs" aria-hidden="true"></i></button>
+` : ''}
+</div>`;
+
+if (totalSlides > 1) {
+dotsHTML = `<div class="flex items-center justify-center gap-1.5 pt-2.5" aria-hidden="true">${fotosVisiveis.map((_, i) => `<span data-card-dot class="${i === 0 ? 'w-2 h-2 bg-km-laranja' : 'w-1.5 h-1.5 bg-km-petroleo/25'} rounded-full transition-all"></span>`).join('')}</div>`;
+}
+} else {
+const zapMsgFotos = `Olá, Kelli! Vi o imóvel *${titulo}* no site e gostaria de receber as fotos no WhatsApp!`;
+midiaHTML = `
+<div class="relative w-full aspect-[4/5] sm:aspect-square bg-km-claro/85 rounded-[20px] overflow-hidden border-[1.5px] border-km-petroleo flex flex-col items-center justify-center p-6 text-center">
+<div class="w-14 h-14 rounded-2xl bg-white border border-km-borda flex items-center justify-center text-km-laranja text-xl mb-3 shadow-sm">
+<i class="fas fa-camera" aria-hidden="true"></i>
+</div>
+<p class="font-serif font-bold text-km-petroleo text-base mb-1">Fotos em produção</p>
+<p class="text-xs text-gray-600 max-w-[210px] mb-4">Receba fotos e vídeo atualizados direto com a Kelli.</p>
+<a href="https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(zapMsgFotos)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white px-5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm">
+<i class="fab fa-whatsapp text-sm" aria-hidden="true"></i> Pedir fotos no WhatsApp
+</a>
+</div>`;
+}
+
+const isFav = favoritosSlugs.includes(slugCurto);
+const isComp = comparadorSlugs.includes(slugCurto);
+const isVisto = vistosSlugs.includes(slugCurto);
+const edifRef = getVal(imovel, ['Edificio_Referencia', 'Edificio', 'Condominio']);
+const textoBusca = `${titulo} ${slugCurto} ${bairro} ${cidade} ${localTxt} ${edifRef} ${categoria} ${getVal(imovel, ['Descricao'])} ${getVal(imovel, ['Tags_Pesquisa'])} ${edifDados.comodidades.join(' ')} ${imovel._tagsAmbientes.join(' ')} ${fotosProprias.map(f => f.legenda || '').join(' ')}`;
+
+const linkImovelCurto = gerarLinkCurtoImovel(slugCurto);
+const msgZapCard = `Olá, Kelli! Gostaria de tirar dúvidas sobre o imóvel *${titulo}* (${valorStr}).\n${linkImovelCurto}`;
+const urlZapCard = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msgZapCard)}`;
+
+const precisaMais = titulo.length > 52;
+const txtFotosRodape = totalFotosReal > 1
+? `Ver ${totalFotosReal} fotos`
+: (totalFotosReal === 1 ? 'Ver 1 foto' : 'Ver ficha completa');
+
+const card = document.createElement('article');
+card.className = "surface-card rounded-[28px] overflow-hidden flex flex-col justify-between group card-imovel-item cursor-pointer hover:shadow-cardHover transition-all duration-300 text-left";
+card.setAttribute('data-slug', slugCurto);
+card.setAttribute('data-categoria', normalizarBusca(categoria));
+card.setAttribute('data-cidade', cidade.toLowerCase());
+card.setAttribute('data-quartos', quartosRaw || '');
+card.setAttribute('data-preco', extrairNumeroPreco(valorRaw));
+card.setAttribute('data-area', extrairNumeroPreco(metragemRaw));
+card.setAttribute('data-ordem', index);
+card.setAttribute('data-texto', normalizarTextoPesquisa(textoBusca));
+
+card.innerHTML = `
+<!-- 1. Cabeçalho do Post + Selos discretos Novo / Visto -->
+<div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="story-ring flex-shrink-0">
+<img src="${AVATAR_KELLI_URL}" alt="Kelli Martins" class="w-9 h-9 rounded-full object-cover border border-white block" loading="lazy" />
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-extrabold text-km-petroleo leading-tight truncate">Kelli Martins</span>
+${imovel._isNovo ? `<span class="bg-km-laranja/15 text-km-laranja text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0">Novo</span>` : ''}
+<span data-badge-visto class="${isVisto ? '' : 'hidden'} bg-km-petroleo/10 text-km-petroleo text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0">Visto</span>
+</div>
+<span class="block text-[11px] font-medium text-gray-600 leading-tight truncate mt-0.5">${esc(localTxt)}</span>
+</div>
+</div>
+<span class="flex-shrink-0 bg-km-claro text-km-petroleo border border-km-borda text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">${esc(categoria)}</span>
+</div>
+
+<!-- 2. Mídia -->
+<div class="px-3">
+${midiaHTML}
+${dotsHTML}
+</div>
+
+<!-- 3. Barra de Ações -->
+<div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-0.5">
+<button type="button" data-fav-slug="${slugCurto}" aria-pressed="${isFav ? 'true' : 'false'}" onclick="event.stopPropagation(); alternarFavorito('${escJS(slugCurto)}', event)" aria-label="Salvar imóvel nos favoritos" title="Salvar" class="btn-press w-11 h-11 rounded-full hover:bg-rose-50 flex items-center justify-center">
+<i class="${isFav ? 'fas text-rose-500' : 'far text-km-petroleo'} fa-heart text-lg pointer-events-none" aria-hidden="true"></i>
+</button>
+<button type="button" data-comp-slug="${slugCurto}" aria-pressed="${isComp ? 'true' : 'false'}" onclick="event.stopPropagation(); alternarComparar('${escJS(slugCurto)}', event)" aria-label="Adicionar ao comparador" title="Comparar" class="${isComp ? 'bg-km-laranja text-white shadow-sm' : 'hover:bg-km-claro text-km-petroleo'} btn-press w-11 h-11 rounded-full flex items-center justify-center">
+<i class="fas fa-scale-balanced text-base pointer-events-none" aria-hidden="true"></i>
+</button>
+<button type="button" onclick="compartilharCardImovel('${escJS(slugCurto)}', event)" aria-label="Compartilhar imóvel" title="Compartilhar" class="btn-press w-11 h-11 rounded-full hover:bg-km-claro text-km-petroleo flex items-center justify-center">
+<i class="far fa-paper-plane text-base pointer-events-none" aria-hidden="true"></i>
+</button>
+</div>
+<a href="${urlZapCard}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Abrir conversa no WhatsApp sobre ${esc(titulo)}" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white text-xs font-bold px-4 min-h-[44px] rounded-full inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+<i class="fab fa-whatsapp text-sm" aria-hidden="true"></i>
+<span>Tirar dúvidas</span>
+</a>
+</div>
+
+<!-- 4. Legenda (Preço, Título com "mais", Métricas) -->
+<div class="px-4 pt-1 pb-3 flex flex-col flex-grow min-w-0">
+<p class="text-xl sm:text-2xl font-black text-km-petroleo leading-tight tracking-tight">${esc(valorStr)}</p>
+
+<div data-caption-wrap class="mt-1.5 mb-3.5">
+<h3 data-card-titulo class="font-serif font-bold text-[15px] sm:text-base text-km-escuro leading-snug line-clamp-2 group-hover:text-km-petroleo transition">${esc(titulo)}</h3>
+${precisaMais ? `<button type="button" onclick="alternarExpandirTituloCard(this, event)" class="text-xs font-bold text-gray-600 hover:text-km-laranja mt-0.5 py-1">mais</button>` : ''}
+</div>
+
+<div class="grid ${metCard.colsClass} text-center divide-x divide-km-borda bg-km-claro/70 rounded-2xl py-2.5 px-1 mb-3.5">
+${metCard.html}
+</div>
+
+<!-- 5. Rodapé do Card -->
+<div class="mt-auto pt-3 border-t border-km-borda/60 flex items-center justify-between gap-2">
+<span class="text-xs font-semibold text-gray-600 group-hover:text-km-petroleo transition truncate">${esc(txtFotosRodape)}</span>
+<button type="button" onclick="event.stopPropagation(); abrirModalDetalhesPorSlug('${escJS(slugCurto)}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white text-xs font-extrabold px-4 min-h-[44px] rounded-full inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap flex-shrink-0">
+<span>Ver detalhes</span>
+<i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+</button>
+</div>
+</div>`;
+
+const mediaBox = card.querySelector('.card-media-box');
+if (mediaBox) {
+let touchStartX = 0, touchStartY = 0, swiped = false, lastTapTime = 0, tapTimer = null;
+mediaBox.addEventListener('touchstart', e => {
+swiped = false;
+if (e.touches && e.touches[0]) {
+touchStartX = e.touches[0].clientX;
+touchStartY = e.touches[0].clientY;
+}
+}, { passive: true });
+mediaBox.addEventListener('touchmove', e => {
+if (e.touches && e.touches[0]) {
+if (Math.abs(e.touches[0].clientX - touchStartX) > 12 || Math.abs(e.touches[0].clientY - touchStartY) > 12) swiped = true;
+}
+}, { passive: true });
+
+mediaBox.addEventListener('click', e => {
+if (e.target.closest('button, a') || swiped) return;
+e.stopPropagation();
+const now = Date.now();
+if (now - lastTapTime < 280) {
+clearTimeout(tapTimer);
+lastTapTime = 0;
+dispararCoracaoCentralCard(mediaBox);
+if (!favoritosSlugs.includes(slugCurto)) alternarFavorito(slugCurto, e);
+else mostrarNotificacao('Este imóvel já está nos seus salvos.');
+} else {
+lastTapTime = now;
+tapTimer = setTimeout(() => { abrirModalDetalhes(imovel); }, 280);
+}
+});
+}
+
+card.onclick = e => {
+if (!e.target.closest('button, a, .card-media-box')) abrirModalDetalhes(imovel);
+};
+
+frag.appendChild(card);
+});
+
+grid.appendChild(frag);
+atualizarFiltroCategoriasDaPlanilha(todosImoveisGlobais);
+atualizarFiltroCidadesDaPlanilha(todosImoveisGlobais);
+renderizarBarraRapidaAmbientesCatalogo(todosImoveisGlobais);
+atualizarFavoritosUI();
+atualizarComparadorUI();
+}
+
+function atualizarVisualBotoesCategoria() {
+document.querySelectorAll('#grupoBotoesCategoria button').forEach(b => {
+const chave = b.getAttribute('data-cat-chave');
+const ativo = chave === categoriaAtiva;
+b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+b.className = ativo
+? "btn-press whitespace-nowrap px-4 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo text-white shadow-sm"
+: "btn-press whitespace-nowrap px-4 min-h-[40px] rounded-full text-xs font-semibold text-km-petroleo hover:bg-white/75";
+});
+}
+
+function atualizarFiltroCategoriasDaPlanilha(imoveis) {
+const grupo = document.getElementById('grupoBotoesCategoria'); if (!grupo) return;
+const cats = new Map();
+imoveis.forEach(im => {
+const raw = getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']).trim();
+if (raw) { const k = normalizarBusca(raw); if (!cats.has(k)) cats.set(k, raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase()); }
+});
+grupo.innerHTML = '';
+const addBtn = (chave, label, id) => {
+const b = document.createElement('button');
+b.type = 'button';
+b.setAttribute('role', 'tab');
+b.setAttribute('data-cat-chave', chave);
+if (id) b.id = id;
+b.onclick = () => filtrarCategoria(chave, b);
+b.innerText = label;
+grupo.appendChild(b);
+};
+addBtn('todos', 'Todos', 'btnCatTodos');
+cats.forEach((label, k) => addBtn(k, label));
+atualizarVisualBotoesCategoria();
+}
+
+function atualizarFiltroCidadesDaPlanilha(imoveis) {
+const sel = document.getElementById('filtroCidade'); if (!sel) return;
+const prev = sel.value;
+const map = new Map();
+imoveis.forEach(im => { const c = getVal(im, ['Cidade', 'Local']).trim(); if (c && c.toLowerCase() !== 'baixada santista') map.set(normalizarBusca(c), c); });
+sel.innerHTML = `<option value="">Todas as cidades</option>`;
+map.forEach(nome => sel.insertAdjacentHTML('beforeend', `<option value="${esc(nome.toLowerCase())}">${esc(nome)}</option>`));
+sel.value = prev;
+}
+
+function renderizarBarraRapidaAmbientesCatalogo(imoveis) {
+const container = document.getElementById('barraRapidaAmbientesCatalogo'); if (!container) return;
+const contagem = new Map();
+(imoveis || []).forEach(im => {
+const edif = buscarDadosDoEdificio(im);
+new Set([...(im._tagsAmbientes || []), ...(edif.comodidades || [])]).forEach(tag => {
+if (!tag || /^(ambiente|principal)$/i.test(tag)) return;
+contagem.set(tag, (contagem.get(tag) || 0) + 1);
+});
+});
+const ordenadas = Array.from(contagem.entries()).sort((a, b) => pesoCategoriaSingular(a[0]) - pesoCategoriaSingular(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
+if (!ordenadas.length) { container.classList.add('hidden'); return; }
+
+container.classList.remove('hidden'); container.classList.add('flex');
+const buscaAtual = normalizarTextoPesquisa(document.getElementById('campoBusca')?.value || '');
+container.innerHTML = ordenadas.map(([tag, qtd]) => {
+const ativo = buscaAtual === normalizarTextoPesquisa(tag);
+return `<button type="button" aria-pressed="${ativo ? 'true' : 'false'}" onclick="alternarFiltroAmbienteCatalogo('${escJS(tag)}')" class="btn-press whitespace-nowrap px-3.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 flex-shrink-0 border ${ativo ? 'bg-km-laranja text-white border-km-laranja shadow-sm' : 'bg-white hover:bg-km-claro text-km-petroleo border-km-borda'}">
+<i class="fas ${obterIconeAmbiente(tag)} ${ativo ? 'text-white' : 'text-km-laranja'} text-[11px]" aria-hidden="true"></i>
+<span>${esc(tag)}</span>
+<span class="num-center text-[10px] opacity-80">(${qtd})</span>
+</button>`;
+}).join('');
+}
+
+window.alternarFiltroAmbienteCatalogo = function (tag) {
+const input = document.getElementById('campoBusca'); if (!input) return;
+const limpar = normalizarTextoPesquisa(input.value) === normalizarTextoPesquisa(tag);
+input.value = limpar ? '' : tag;
+if (!limpar) dispararEventoGA('filter_applied', { filter_type: 'ambiente', filter_value: tag });
+filtrarImoveis();
+};
+
+window.filtrarCategoria = function (cat, btn) {
+categoriaAtiva = cat;
+atualizarVisualBotoesCategoria();
+dispararEventoGA('filter_applied', { filter_type: 'categoria', filter_value: cat });
+filtrarImoveis();
+};
+
+function renderizarEstadoVazioInteligente(buscaRaw, cidade, quartos, faixa) {
+const boxSug = document.getElementById('sugestoesRemoverFiltro');
+if (boxSug) {
+boxSug.innerHTML = '';
+const acoes = [];
+if (faixa) acoes.push({ label: 'Remover faixa de preço', fn: () => { document.getElementById('filtroFaixaPreco').value = ''; filtrarImoveis(); } });
+if (quartos) acoes.push({ label: 'Qualquer nº de quartos', fn: () => { document.getElementById('filtroQuartos').value = ''; filtrarImoveis(); } });
+if (cidade) acoes.push({ label: 'Todas as cidades', fn: () => { document.getElementById('filtroCidade').value = ''; filtrarImoveis(); } });
+if (buscaRaw.trim()) acoes.push({ label: `Remover "${buscaRaw.trim()}"`, fn: () => { document.getElementById('campoBusca').value = ''; filtrarImoveis(); } });
+if (categoriaAtiva !== 'todos') acoes.push({ label: 'Ver todas as categorias', fn: () => filtrarCategoria('todos', document.getElementById('btnCatTodos')) });
+
+acoes.forEach(a => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'btn-press px-4 min-h-[44px] rounded-full bg-km-claro hover:bg-km-petroleo text-km-petroleo hover:text-white border border-km-petroleo/25 text-xs font-bold inline-flex items-center gap-1.5';
+btn.innerHTML = `<i class="fas fa-times text-km-laranja text-[11px]" aria-hidden="true"></i><span>${esc(a.label)}</span>`;
+btn.onclick = a.fn;
+boxSug.appendChild(btn);
+});
+}
+
+const blocoPar = document.getElementById('blocoImoveisParecidosVazio');
+const listaPar = document.getElementById('listaImoveisParecidosVazio');
+if (!blocoPar || !listaPar || !todosImoveisGlobais.length) return;
+
+const palavras = normalizarTextoPesquisa(buscaRaw).split(' ').filter(Boolean);
+const parecidos = todosImoveisGlobais.map(im => {
+let pts = 0;
+const cidIm = normalizarBusca(getVal(im, ['Cidade', 'Local']));
+const catIm = normalizarBusca(getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']));
+const blob = normalizarTextoPesquisa(`${getVal(im, ['Titulo_Imovel', 'Titulo'])} ${obterBairroDoImovel(im)} ${cidIm} ${(im._tagsAmbientes || []).join(' ')}`);
+if (cidade && cidIm.includes(cidade)) pts += 3;
+if (categoriaAtiva !== 'todos' && catIm === categoriaAtiva) pts += 2;
+if (im._fotos && im._fotos.length) pts += 1;
+palavras.forEach(p => { if (blob.includes(p)) pts += 2; });
+return { im, pts };
+}).sort((a, b) => b.pts - a.pts).slice(0, 3).map(x => x.im);
+
+if (parecidos.length) {
+blocoPar.classList.remove('hidden');
+listaPar.innerHTML = parecidos.map(im => {
+const tit = getVal(im, ['Titulo_Imovel', 'Titulo']) || 'Imóvel';
+const val = formatarMoeda(getVal(im, ['Valor_Imovel', 'Valor']));
+const loc = [obterBairroDoImovel(im), getVal(im, ['Cidade', 'Local'])].filter(Boolean).join(' • ');
+const img = im._fotos?.[0]?.url ? otimizarImagem(im._fotos[0].url, 320) : '';
+return `<button type="button" onclick="abrirModalDetalhesPorSlug('${escJS(im._slug)}')" class="btn-press text-left bg-white hover:bg-km-claro border border-km-borda rounded-2xl p-3 flex flex-col gap-2 shadow-sm">
+${img ? `<img src="${esc(img)}" alt="${esc(tit)}" class="w-full h-28 object-cover rounded-xl border border-km-petroleo" loading="lazy" />` : `<div class="w-full h-28 rounded-xl bg-km-claro flex items-center justify-center text-km-laranja"><i class="fas fa-camera" aria-hidden="true"></i></div>`}
+<div class="min-w-0">
+<span class="block text-[10px] font-bold uppercase text-km-laranja truncate">${esc(loc || 'Baixada Santista')}</span>
+<span class="block font-serif font-bold text-xs text-km-petroleo line-clamp-2 mt-0.5">${esc(tit)}</span>
+<span class="block text-sm font-black text-km-petroleo mt-1">${esc(val)}</span>
+</div>
+</button>`;
+}).join('');
+} else {
+blocoPar.classList.add('hidden');
+}
+}
+
+let timerBuscaVazia = null, timerBuscaGA = null, ultimaBuscaVazia = '', ultimaBuscaGA = '';
+window.filtrarImoveis = function () {
+const buscaRaw = document.getElementById('campoBusca')?.value || '';
+const palavras = normalizarTextoPesquisa(buscaRaw).split(' ').filter(Boolean);
+const cidade = normalizarBusca(document.getElementById('filtroCidade')?.value || '');
+const quartos = document.getElementById('filtroQuartos')?.value || '';
+const faixa = document.getElementById('filtroFaixaPreco')?.value || '';
+
+document.getElementById('btnLimparBusca')?.classList.toggle('hidden', !palavras.length && !cidade && !quartos && !faixa);
+
+const qtdAvancados = [cidade, quartos, faixa].filter(Boolean).length;
+const badgeMob = document.getElementById('badgeQtdFiltrosMobile');
+if (badgeMob) { badgeMob.innerText = qtdAvancados; badgeMob.classList.toggle('hidden', qtdAvancados === 0); }
+
+let visiveis = 0;
+document.querySelectorAll('.card-imovel-item').forEach(c => {
+const slug = c.getAttribute('data-slug'), txt = c.getAttribute('data-texto') || '', preco = parseFloat(c.getAttribute('data-preco')) || 0;
+const catCard = c.getAttribute('data-categoria') || '';
+const ehLocOuTemp = /locac|alug|temporad/.test(catCard);
+
+const tokensTxt = txt.split(' ');
+const okTxt = !palavras.length || palavras.every(p => palavraCasaTolerante(p, txt, tokensTxt));
+const okCat = categoriaAtiva === 'todos' ? true : (categoriaAtiva === 'favoritos' ? favoritosSlugs.includes(slug) : catCard === categoriaAtiva);
+const okCid = !cidade || normalizarBusca(c.getAttribute('data-cidade')).includes(cidade);
+const okQ = !quartos || (quartos === '3' ? parseInt(c.getAttribute('data-quartos')) >= 3 : c.getAttribute('data-quartos') === quartos);
+
+let okP = true;
+if (faixa) {
+if (ehLocOuTemp || preco <= 0) {
+okP = false;
+} else if (faixa === 'ate_400') okP = preco <= 400000;
+else if (faixa === '400_800') okP = preco > 400000 && preco <= 800000;
+else if (faixa === '800_1500') okP = preco > 800000 && preco <= 1500000;
+else if (faixa === 'acima_1500') okP = preco > 1500000;
+}
+const ok = okTxt && okCat && okCid && okQ && okP;
+c.classList.toggle('hidden', !ok);
+if (ok) visiveis++;
+});
+
+const cont = document.getElementById('contadorResultados');
+const plural = visiveis === 1 ? 'imóvel' : 'imóveis';
+if (cont) cont.innerText = categoriaAtiva === 'favoritos' ? `${visiveis} ${plural} salvo(s)` : `${visiveis} ${plural}`;
+
+const btnSheet = document.getElementById('btnVerResultadosSheet');
+if (btnSheet) btnSheet.innerText = visiveis > 0 ? `Ver ${visiveis} ${plural}` : 'Nenhum imóvel com esses filtros';
+
+const semRes = visiveis === 0 && todosImoveisGlobais.length > 0;
+document.getElementById('semResultados')?.classList.toggle('hidden', !semRes);
+if (semRes) renderizarEstadoVazioInteligente(buscaRaw, cidade, quartos, faixa);
+
+renderizarBarraFiltrosAtivos();
+renderizarBarraRapidaAmbientesCatalogo(todosImoveisGlobais);
+salvarEstadoSessaoUI();
+
+clearTimeout(timerBuscaGA);
+const termoTrim = buscaRaw.trim();
+if (termoTrim.length >= 3 && termoTrim !== ultimaBuscaGA) {
+timerBuscaGA = setTimeout(() => {
+ultimaBuscaGA = termoTrim;
+dispararEventoGA('search', { search_term: termoTrim, results_count: visiveis });
+}, 1200);
+}
+
+clearTimeout(timerBuscaVazia);
+if (semRes) {
+timerBuscaVazia = setTimeout(() => {
+const ctx = obterContextoFiltrosAtuais();
+if (ctx && ctx !== ultimaBuscaVazia) {
+ultimaBuscaVazia = ctx;
+enviarParaCRM({ modo: 'radar', evento: 'Busca sem Resultado', termo: ctx, canal: 'Filtros do Catálogo' });
+}
+}, 2000);
+}
+};
+
+function renderizarBarraFiltrosAtivos() {
+const barra = document.getElementById('barraFiltrosAtivos'); if (!barra) return;
+const chips = [];
+const b = document.getElementById('campoBusca')?.value?.trim();
+if (categoriaAtiva !== 'todos') chips.push({ label: categoriaAtiva === 'favoritos' ? 'Salvos' : categoriaAtiva, fn: () => filtrarCategoria('todos', document.getElementById('btnCatTodos')) });
+if (b) chips.push({ label: `"${b}"`, fn: () => { document.getElementById('campoBusca').value = ''; filtrarImoveis(); } });
+['filtroCidade', 'filtroQuartos', 'filtroFaixaPreco'].forEach(id => {
+const s = document.getElementById(id);
+if (s && s.value) chips.push({ label: s.options[s.selectedIndex].text, fn: () => { s.value = ''; filtrarImoveis(); } });
+});
+
+if (!chips.length) { barra.classList.add('hidden'); barra.classList.remove('flex'); return; }
+barra.classList.remove('hidden'); barra.classList.add('flex');
+barra.innerHTML = '';
+chips.forEach(c => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'btn-press px-3.5 min-h-[40px] rounded-full bg-white text-km-petroleo border border-km-borda text-xs font-bold inline-flex items-center justify-center gap-1.5';
+btn.innerHTML = `<span>${esc(c.label)}</span><i class="fas fa-times text-[10px] text-km-laranja" aria-hidden="true"></i>`;
+btn.onclick = c.fn;
+barra.appendChild(btn);
+});
+const limp = document.createElement('button');
+limp.type = 'button'; limp.className = 'text-xs font-extrabold text-km-laranja hover:underline ml-1 px-2 min-h-[40px]'; limp.innerText = 'Limpar tudo'; limp.onclick = limparBusca;
+barra.appendChild(limp);
+}
+
+window.ordenarCardsImoveis = function () {
+const grid = document.getElementById('gridImoveis'), crit = document.getElementById('ordenarImoveis')?.value || 'padrao';
+if (!grid) return;
+const cards = Array.from(grid.querySelectorAll('.card-imovel-item'));
+cards.sort((a, b) => {
+if (crit === 'menor_valor') return (parseFloat(a.getAttribute('data-preco')) || 1e12) - (parseFloat(b.getAttribute('data-preco')) || 1e12);
+if (crit === 'maior_valor') return (parseFloat(b.getAttribute('data-preco')) || 0) - (parseFloat(a.getAttribute('data-preco')) || 0);
+if (crit === 'maior_area') return (parseFloat(b.getAttribute('data-area')) || 0) - (parseFloat(a.getAttribute('data-area')) || 0);
+return (parseInt(a.getAttribute('data-ordem')) || 0) - (parseInt(b.getAttribute('data-ordem')) || 0);
+});
+cards.forEach(c => grid.appendChild(c));
+salvarEstadoSessaoUI();
+};
+
+window.limparBusca = function () {
+document.getElementById('campoBusca').value = '';
+document.getElementById('filtroCidade').value = '';
+document.getElementById('filtroQuartos').value = '';
+document.getElementById('filtroFaixaPreco').value = '';
+filtrarCategoria('todos', document.getElementById('btnCatTodos'));
+};
+
+window.executarBuscaMobile = e => { if (e) e.preventDefault(); filtrarImoveis(); document.getElementById('acListaCatalogo')?.classList.add('hidden'); document.getElementById('campoBusca')?.blur(); };
+window.focarBuscaMobile = e => { if (e) e.preventDefault(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => document.getElementById('campoBusca')?.focus(), 300); };
+window.buscarHeroRapida = termo => { ativarStoryCatalogo(termo); };
+window.verMeusFavoritosNoCatalogo = () => { categoriaAtiva = 'favoritos'; atualizarVisualBotoesCategoria(); filtrarImoveis(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); };
+window.irParaFavoritosMobile = () => {
+const s = document.getElementById('favoritos');
+if (s && !s.classList.contains('hidden')) s.scrollIntoView({ behavior: 'smooth' });
+else { mostrarNotificacao('Toque no coração de um imóvel para salvar.'); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); }
+};
+
+window.iniciarFluxoVendaOuAvaliacao = function (modo) {
+const mapa = {
+vender: 'Vender Meu Imóvel com a Kelli',
+avaliacao: 'Avaliação Mercadológica (CNAI)',
+alugar: 'Locação ou Temporada'
+};
+const valorSel = mapa[modo] || 'Vender Meu Imóvel com a Kelli';
+const btn = document.querySelector(`.btn-objetivo-wizard[data-objetivo="${valorSel}"]`);
+selecionarObjetivoAssistente(valorSel, modo, btn);
+document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.iniciarFluxoCompraOuDuvida = function () {
+const btn = document.querySelector('.btn-objetivo-wizard[data-objetivo="Comprar Imóvel"]');
+selecionarObjetivoAssistente('Comprar Imóvel', 'comprar', btn);
+document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.irParaVenderImovel = () => {
+iniciarFluxoVendaOuAvaliacao('vender');
+};
+
+// =========================================================================
+// 4) MODAL DO IMÓVEL + PLAYERS DE VÍDEO BLINDADOS
+// =========================================================================
+window.mudarSlideNativo = function (id, dir) {
+const el = document.getElementById(id); if (!el) return;
+const w = Math.max(1, el.clientWidth);
+const atual = Math.round(el.scrollLeft / w);
+el.scrollTo({ left: Math.max(0, atual + dir) * w, behavior: 'smooth' });
+};
+
+window.syncModalThumbnails = el => { if (el && el.clientWidth) atualizarUIModalFoto(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); };
+window.syncZoomThumbnails = el => {
+if (!el || !el.clientWidth) return;
+const lista = listaZoomAtiva.length ? listaZoomAtiva : fotosModalAtuais;
+const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+atualizarSetasZoom(i, lista.length);
+atualizarLegendaZoom(i);
+};
+
+function atualizarSetasZoom(i, tot) {
+const p = document.getElementById('btnPrevZoom'), n = document.getElementById('btnNextZoom');
+if (!p || !n) return;
+p.style.display = (tot > 1 && i > 0) ? 'flex' : 'none';
+n.style.display = (tot > 1 && i < tot - 1) ? 'flex' : 'none';
+}
+
+function gerarPlayerVideoHTML(url, titulo, compacto = false) {
+const v = sanitizarUrlVideo(url);
+if (v.tipo === 'invalido') return '';
+
+if (v.tipo === 'iframe') {
+const classeFrame = v.isShorts
+? 'aspect-[9/16] w-full max-w-[300px] mx-auto'
+: 'aspect-video w-full';
+return `
+<div class="w-full flex flex-col items-center gap-2.5">
+<div class="${classeFrame} rounded-2xl overflow-hidden border-2 border-km-petroleo shadow-md">
+<iframe src="${esc(v.embed)}?rel=0&modestbranding=1" title="${esc(titulo || 'Vídeo do imóvel')}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+<button type="button" onclick="window.maximizarMidia('${escJS(v.raw)}', 'video', '${escJS(titulo || 'Vídeo')}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white px-4 min-h-[44px] rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">
+<i class="fas fa-expand" aria-hidden="true"></i> Ver em tela cheia
+</button>
+</div>`;
+}
+
+return `
+<div class="w-full flex flex-col items-center gap-2.5">
+<video controls preload="metadata" playsinline class="${compacto ? 'video-petroleo-compacto' : 'video-petroleo'}">
+<source src="${esc(v.raw)}" type="video/mp4">Seu navegador não suporta vídeos.
+</video>
+<button type="button" onclick="window.maximizarMidia('${escJS(v.raw)}', 'video', '${escJS(titulo || 'Vídeo')}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white px-4 min-h-[44px] rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">
+<i class="fas fa-expand" aria-hidden="true"></i> Ver em tela cheia
+</button>
+</div>`;
+}
+
+function renderizarBarrinhasStoriesModal(indexAtivo, total) {
+const box = document.getElementById('storyProgressModal');
+if (!box) return;
+if (total <= 1) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+const maxBarras = Math.min(total, 20);
+const ativoEscalado = total > 20 ? Math.floor((indexAtivo / Math.max(1, total - 1)) * (maxBarras - 1)) : indexAtivo;
+box.classList.remove('hidden');
+box.innerHTML = Array.from({ length: maxBarras }).map((_, i) => `
+<span class="h-[3px] flex-1 rounded-full transition-colors duration-200 ${i <= ativoEscalado ? 'bg-km-laranja shadow-sm' : 'bg-km-petroleo/25'}"></span>
+`).join('');
+}
+
+function renderizarGaleriaNoModal(slideInicial = 0, tituloImovel = '', temVideo = false) {
+const track = document.getElementById('modalSwipeTrack');
+const galeria = document.getElementById('modalImovelGaleria');
+const wrapGal = document.getElementById('containerGaleriaWrap');
+const ind = document.getElementById('indicadorDestaqueFoto');
+const btnAmp = document.getElementById('btnAmpliarModalFoto');
+const badgeVid = document.getElementById('badgeVideoOverlayOnPhoto');
+
+if (fotosModalAtuais.length > 0) {
+wrapGal?.classList.remove('hidden'); ind?.classList.remove('hidden'); btnAmp?.classList.remove('hidden');
+if (badgeVid) {
+badgeVid.innerHTML = temVideo
+? `<button type="button" onclick="event.stopPropagation(); document.getElementById('secaoVideoTourModal').scrollIntoView({behavior:'smooth',block:'center'})" class="btn-press absolute top-6 left-3 bg-km-laranja hover:bg-km-laranjaHover text-white px-3.5 min-h-[44px] rounded-full flex items-center gap-1.5 z-30 shadow-md text-[10px] font-extrabold uppercase tracking-wider border border-white/60"><i class="fas fa-play-circle" aria-hidden="true"></i> Ver vídeo tour</button>`
+: '';
+}
+
+track.innerHTML = fotosModalAtuais.map((f, idx) => {
+const areaNome = padronizarNomeAmbiente(f.tag);
+return `<div class="carrossel-slide-item flex items-center justify-center px-1 pt-5 pb-1" onclick="event.stopPropagation(); abrirFotoBanner('${escJS(f.url)}', event, '${escJS(f.legenda || f.tag)}')">
+<img src="${esc(otimizarImagem(f.url, 1100))}" alt="${esc(`${areaNome} — ${tituloImovel}`)}" class="img-petroleo cursor-zoom-in" loading="${idx === 0 ? 'eager' : 'lazy'}" />
+</div>`;
+}).join('');
+setTimeout(() => track.scrollTo({ left: slideInicial * track.clientWidth, behavior: 'instant' }), 15);
+
+galeria.innerHTML = fotosModalAtuais.map((f, i) => `
+<button type="button" aria-label="Ver foto ${i + 1}: ${esc(padronizarNomeAmbiente(f.tag))}" class="relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden cursor-pointer border-2 snap-center flex-shrink-0 transition p-0 ${i === slideInicial ? 'border-km-laranja opacity-100 scale-105' : 'border-km-petroleo/45 opacity-75 hover:opacity-100'}" onclick="event.stopPropagation(); irParaFotoModal(${i})">
+<img src="${esc(otimizarImagem(f.url, 160))}" alt="${esc(padronizarNomeAmbiente(f.tag))}" loading="lazy" class="w-full h-full object-cover" />
+</button>`).join('');
+
+atualizarUIModalFoto(slideInicial);
+} else {
+wrapGal?.classList.add('hidden'); ind?.classList.add('hidden'); btnAmp?.classList.add('hidden');
+renderizarBarrinhasStoriesModal(0, 0);
+document.getElementById('btnPrevModalFoto')?.classList.add('hidden');
+document.getElementById('btnNextModalFoto')?.classList.add('hidden');
+document.getElementById('caixaDescricaoFotoModal')?.classList.add('hidden');
+if (badgeVid) badgeVid.innerHTML = '';
+const zap = `Olá, Kelli! Vi o imóvel *${tituloImovel}* no site e gostaria de receber as fotos e vídeos no WhatsApp!`;
+track.innerHTML = `<div class="w-full min-h-[220px] flex flex-col items-center justify-center bg-km-claro rounded-2xl border-2 border-km-petroleo p-6 text-center">
+<i class="fas fa-camera text-km-laranja text-2xl mb-2" aria-hidden="true"></i>
+<h5 class="font-serif font-bold text-km-petroleo text-base mb-1">Fotos em produção</h5>
+<p class="text-xs text-gray-600 mb-4 max-w-xs">Solicite agora mesmo as fotos e vídeos no WhatsApp da Kelli.</p>
+<a href="https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(zap)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white px-5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-2"><i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir fotos no WhatsApp</a>
+</div>`;
+}
+}
+
+function atualizarUIModalFoto(index) {
+const foto = fotosModalAtuais[index]; if (!foto) return;
+fotoDestaqueAtualUrl = foto.url;
+renderizarBarrinhasStoriesModal(index, fotosModalAtuais.length);
+
+const tags = obterTagsSeparadas(foto.tag);
+document.getElementById('tagFotoDestaque').innerHTML = tags.map(t => `<button type="button" onclick="event.stopPropagation(); filtrarFotosPorTag('${escJS(t)}')" class="btn-press inline-flex items-center gap-1.5 bg-white/15 hover:bg-km-laranja text-white text-xs font-bold px-3 py-1 rounded-full transition" title="Ver todas as fotos de ${esc(t)}"><i class="fas ${obterIconeAmbiente(t)} text-km-laranja text-[11px]" aria-hidden="true"></i>${esc(t)}</button>`).join('');
+document.getElementById('contadorFotoModal').innerText = `${index + 1}/${fotosModalAtuais.length}`;
+
+const prev = document.getElementById('btnPrevModalFoto'), next = document.getElementById('btnNextModalFoto');
+if (prev) { prev.classList.remove('hidden'); prev.style.display = index > 0 ? 'flex' : 'none'; }
+if (next) { next.classList.remove('hidden'); next.style.display = index < fotosModalAtuais.length - 1 ? 'flex' : 'none'; }
+
+const cx = document.getElementById('caixaDescricaoFotoModal'), leg = document.getElementById('legendaFotoDestaque');
+if (foto.legenda && foto.legenda.trim()) { leg.innerText = foto.legenda.trim(); cx.classList.remove('hidden'); }
+else cx.classList.add('hidden');
+
+document.querySelectorAll('#modalImovelGaleria > button').forEach((m, i) => {
+m.className = `relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden cursor-pointer border-2 snap-center flex-shrink-0 transition p-0 ${i === index ? 'border-km-laranja opacity-100 scale-105' : 'border-km-petroleo/45 opacity-65 hover:opacity-100'}`;
+if (i === index) m.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+});
+}
+
+window.irParaFotoModal = i => { const t = document.getElementById('modalSwipeTrack'); if (t) t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); atualizarUIModalFoto(i); };
+
+window.filtrarFotosPorTag = function (tagName) {
+tagFotoAtiva = tagName;
+window.alternarMapaDeComodos(false);
+fotosModalAtuais = tagName === 'Todas' ? [...fotosModalOriginais] : fotosModalOriginais.filter(f => obterTagsSeparadas(f.tag).includes(tagName));
+const tit = document.getElementById('modalImovelTitulo')?.innerText || '';
+const temVid = !!document.getElementById('secaoVideoTourModal')?.querySelector('iframe, video');
+renderizarGaleriaNoModal(0, tit, temVid);
+
+document.querySelectorAll('.btn-atalho-foto').forEach(btn => {
+const ativo = btn.getAttribute('data-tag') === tagName;
+btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+const ring = btn.querySelector('[data-story-ring]');
+const label = btn.querySelector('[data-story-label]');
+if (ring) {
+ring.className = ativo
+? 'story-ring w-16 h-16 flex items-center justify-center shadow-sm transition-transform scale-105'
+: 'story-ring-subtle w-16 h-16 flex items-center justify-center opacity-80 hover:opacity-100 transition';
+}
+if (label) {
+label.className = ativo
+? 'text-[11px] font-extrabold text-km-laranja leading-tight max-w-[74px] truncate'
+: 'text-[11px] font-semibold text-km-petroleo leading-tight max-w-[74px] truncate';
+}
+if (ativo) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+});
+};
+
+window.alternarMapaDeComodos = function (forcar) {
+const grade = document.getElementById('containerMapaComodosAgrupados');
+const bloco = document.getElementById('blocoCarrosselSemGrade');
+const txt = document.getElementById('txtBtnMapaComodos');
+const ic = document.getElementById('iconeBtnMapaComodos');
+const btn = document.getElementById('btnAlternarMapaComodos');
+if (!grade) return;
+const abrir = typeof forcar === 'boolean' ? forcar : grade.classList.contains('hidden');
+grade.classList.toggle('hidden', !abrir);
+bloco?.classList.toggle('hidden', abrir);
+if (txt) txt.innerText = abrir ? 'Ver fotos' : 'Ver grade';
+if (ic) ic.className = abrir ? 'fas fa-images text-white' : 'fas fa-grip text-km-laranja';
+if (btn) btn.className = abrir
+? 'btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-km-laranja text-white border border-km-laranja inline-flex items-center justify-center gap-1.5 shadow-sm'
+: 'btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-white hover:bg-km-petroleo text-km-petroleo hover:text-white border border-km-petroleo/25 inline-flex items-center justify-center gap-1.5';
+};
+
+window.selecionarFotoDoMapaComodos = function (tag, url) {
+window.filtrarFotosPorTag(tag);
+const idx = fotosModalAtuais.findIndex(f => f.url === url);
+if (idx > -1) setTimeout(() => irParaFotoModal(idx), 40);
+};
+
+(function ligarSwipeEntreImoveisModal() {
+const card = document.getElementById('modalDetalhesCard');
+if (!card) return;
+let sx = 0, sy = 0, ignorar = false;
+card.addEventListener('touchstart', e => {
+ignorar = !!e.target.closest('#modalSwipeTrack, #modalImovelGaleria, #modalImovelAtalhosFotos, #listaProximoDeModal');
+if (!ignorar && e.touches && e.touches[0]) {
+sx = e.touches[0].clientX;
+sy = e.touches[0].clientY;
+}
+}, { passive: true });
+card.addEventListener('touchend', e => {
+if (ignorar || !e.changedTouches || !e.changedTouches[0] || todosImoveisGlobais.length <= 1) return;
+const dx = e.changedTouches[0].clientX - sx;
+const dy = e.changedTouches[0].clientY - sy;
+if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+navegarImovelModal(dx < 0 ? 1 : -1);
+}
+}, { passive: true });
+})();
+
+function mostrarDicaSwipePrimeiraVez() {
+const dica = document.getElementById('dicaSwipeImovelModal');
+if (!dica || todosImoveisGlobais.length <= 1) return;
+try { if (localStorage.getItem(CHAVE_STORAGE_DICA_SWIPE)) return; } catch (e) {}
+dica.classList.remove('hidden');
+try { localStorage.setItem(CHAVE_STORAGE_DICA_SWIPE, '1'); } catch (e) {}
+setTimeout(() => dica.classList.add('hidden'), 4800);
+}
+
+function abrirModalDetalhes(imovel, slideInicial = 0, fromUrl = false) {
+if (!imovel) return;
+const jaEstavaAberto = !document.getElementById('modalDetalhesImovel')?.classList.contains('hidden');
+if (!jaEstavaAberto) {
+scrollAntesDoModal = window.scrollY || 0;
+elementoFocoAntesModal = document.querySelector(`.card-imovel-item[data-slug="${CSS.escape(imovel._slug)}"] button`) || document.activeElement;
+salvarEstadoSessaoUI();
+}
+
+imovelAtualSlug = imovel._slug;
+marcarImovelComoVisto(imovel._slug);
+
+if (!fromUrl) {
+try {
+if (!jaEstavaAberto) {
+history.pushState({ i: imovel._slug, modal: true }, document.title, `?i=${imovel._slug}`);
+modalHistoryPushed = true;
+} else {
+history.replaceState({ i: imovel._slug, modal: true }, document.title, `?i=${imovel._slug}`);
+}
+} catch (e) {}
+}
+
+['acordeaoDescricaoModal', 'acordeaoAreasComunsModal', 'acordeaoRegiaoModal', 'acordeaoCustosModal', 'acordeaoSemelhantesModal'].forEach(id => {
+const d = document.getElementById(id);
+if (d) d.open = false;
+});
+
+const idxAtual = todosImoveisGlobais.findIndex(i => i._slug === imovel._slug);
+document.getElementById('contadorNavegacaoModal').innerText = `${idxAtual + 1}/${todosImoveisGlobais.length}`;
+
+const titulo = getVal(imovel, ['Titulo_Imovel', 'Titulo']) || 'Imóvel Exclusivo';
+const cidade = getVal(imovel, ['Cidade', 'Local']) || '';
+const bairro = obterBairroDoImovel(imovel);
+const localTxt = [bairro, cidade].filter(Boolean).join(' • ');
+const valor = getVal(imovel, ['Valor_Imovel', 'Valor']);
+const videoUrl = sanitizarUrlExterna(getVal(imovel, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']));
+
+dispararEventoGA('view_item', {
+item_id: imovel._slug,
+item_name: titulo,
+item_category: getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']) || 'Venda',
+value: extrairNumeroPreco(valor) || undefined,
+currency: 'BRL'
+});
+
+document.title = `${titulo} | Kelli Martins Imóveis`;
+document.getElementById('modalImovelTitulo').innerText = titulo;
+
+const elCat = document.getElementById('modalImovelCategoria');
+if (localTxt) {
+elCat.innerHTML = `<i class="fas fa-location-dot text-km-laranja mr-1" aria-hidden="true"></i>${esc(localTxt)}`;
+elCat.classList.remove('hidden');
+} else {
+elCat.classList.add('hidden');
+}
+
+const valFmt = formatarMoeda(valor);
+const elVal = document.getElementById('modalImovelValor'); if (elVal) elVal.innerText = valFmt;
+const elValMob = document.getElementById('modalImovelValorMobile'); if (elValMob) elValMob.innerText = valFmt;
+const elDesc = document.getElementById('modalImovelDescricao'); if (elDesc) elDesc.innerHTML = esc(getVal(imovel, ['Descricao', 'Detalhes']) || 'Fale com a Kelli para mais detalhes sobre este imóvel.');
+
+const metModal = montarMetricasGrid(getVal(imovel, ['Area_m2', 'Area']), getVal(imovel, ['Quartos', 'Dormitorios']), getVal(imovel, ['Vagas', 'Vaga']), false);
+const metModalMob = montarMetricasGrid(getVal(imovel, ['Area_m2', 'Area']), getVal(imovel, ['Quartos', 'Dormitorios']), getVal(imovel, ['Vagas', 'Vaga']), true);
+const elMet = document.getElementById('modalImovelMetricas');
+if (elMet) {
+elMet.className = `grid ${metModal.colsClass} text-center divide-x divide-km-borda bg-km-claro/70 rounded-2xl border border-km-borda py-3 px-1`;
+elMet.innerHTML = metModal.html;
+}
+const elMetMob = document.getElementById('modalImovelMetricasMobile');
+if (elMetMob) {
+elMetMob.className = `grid ${metModalMob.colsClass} text-center divide-x divide-km-borda bg-km-claro/80 rounded-xl border border-km-borda py-1.5 px-1.5 flex-shrink-0`;
+elMetMob.innerHTML = metModalMob.html;
+}
+
+const secVid = document.getElementById('secaoVideoTourModal'), contVid = document.getElementById('conteudoVideoTour');
+const htmlVideo = videoUrl ? gerarPlayerVideoHTML(videoUrl, titulo, false) : '';
+if (htmlVideo) { secVid.classList.remove('hidden'); contVid.innerHTML = htmlVideo; }
+else { secVid.classList.add('hidden'); contVid.innerHTML = ''; }
+
+const edif = buscarDadosDoEdificio(imovel);
+fotosAreasComunsAtuais = [...edif.fotosAC];
+const secAC = document.getElementById('secaoAreasComunsModal');
+const listAC = document.getElementById('listaAreasComunsModal');
+const listVidAC = document.getElementById('listaVideosAreasComunsModal');
+const abasAC = document.getElementById('abasAreasComunsHead');
+
+const comodBruta = limparComodidadeTexto(getVal(imovel, ['Comodidades_Condominio', 'Lazer']));
+const comodIm = comodBruta.split(/,|;|\||\/|&/).map(s => limparComodidadeTexto(s)).filter(Boolean);
+const todasComod = [...new Set([...edif.comodidades.map(limparComodidadeTexto), ...comodIm].filter(Boolean))];
+
+if (edif.fotosAC.length || edif.videosAC.length || todasComod.length) {
+secAC.classList.remove('hidden');
+const pills = todasComod.length ? `<div class="col-span-full flex flex-wrap gap-1.5">${todasComod.map(c => `<span class="bg-white border border-km-petroleo/25 text-km-petroleo text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5"><i class="fas ${obterIconeAmbiente(c)} text-km-laranja text-[11px]" aria-hidden="true"></i>${esc(c)}</span>`).join('')}</div>` : '';
+listAC.innerHTML = pills + edif.fotosAC.map((ac, i) => `
+<button type="button" class="btn-press text-left flex items-center gap-3 bg-white p-2.5 rounded-2xl border border-km-petroleo/25 cursor-pointer hover:border-km-petroleo transition shadow-sm" onclick="abrirGaleriaAreasComuns(${i}, event)">
+<img src="${esc(otimizarImagem(ac.url, 160))}" alt="${esc(padronizarNomeAmbiente(ac.tag))}" class="w-14 h-14 rounded-xl object-cover border-2 border-km-petroleo flex-shrink-0" loading="lazy" />
+<span class="min-w-0 flex-1"><span class="text-[10px] font-extrabold text-km-laranja uppercase tracking-wider block truncate">${esc(padronizarNomeAmbiente(ac.tag))}</span><span class="block text-xs text-gray-600 truncate mt-0.5">${esc(ac.legenda || 'Ampliar foto')}</span></span>
+</button>`).join('');
+listVidAC.innerHTML = edif.videosAC.map(vc => {
+const playerAC = gerarPlayerVideoHTML(vc.url, vc.titulo, true);
+if (!playerAC) return '';
+return `
+<div class="bg-white p-3.5 rounded-2xl border border-km-petroleo/25 space-y-2.5 flex flex-col items-center shadow-sm">
+<span class="text-xs font-extrabold text-km-petroleo uppercase tracking-wider flex items-center gap-1.5 self-start"><i class="fas fa-film text-km-laranja" aria-hidden="true"></i> ${esc(vc.titulo)}</span>
+${playerAC}
+${vc.descricao ? `<p class="text-xs text-gray-600 self-start">${esc(vc.descricao)}</p>` : ''}
+</div>`;
+}).join('');
+abasAC.classList.toggle('hidden', !(edif.fotosAC.length && edif.videosAC.length));
+alternarAbaAreasComuns('tudo');
+} else {
+secAC.classList.add('hidden');
+}
+
+const secProx = document.getElementById('secaoProximoDeModal'), listProx = document.getElementById('listaProximoDeModal');
+const proxRaw = getVal(imovel, ['Proximo_De', 'Locais_Proximos', 'Areas_Proximas', 'Curiosidades']);
+if (proxRaw && curiosidadesGlobais.length) {
+const termos = proxRaw.split(/,|\//).map(s => s.trim().toLowerCase()).filter(Boolean);
+const matches = curiosidadesGlobais.filter(c => { const t = getVal(c, ['Titulo_Curiosidade', 'Titulo']).toLowerCase(); return termos.some(tr => t.includes(tr) || tr.includes(t)); });
+if (matches.length) {
+secProx.classList.remove('hidden');
+listProx.innerHTML = matches.map(at => {
+const tAt = getVal(at, ['Titulo_Curiosidade', 'Titulo']), dAt = getVal(at, ['Descricao_Curiosidade', 'Descricao']), iAt = sanitizarUrlExterna(getVal(at, ['Link_Imagem', 'Foto', 'Imagem']));
+return `<div class="flex-shrink-0 w-[78%] sm:w-auto snap-start bg-white rounded-2xl border border-km-petroleo/25 overflow-hidden shadow-sm cursor-pointer p-2.5" ${iAt ? `onclick="abrirFotoBanner('${escJS(iAt)}', event, '${escJS(tAt)}', true)"` : ''}>
+${iAt ? `<img src="${esc(otimizarImagem(iAt, 480))}" alt="${esc(tAt)}" class="w-full h-28 object-cover rounded-xl border-2 border-km-petroleo" loading="lazy" />` : ''}
+<div class="p-2"><h5 class="text-xs font-bold text-km-petroleo">${esc(tAt)}</h5>${dAt ? `<p class="text-[11px] text-gray-600 line-clamp-2 mt-0.5">${esc(dAt)}</p>` : ''}</div>
+</div>`;
+}).join('');
+} else secProx.classList.add('hidden');
+} else secProx.classList.add('hidden');
+
+fotosModalOriginais = ordenarFotosPorAmbiente([...(imovel._fotos || [])]);
+fotosModalAtuais = [...fotosModalOriginais];
+tagFotoAtiva = 'Todas';
+
+const mapCats = new Map();
+fotosModalOriginais.forEach(f => {
+obterTagsSeparadas(f.tag).forEach(tag => {
+if (!mapCats.has(tag)) mapCats.set(tag, { key: tag, count: 0, fotos: [] });
+mapCats.get(tag).count++; mapCats.get(tag).fotos.push(f);
+});
+});
+const listaCats = Array.from(mapCats.values()).sort((a, b) => pesoCategoriaSingular(a.key) - pesoCategoriaSingular(b.key) || a.key.localeCompare(b.key, 'pt-BR'));
+document.getElementById('contadorTotalAmbientesModal').innerText = listaCats.length;
+
+const contAtalhos = document.getElementById('containerAtalhosFotos'), divAtalhos = document.getElementById('modalImovelAtalhosFotos'), boxGrade = document.getElementById('containerMapaComodosAgrupados');
+if (listaCats.length >= 1) {
+contAtalhos.classList.remove('hidden');
+const thumbTodas = fotosModalOriginais[0] ? otimizarImagem(fotosModalOriginais[0].url, 150) : '';
+const storyTodasHTML = `
+<button type="button" aria-pressed="true" onclick="filtrarFotosPorTag('Todas')" data-tag="Todas" class="btn-atalho-foto btn-press flex flex-col items-center gap-1.5 flex-shrink-0 snap-center min-w-[68px]">
+<span data-story-ring class="story-ring w-16 h-16 flex items-center justify-center shadow-sm transition-transform scale-105">
+<span class="w-full h-full rounded-full overflow-hidden bg-white border-2 border-white block relative">
+${thumbTodas ? `<img src="${esc(thumbTodas)}" alt="Todas as áreas" class="w-full h-full object-cover" loading="lazy" />` : `<span class="w-full h-full flex items-center justify-center text-km-petroleo"><i class="fas fa-images" aria-hidden="true"></i></span>`}
+<span class="num-center absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] font-extrabold py-0.5">${fotosModalOriginais.length}</span>
+</span>
+</span>
+<span data-story-label class="text-[11px] font-extrabold text-km-laranja leading-tight max-w-[74px] truncate">Todas</span>
+</button>`;
+
+const storiesAreasHTML = listaCats.map(c => {
+const thumb = c.fotos[0] ? otimizarImagem(c.fotos[0].url, 150) : '';
+return `
+<button type="button" aria-pressed="false" onclick="filtrarFotosPorTag('${escJS(c.key)}')" data-tag="${esc(c.key)}" class="btn-atalho-foto btn-press flex flex-col items-center gap-1.5 flex-shrink-0 snap-center min-w-[68px]">
+<span data-story-ring class="story-ring-subtle w-16 h-16 flex items-center justify-center opacity-80 hover:opacity-100 transition">
+<span class="w-full h-full rounded-full overflow-hidden bg-white border-2 border-white block relative">
+${thumb ? `<img src="${esc(thumb)}" alt="${esc(c.key)}" class="w-full h-full object-cover" loading="lazy" />` : `<span class="w-full h-full flex items-center justify-center text-km-petroleo"><i class="fas ${obterIconeAmbiente(c.key)}" aria-hidden="true"></i></span>`}
+<span class="num-center absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] font-extrabold py-0.5">${c.count}</span>
+</span>
+</span>
+<span data-story-label class="text-[11px] font-semibold text-km-petroleo leading-tight max-w-[74px] truncate">${esc(c.key)}</span>
+</button>`;
+}).join('');
+
+divAtalhos.innerHTML = storyTodasHTML + storiesAreasHTML;
+
+boxGrade.innerHTML = `
+<div class="flex items-center justify-between gap-2 bg-km-petroleo text-white px-3.5 py-2.5 rounded-xl">
+<span class="text-xs font-bold truncate"><i class="fas fa-grip text-km-laranja mr-1.5" aria-hidden="true"></i>Fotos separadas por área (<span class="num-center">${fotosModalOriginais.length}</span>)</span>
+<button type="button" onclick="alternarMapaDeComodos(false)" class="btn-press bg-km-laranja hover:bg-km-laranjaHover text-white text-xs font-bold px-3.5 min-h-[44px] rounded-full flex-shrink-0">Fechar grade</button>
+</div>` +
+listaCats.map((c, idxArea) => `
+<div class="relative block w-full bg-white border border-km-petroleo/20 rounded-2xl p-3 overflow-hidden shadow-sm">
+<div class="flex items-center justify-between gap-2 mb-2.5 min-w-0">
+<span class="text-xs sm:text-sm font-extrabold text-km-petroleo flex items-center gap-2 min-w-0 truncate">
+<span class="num-center w-6 h-6 rounded-full bg-km-claro border border-km-petroleo/25 text-km-laranja inline-flex items-center justify-center text-[11px] font-black flex-shrink-0">${idxArea + 1}</span>
+<i class="fas ${obterIconeAmbiente(c.key)} text-km-laranja flex-shrink-0" aria-hidden="true"></i>
+<span class="truncate">${esc(c.key)} (<span class="num-center">${c.count}</span>)</span>
+</span>
+<button type="button" onclick="filtrarFotosPorTag('${escJS(c.key)}')" class="text-xs font-bold text-km-laranja hover:underline flex-shrink-0 whitespace-nowrap min-h-[44px] px-2 inline-flex items-center">Ver ${c.count} ${c.count === 1 ? 'foto' : 'fotos'}</button>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full">
+${c.fotos.map((f, fIdx) => `
+<button type="button" aria-label="Abrir foto ${fIdx + 1} de ${esc(c.key)}" onclick="selecionarFotoDoMapaComodos('${escJS(c.key)}','${escJS(f.url)}')" class="btn-press relative block w-full aspect-[4/3] rounded-xl overflow-hidden border-2 border-km-petroleo bg-km-claro/40 p-0 text-left">
+<img src="${esc(otimizarImagem(f.url, 320))}" alt="${esc(`${c.key} — ${titulo}`)}" loading="lazy" class="block w-full h-full object-cover" />
+</button>`).join('')}
+</div>
+</div>`).join('');
+alternarMapaDeComodos(false);
+} else {
+contAtalhos.classList.add('hidden');
+boxGrade.classList.add('hidden');
+}
+
+renderizarGaleriaNoModal(slideInicial, titulo, !!htmlVideo);
+renderizarCalculadoraDoModal(imovel);
+
+const catAlvo = normalizarBusca(getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']));
+const cidAlvo = normalizarBusca(cidade);
+const semelhantes = todosImoveisGlobais.filter(i => i._slug !== imovel._slug)
+.map(i => ({ item: i, pts: (normalizarBusca(getVal(i, ['Categoria_Filtro', 'Categoria'])) === catAlvo ? 2 : 0) + (normalizarBusca(getVal(i, ['Cidade'])) === cidAlvo ? 1 : 0) }))
+.sort((a, b) => b.pts - a.pts).slice(0, 3).map(x => x.item);
+
+const divSem = document.getElementById('listaImoveisSemelhantes');
+divSem.innerHTML = '';
+semelhantes.forEach(sim => {
+const tSim = getVal(sim, ['Titulo_Imovel', 'Titulo']), vSim = formatarMoeda(getVal(sim, ['Valor_Imovel', 'Valor'])), imgSim = sim._fotos?.[0]?.url || '';
+const el = document.createElement('button');
+el.type = 'button';
+el.className = "btn-press w-full text-left flex items-center gap-3 bg-km-claro/60 hover:bg-km-claro p-2.5 rounded-xl cursor-pointer border border-km-borda hover:border-km-petroleo/40 transition";
+el.onclick = () => abrirModalDetalhes(sim);
+el.innerHTML = `${imgSim ? `<img src="${esc(otimizarImagem(imgSim, 140))}" alt="${esc(tSim)}" class="w-12 h-12 rounded-xl object-cover border-2 border-km-petroleo flex-shrink-0" loading="lazy" />` : `<div class="w-12 h-12 rounded-xl bg-gray-100 border border-km-borda flex items-center justify-center flex-shrink-0"><i class="fas fa-camera text-gray-400 text-xs" aria-hidden="true"></i></div>`}
+<span class="flex-1 min-w-0"><span class="block text-xs font-bold text-km-petroleo truncate">${esc(tSim)}</span><span class="text-xs font-black text-km-petroleo block mt-0.5">${esc(vSim)}</span></span>
+<i class="fas fa-chevron-right text-km-laranja text-xs" aria-hidden="true"></i>`;
+divSem.appendChild(el);
+});
+
+const msgZap = `*Olá, Kelli!*\n\nQuero visitar este imóvel:\n*${titulo}* (${valFmt})\nLink: ${gerarLinkCurtoImovel(imovel._slug)}`;
+document.getElementById('btnModalWhatsAppImovel').href = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msgZap)}`;
+document.getElementById('btnFavModal').setAttribute('data-fav-slug', imovel._slug);
+document.getElementById('loaderImovelLink')?.classList.add('hidden');
+
+const modal = document.getElementById('modalDetalhesImovel');
+modal.classList.remove('hidden');
+document.body.classList.add('overflow-hidden', 'modal-aberto');
+document.getElementById('corpoRolavelModal')?.scrollTo({ top: 0, behavior: 'instant' });
+document.getElementById('painelEsquerdoModal')?.scrollTo({ top: 0, behavior: 'instant' });
+document.getElementById('painelDireitoModal')?.scrollTo({ top: 0, behavior: 'instant' });
+
+atualizarFavoritosUI();
+atualizarComparadorUI();
+mostrarDicaSwipePrimeiraVez();
+if (!jaEstavaAberto) ativarFocusTrap(modal);
+
+if (!fromUrl) {
+const termo = normalizarTextoPesquisa(document.getElementById('campoBusca')?.value || '');
+if (termo) {
+const matchTag = listaCats.map(c => c.key).find(t => normalizarTextoPesquisa(t) === termo || normalizarTextoPesquisa(t).includes(termo));
+if (matchTag) setTimeout(() => filtrarFotosPorTag(matchTag), 80);
+}
+}
+}
+
+window.alternarAbaAreasComuns = function (aba) {
+const boxF = document.getElementById('listaAreasComunsModal'), boxV = document.getElementById('listaVideosAreasComunsModal');
+const on = "btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white";
+const off = "btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-white text-km-petroleo border border-km-petroleo/30";
+const mapTabs = { tudo: 'tabBtnTudoAC', fotos: 'tabBtnFotosAC', videos: 'tabBtnVideosAC' };
+Object.keys(mapTabs).forEach(k => {
+const b = document.getElementById(mapTabs[k]);
+if (b) { b.className = aba === k ? on : off; b.setAttribute('aria-selected', aba === k ? 'true' : 'false'); }
+});
+boxF.classList.toggle('hidden', aba === 'videos');
+boxV.classList.toggle('hidden', aba === 'fotos');
+};
+
+window.navegarImovelModal = dir => {
+if (!todosImoveisGlobais.length) return;
+const idx = Math.max(0, todosImoveisGlobais.findIndex(i => i._slug === imovelAtualSlug));
+abrirModalDetalhes(todosImoveisGlobais[(idx + dir + todosImoveisGlobais.length) % todosImoveisGlobais.length]);
+};
+
+window.fecharModalDetalhes = function (fromPop = false) {
+const modal = document.getElementById('modalDetalhesImovel');
+if (!modal || modal.classList.contains('hidden')) return;
+modal.classList.add('hidden');
+document.body.classList.remove('overflow-hidden', 'modal-aberto');
+imovelAtualSlug = "";
+document.title = "Kelli Martins | Corretora & Avaliadora de Imóveis na Baixada Santista";
+
+if (!fromPop) {
+if (modalHistoryPushed) {
+modalHistoryPushed = false;
+try { history.back(); } catch (e) {}
+} else {
+try { history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+}
+} else {
+modalHistoryPushed = false;
+}
+
+if (scrollAntesDoModal > 0) {
+setTimeout(() => window.scrollTo({ top: scrollAntesDoModal, behavior: 'instant' }), 20);
+}
+desativarFocusTrap(true);
+};
+
+window.compartilharImovelNativo = function (e) {
+if (e) { e.preventDefault(); e.stopPropagation(); }
+const tit = document.getElementById('modalImovelTitulo')?.innerText || 'Imóvel';
+const url = imovelAtualSlug ? gerarLinkCurtoImovel(imovelAtualSlug) : obterBaseUrlCurta();
+if (navigator.share) navigator.share({ title: tit, url }).catch(() => copiarTextoParaAreaTransferencia(`${tit}\n${url}`));
+else copiarTextoParaAreaTransferencia(`${tit}\n${url}`);
+};
+
+window.levarImovelParaFormularioModal = function () {
+const tit = document.getElementById('modalImovelTitulo')?.innerText || 'Imóvel';
+const link = imovelAtualSlug ? gerarLinkCurtoImovel(imovelAtualSlug) : obterBaseUrlCurta();
+document.getElementById('lead-interesse').value = 'Consultar Valores e Condições';
+document.getElementById('lead-imovel-ref').value = `${tit} (${link})`;
+document.getElementById('lead-mensagem').value = `Quero agendar uma visita para: ${tit}`;
+mostrarAvisoImovelForm(tit);
+salvarRascunhoFormulario();
+fecharModalDetalhes();
+irParaPassoAssistente(3, false);
+setTimeout(() => {
+document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
+setTimeout(() => document.getElementById('lead-nome')?.focus(), 350);
+}, 60);
+};
+
+// ZOOM DE FOTOS E VÍDEO BLINDADO
+function atualizarLegendaZoom(i) {
+const lista = listaZoomAtiva.length ? listaZoomAtiva : fotosModalAtuais;
+const f = lista[i]; if (!f) return;
+document.getElementById('boxLegendaZoom').innerHTML = `<span class="font-bold text-km-laranja mr-2">${esc(padronizarNomeAmbiente(f.tag))} (<span class="num-center">${i + 1}/${lista.length}</span>)</span>${esc(f.legenda || '')}`;
+}
+
+window.ampliarFotoAtual = function (e) {
+if (e) { e.preventDefault(); e.stopPropagation(); }
+if (!fotosModalAtuais.length) return;
+const track = document.getElementById('modalSwipeTrack');
+const i = track && track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
+const f = fotosModalAtuais[i] || fotosModalAtuais[0];
+if (f) abrirFotoBanner(f.url, e, f.legenda || f.tag, false);
+};
+
+window.abrirGaleriaAreasComuns = function (idx, e) {
+if (e) { e.preventDefault(); e.stopPropagation(); }
+if (!fotosAreasComunsAtuais.length) return;
+listaZoomAtiva = [...fotosAreasComunsAtuais];
+abrirZoomComLista(idx);
+};
+
+window.abrirFotoBanner = function (url, e, legenda = '', isolada = false) {
+if (e) { e.preventDefault(); e.stopPropagation(); }
+const urlLimpa = sanitizarUrlExterna(url);
+if (!urlLimpa) return;
+listaZoomAtiva = (!isolada && fotosModalAtuais.length) ? [...fotosModalAtuais] : [{ url: urlLimpa, tag: legenda || 'Foto', legenda: '' }];
+const idx = Math.max(0, listaZoomAtiva.findIndex(f => f.url === urlLimpa));
+abrirZoomComLista(idx);
+};
+
+function abrirZoomComLista(idx) {
+const track = document.getElementById('zoomSwipeTrack');
+track.innerHTML = listaZoomAtiva.map(f => `<div class="carrossel-slide-item h-full flex items-center justify-center p-2"><img src="${esc(otimizarImagem(f.url, 1500))}" alt="${esc(padronizarNomeAmbiente(f.tag))}" class="img-petroleo-zoom" /></div>`).join('');
+const modalZoom = document.getElementById('modalFotoZoom');
+modalZoom.classList.remove('hidden');
+setTimeout(() => { track.scrollTo({ left: idx * track.clientWidth, behavior: 'instant' }); atualizarSetasZoom(idx, listaZoomAtiva.length); atualizarLegendaZoom(idx); }, 20);
+ativarFocusTrap(modalZoom);
+}
+
+window.maximizarMidia = function (url, tipo, tituloMidia = '') {
+if (!url) return;
+if (tipo === 'video') {
+const v = sanitizarUrlVideo(url);
+if (v.tipo === 'invalido') return;
+
+listaZoomAtiva = [];
+const track = document.getElementById('zoomSwipeTrack');
+atualizarSetasZoom(0, 1);
+
+if (v.tipo === 'iframe') {
+track.innerHTML = `<div class="carrossel-slide-item h-full flex items-center justify-center p-3">
+<div class="${v.isShorts ? 'aspect-[9/16] h-[75vh] max-w-full' : 'aspect-video w-full max-w-4xl'} rounded-2xl overflow-hidden border-[3px] border-km-petroleo shadow-2xl">
+<iframe src="${esc(v.embed)}?autoplay=1&rel=0" title="${esc(tituloMidia || 'Vídeo em tela cheia')}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+</div>`;
+} else {
+track.innerHTML = `<div class="carrossel-slide-item h-full flex items-center justify-center p-3">
+<video id="videoPlayerZoomAtivo" controls autoplay playsinline class="block w-auto h-auto max-w-full max-h-[76vh] rounded-2xl border-[3px] border-km-petroleo shadow-2xl">
+<source src="${esc(v.raw)}" type="video/mp4">Seu navegador não suporta vídeos.
+</video>
+</div>`;
+}
+
+document.getElementById('boxLegendaZoom').innerHTML = `<span class="font-bold text-km-laranja"><i class="fas fa-video mr-1" aria-hidden="true"></i> ${esc(tituloMidia || 'Vídeo em Tela Cheia')}</span>`;
+const modalZoom = document.getElementById('modalFotoZoom');
+modalZoom.classList.remove('hidden');
+ativarFocusTrap(modalZoom);
+} else {
+const urlSegura = sanitizarUrlExterna(url);
+if (urlSegura) abrirFotoBanner(urlSegura, null, tituloMidia || 'Foto em Tela Cheia', true);
+}
+};
+
+window.alternarTelaCheiaNativa = () => {
+const el = document.getElementById('modalFotoZoom');
+if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {});
+else document.exitFullscreen?.().catch(() => {});
+};
+
+window.fecharModalZoom = () => {
+const vid = document.getElementById('videoPlayerZoomAtivo');
+if (vid) { try { vid.pause(); } catch (e) {} }
+const track = document.getElementById('zoomSwipeTrack');
+if (track && track.querySelector('iframe')) track.innerHTML = '';
+if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+document.getElementById('modalFotoZoom')?.classList.add('hidden');
+const modalDet = document.getElementById('modalDetalhesImovel');
+if (modalDet && !modalDet.classList.contains('hidden')) ativarFocusTrap(modalDet);
+else desativarFocusTrap(true);
+};
+
+window.fecharModal = id => {
+document.getElementById(id)?.classList.add('hidden');
+if (document.getElementById('modalDetalhesImovel')?.classList.contains('hidden')) {
+document.body.classList.remove('modal-aberto');
+}
+desativarFocusTrap(true);
+};
+
+// =========================================================================
+// 5 & 6) MINI-ASSISTENTE EM 3 PASSOS, VALIDAÇÃO INLINE, RASCUNHO E ENVIO
+// =========================================================================
+window.mostrarAvisoImovelForm = function (texto) {
+const box = document.getElementById('avisoImovelSelecionadoForm');
+const span = document.getElementById('textoImovelSelecionadoForm');
+if (box && span && texto) {
+span.innerText = texto;
+box.classList.remove('hidden');
+}
+};
+
+window.limparImovelSelecionadoForm = function () {
+document.getElementById('lead-imovel-ref').value = '';
+document.getElementById('avisoImovelSelecionadoForm')?.classList.add('hidden');
+salvarRascunhoFormulario();
+};
+
+window.selecionarObjetivoAssistente = function (valorSelect, modo, btn) {
+const sel = document.getElementById('lead-interesse');
+if (sel) sel.value = valorSelect;
+modoFluxoWizard = modo || '';
+
+document.querySelectorAll('.btn-objetivo-wizard').forEach(b => {
+const ativo = b === btn;
+b.classList.toggle('border-km-laranja', ativo);
+b.classList.toggle('bg-km-claro', ativo);
+b.classList.toggle('border-km-borda', !ativo);
+b.classList.toggle('bg-white', !ativo);
+});
+
+const tit2 = document.getElementById('tituloPasso2Assistente');
+const sub2 = document.getElementById('subtituloPasso2Assistente');
+if (modo === 'comprar') {
+if (tit2) tit2.innerText = '2. O que você está procurando?';
+if (sub2) sub2.innerText = 'Informe o tipo e o bairro desejado (opcional).';
+} else if (modo === 'avaliacao') {
+if (tit2) tit2.innerText = '2. Sobre o imóvel para avaliação (PTAM)';
+if (sub2) sub2.innerText = 'Informe o tipo e a localização do imóvel a ser avaliado.';
+} else {
+if (tit2) tit2.innerText = '2. Sobre o seu imóvel';
+if (sub2) sub2.innerText = 'Conte o básico para a Kelli preparar seu atendimento.';
+}
+
+if ((modo === 'vender' || modo === 'avaliacao' || modo === 'alugar') && !fluxoVendaIniciadoGA) {
+fluxoVendaIniciadoGA = true;
+dispararEventoGA('sell_flow_start', { flow_type: modo });
+}
+
+salvarRascunhoFormulario();
+irParaPassoAssistente(2, false);
+};
+
+window.selecionarTipoImovelAssistente = function (tipo, btn) {
+tipoImovelWizard = tipoImovelWizard === tipo ? '' : tipo;
+document.querySelectorAll('.btn-tipo-wizard').forEach(b => {
+const ativo = b.getAttribute('data-tipo-imovel') === tipoImovelWizard;
+b.className = ativo
+? 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white border border-km-petroleo shadow-sm'
+: 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-white text-km-petroleo border border-km-borda hover:border-km-laranja';
+});
+salvarRascunhoFormulario();
+};
+
+window.irParaPassoAssistente = function (passo, focar = true) {
+passoAssistenteAtual = Math.max(1, Math.min(3, passo));
+document.getElementById('telaSucessoFormulario')?.classList.add('hidden');
+[1, 2, 3].forEach(n => {
+document.getElementById(`passoAssistente${n}`)?.classList.toggle('hidden', n !== passoAssistenteAtual);
+});
+const pct = (passoAssistenteAtual / 3) * 100;
+const barra = document.getElementById('barraProgressoAssistente');
+if (barra) barra.style.width = `${pct}%`;
+document.getElementById('barraProgressoAssistenteWrap')?.setAttribute('aria-valuenow', String(passoAssistenteAtual));
+const ind = document.getElementById('indicadorPassoAssistente');
+if (ind) ind.innerText = `Passo ${passoAssistenteAtual} de 3`;
+if (focar && passoAssistenteAtual === 3) {
+setTimeout(() => document.getElementById('lead-nome')?.focus(), 120);
+}
+salvarRascunhoFormulario();
+};
+
+window.reiniciarAssistenteFormulario = function () {
+document.getElementById('telaSucessoFormulario')?.classList.add('hidden');
+document.getElementById('lead-mensagem').value = '';
+document.getElementById('lead-local-imovel').value = '';
+tipoImovelWizard = '';
+fluxoVendaIniciadoGA = false;
+limparImovelSelecionadoForm();
+irParaPassoAssistente(1, false);
+};
+
+window.salvarRascunhoFormulario = function () {
+try {
+const rascunho = {
+nome: document.getElementById('lead-nome')?.value || '',
+tel: document.getElementById('lead-telefone')?.value || '',
+interesse: document.getElementById('lead-interesse')?.value || '',
+local: document.getElementById('lead-local-imovel')?.value || '',
+msg: document.getElementById('lead-mensagem')?.value || '',
+tipo: tipoImovelWizard,
+imovelRef: document.getElementById('lead-imovel-ref')?.value || ''
+};
+sessionStorage.setItem(CHAVE_STORAGE_RASCUNHO_FORM, JSON.stringify(rascunho));
+} catch (e) {}
+};
+
+function restaurarRascunhoFormulario() {
+try {
+const r = JSON.parse(sessionStorage.getItem(CHAVE_STORAGE_RASCUNHO_FORM) || 'null');
+if (!r) return;
+if (r.nome) document.getElementById('lead-nome').value = r.nome;
+if (r.tel) document.getElementById('lead-telefone').value = r.tel;
+if (r.interesse) document.getElementById('lead-interesse').value = r.interesse;
+if (r.local) document.getElementById('lead-local-imovel').value = r.local;
+if (r.msg) document.getElementById('lead-mensagem').value = r.msg;
+if (r.tipo) {
+tipoImovelWizard = r.tipo;
+document.querySelectorAll('.btn-tipo-wizard').forEach(b => {
+if (b.getAttribute('data-tipo-imovel') === r.tipo) {
+b.className = 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white border border-km-petroleo shadow-sm';
+}
+});
+}
+if (r.imovelRef) {
+document.getElementById('lead-imovel-ref').value = r.imovelRef;
+mostrarAvisoImovelForm(r.imovelRef.split(' (')[0]);
+}
+} catch (e) {}
+}
+
+function mostrarErroCampo(inputId, erroId, mensagem) {
+const inp = document.getElementById(inputId);
+const err = document.getElementById(erroId);
+if (inp) { inp.classList.add('campo-invalido'); inp.setAttribute('aria-invalid', 'true'); inp.focus(); }
+if (err) { err.innerText = mensagem; err.classList.remove('hidden'); }
+}
+
+window.limparErroCampo = function (inputId, erroId) {
+const inp = document.getElementById(inputId);
+const err = document.getElementById(erroId);
+if (inp) { inp.classList.remove('campo-invalido'); inp.removeAttribute('aria-invalid'); }
+if (err) { err.innerText = ''; err.classList.add('hidden'); }
+};
+
+window.mascaraTelefone = function (input) {
+let v = input.value.replace(/\D/g, "").slice(0, 11);
+if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
+input.value = v;
+};
+
+window.enviarParaWhatsApp = function (e) {
+e.preventDefault();
+if (document.getElementById('website-check')?.value) return;
+if (enviandoFormulario) return;
+
+const agora = Date.now();
+if (agora - ultimoEnvioLeadTimestamp < 4000) {
+mostrarNotificacao('Sua mensagem acabou de ser enviada. Aguarde alguns segundos.');
+return;
+}
+
+const nome = (document.getElementById('lead-nome')?.value || '').trim().slice(0, 80);
+const tel = (document.getElementById('lead-telefone')?.value || '').trim().slice(0, 20);
+const interesse = document.getElementById('lead-interesse')?.value || 'Comprar Imóvel';
+const localImv = (document.getElementById('lead-local-imovel')?.value || '').trim().slice(0, 120);
+const msg = (document.getElementById('lead-mensagem')?.value || '').trim().slice(0, 500);
+const imvRef = document.getElementById('lead-imovel-ref')?.value || '';
+
+limparErroCampo('lead-nome', 'erroLeadNome');
+limparErroCampo('lead-telefone', 'erroLeadTelefone');
+
+if (nome.length < 2) {
+irParaPassoAssistente(3, false);
+mostrarErroCampo('lead-nome', 'erroLeadNome', 'Digite seu nome para que a Kelli saiba como te chamar.');
+return;
+}
+if (tel.replace(/\D/g, '').length < 10) {
+irParaPassoAssistente(3, false);
+mostrarErroCampo('lead-telefone', 'erroLeadTelefone', 'Informe seu WhatsApp completo com DDD, ex: (13) 99999-9999.');
+return;
+}
+
+enviandoFormulario = true;
+ultimoEnvioLeadTimestamp = agora;
+
+const btn = document.getElementById('btnSubmitFormContato');
+const txtBtn = document.getElementById('txtSubmitFormContato');
+if (btn) btn.disabled = true;
+if (txtBtn) txtBtn.innerText = 'Enviando...';
+
+const resumoImovel = [tipoImovelWizard ? `Tipo: ${tipoImovelWizard}` : '', localImv ? `Local: ${localImv}` : '', msg].filter(Boolean).join(' | ');
+const detalhesCRM = [resumoImovel, obterContextoFiltrosAtuais()].filter(Boolean).join(' | ');
+
+enviarParaCRM({
+tipoLead: interesse,
+canal: 'Formulário do Site',
+assunto: interesse,
+nome,
+telefone: tel,
+imovel: imvRef,
+detalhes: detalhesCRM
+}, 'generate_lead');
+
+if (/vender|avaliacao|alugar/.test(modoFluxoWizard) || /Vender|Avaliação|Locação/.test(interesse)) {
+dispararEventoGA('sell_flow_complete', { flow_type: modoFluxoWizard || interesse });
+}
+
+const textoZap = `*Olá, Kelli!*\n\nSou ${nome}, meu objetivo é: *${interesse}*.\n` +
+`${imvRef ? `Imóvel: *${imvRef}*\n` : ''}` +
+`${tipoImovelWizard ? `Tipo: *${tipoImovelWizard}*\n` : ''}` +
+`${localImv ? `Localização: *${localImv}*\n` : ''}` +
+`${msg ? `Mensagem: "${msg}"\n` : ''}` +
+`Meu WhatsApp é ${tel}.`;
+const urlZap = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(textoZap)}`;
+
+const linkReserva = document.getElementById('linkReservaWhatsAppForm');
+if (linkReserva) linkReserva.href = urlZap;
+
+[1, 2, 3].forEach(n => document.getElementById(`passoAssistente${n}`)?.classList.add('hidden'));
+document.getElementById('telaSucessoFormulario')?.classList.remove('hidden');
+const barra = document.getElementById('barraProgressoAssistente');
+if (barra) barra.style.width = '100%';
+const ind = document.getElementById('indicadorPassoAssistente');
+if (ind) ind.innerText = 'Concluído';
+
+try { sessionStorage.removeItem(CHAVE_STORAGE_RASCUNHO_FORM); } catch (err) {}
+mostrarNotificacao('Pronto! Abrindo conversa no WhatsApp da Kelli.');
+
+setTimeout(() => {
+abrirLinkWhatsAppUniversal(urlZap);
+enviandoFormulario = false;
+if (btn) btn.disabled = false;
+if (txtBtn) txtBtn.innerText = 'Falar com a Kelli no WhatsApp';
+}, 350);
+};
+
+window.encomendarImovelWhatsApp = function () {
+const filtros = obterContextoFiltrosAtuais() || 'Perfil personalizado';
+enviarParaCRM({ tipoLead: 'Encomenda Off-Market', canal: 'Busca sem Resultado (WhatsApp)', assunto: 'Pedido fora do Catálogo', detalhes: filtros }, 'offmarket_request');
+abrirLinkWhatsAppUniversal(`https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(`Olá, Kelli! Procuro um imóvel com o perfil: ${filtros}. Você tem opções disponíveis?`)}`);
+};
+
+window.enviarMiniCapturaOffMarket = function (e) {
+e.preventDefault();
+const input = document.getElementById('telOffMarketRapido');
+const btn = document.getElementById('btnSubmitOffMarket');
+const tel = (input?.value || '').trim();
+limparErroCampo('telOffMarketRapido', 'erroTelOffMarket');
+
+if (tel.replace(/\D/g, '').length < 10) {
+mostrarErroCampo('telOffMarketRapido', 'erroTelOffMarket', 'Digite seu WhatsApp completo com DDD para receber o aviso.');
+return;
+}
+
+if (btn) { btn.disabled = true; btn.innerText = 'Enviando...'; }
+enviarParaCRM({ tipoLead: 'Encomenda Off-Market', canal: 'Mini-Captura Busca Vazia', assunto: 'Alerta de Novo Imóvel', telefone: tel, detalhes: 'Procurando: ' + (obterContextoFiltrosAtuais() || 'Perfil personalizado') }, 'generate_lead');
+input.value = '';
+setTimeout(() => {
+if (btn) { btn.disabled = false; btn.innerText = 'Me avise no WhatsApp'; }
+mostrarNotificacao('Pedido registrado! A Kelli vai te avisar no WhatsApp.');
+}, 400);
+};
+
+window.abrirModalPoliticaPrivacidade = () => {
+elementoFocoAntesModal = document.activeElement;
+const m = document.getElementById('modalPoliticaPrivacidade');
+m?.classList.remove('hidden');
+document.body.classList.add('modal-aberto');
+ativarFocusTrap(m);
+};
+window.aceitarPoliticaLGPD = () => { try { localStorage.setItem(CHAVE_STORAGE_LGPD, 'aceito'); } catch (e) {} document.getElementById('bannerPrivacidadeLGPD')?.classList.add('hidden'); };
+function verificarBannerLGPD() { try { if (!localStorage.getItem(CHAVE_STORAGE_LGPD)) setTimeout(() => document.getElementById('bannerPrivacidadeLGPD')?.classList.remove('hidden'), 1800); } catch (e) {} }
+
+function checarQueryURL() {
+const p = new URLSearchParams(window.location.search);
+const s = p.get('i') || p.get('imovel');
+if (s && todosImoveisGlobais.length) {
+const achado = encontrarImovelPorParametroUrl(s);
+if (achado) abrirModalDetalhes(achado, 0, true);
+else document.getElementById('loaderImovelLink')?.classList.add('hidden');
+}
+}
+
+let timerScrollSessao = null;
+window.addEventListener('scroll', () => {
+const el = document.getElementById('barraProgressoTopo');
+if (el) {
+const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+el.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+}
+if (!document.body.classList.contains('modal-aberto')) {
+clearTimeout(timerScrollSessao);
+timerScrollSessao = setTimeout(salvarEstadoSessaoUI, 250);
+}
+}, { passive: true });
+
+document.addEventListener('keydown', e => {
+if (e.key !== 'Escape') return;
+if (!document.getElementById('modalFotoZoom').classList.contains('hidden')) fecharModalZoom();
+else if (!document.getElementById('painelFiltrosAvancados').classList.contains('hidden')) alternarFiltrosAvancadosMobile(false);
+else if (!document.getElementById('modalComparadorImoveis').classList.contains('hidden')) fecharModal('modalComparadorImoveis');
+else if (!document.getElementById('modalPoliticaPrivacidade').classList.contains('hidden')) fecharModal('modalPoliticaPrivacidade');
+else if (!document.getElementById('modalDetalhesImovel').classList.contains('hidden')) fecharModalDetalhes();
+else if (!document.getElementById('janelaChatIA').classList.contains('hidden')) toggleChatIA();
+});
+
+// =========================================================================
+// 7) ASSISTENTE VIRTUAL IA — 1 PERGUNTA POR VEZ + RESPOSTAS CURTAS + CRM
+// =========================================================================
+const janelaChat = document.getElementById('janelaChatIA');
+const corpoMensagens = document.getElementById('corpoMensagensIA');
+const inputChat = document.getElementById('inputChatIA');
+const CHIPS_INICIAIS = ['Comprar', 'Vender', 'Avaliação', 'WhatsApp'];
+const CHIPS_POS = ['WhatsApp', 'Agendar no formulário', 'Comprar', 'Vender'];
+const ia = { iniciado: false, passo: 'livre', lista: [], atual: null, perfil: {}, questao: '', nome: '', tel: '', gravando: false, rec: null, timerDigitando: null };
+
+function horaAtualChat() {
+const d = new Date();
+return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+window.toggleChatIA = function () {
+if (janelaChat.classList.contains('hidden')) {
+elementoFocoAntesModal = document.activeElement;
+fecharBalaoBoasVindasZap();
+janelaChat.classList.remove('hidden');
+setTimeout(() => {
+janelaChat.classList.remove('translate-y-8', 'opacity-0');
+ativarFocusTrap(janelaChat);
+}, 10);
+if (!ia.iniciado) iniciarConversaIA();
+} else {
+janelaChat.classList.add('translate-y-8', 'opacity-0');
+setTimeout(() => {
+janelaChat.classList.add('hidden');
+desativarFocusTrap(true);
+}, 250);
+}
+};
+
+window.reiniciarConversaIA = () => {
+clearTimeout(ia.timerDigitando);
+corpoMensagens.innerHTML = '';
+ia.iniciado = false; ia.passo = 'livre'; ia.atual = null; ia.perfil = {}; ia.questao = '';
+iniciarConversaIA();
+};
+
+window.abrirIAParaImovelModal = () => {
+const s = imovelAtualSlug;
+fecharModalDetalhes(true);
+if (janelaChat.classList.contains('hidden')) toggleChatIA();
+if (s) {
+const im = encontrarImovelPorParametroUrl(s);
+if (im) {
+ia.atual = { im, slug: im._slug, titulo: getVal(im, ['Titulo_Imovel', 'Titulo']) };
+falarComDigitando(`Você estava vendo <b>${esc(ia.atual.titulo)}</b>. Quer saber valores, visitar ou falar com a Kelli?` + botoesIA(), CHIPS_POS);
+}
+}
+};
+
+window.executarBuscaNaturalHeroIA = e => {
+if (e) e.preventDefault();
+const inp = document.getElementById('inputHeroIA');
+document.getElementById('acListaHero')?.classList.add('hidden');
+const txt = (inp?.value || '').trim();
+if (!txt) { document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); return; }
+document.getElementById('campoBusca').value = txt;
+filtrarImoveis();
+dispararEventoGA('search', { search_term: txt, origin: 'hero' });
+document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' });
+inp.value = '';
+};
+
+function msgUsuario(t) {
+const d = document.createElement('div');
+d.className = 'wa-bubble-out max-w-[82%] self-end text-km-escuro px-3.5 py-2 text-xs sm:text-sm';
+d.innerHTML = `<div class="leading-snug break-words">${esc(t)}</div>
+<div class="flex items-center justify-end gap-1 mt-1 text-[10px] text-gray-500">
+<span class="num-center">${horaAtualChat()}</span>
+<i class="fas fa-check-double text-[#0097B2] text-[10px]" aria-hidden="true"></i>
+</div>`;
+corpoMensagens.appendChild(d);
+corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
+}
+
+function falar(html, chips) {
+const d = document.createElement('div');
+d.className = 'wa-bubble-in max-w-[88%] self-start text-km-escuro px-3.5 py-2.5 text-xs sm:text-sm';
+d.innerHTML = `<div class="leading-relaxed">${html}</div>
+<div class="flex items-center justify-end mt-1 text-[10px] text-gray-400">
+<span class="num-center">${horaAtualChat()}</span>
+</div>`;
+corpoMensagens.appendChild(d);
+document.getElementById('chipsIA').innerHTML = (chips || CHIPS_INICIAIS).map(c => `<button type="button" data-ia="chip" data-txt="${esc(c)}" class="btn-press whitespace-nowrap px-3.5 min-h-[40px] rounded-full text-xs font-bold border border-km-borda hover:border-km-laranja text-km-petroleo bg-white flex-shrink-0 shadow-sm">${esc(c)}</button>`).join('');
+corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
+}
+
+function falarComDigitando(html, chips) {
+clearTimeout(ia.timerDigitando);
+document.getElementById('bolhaDigitandoIA')?.remove();
+const statusEl = document.getElementById('statusChatIA');
+if (statusEl) statusEl.innerText = 'digitando...';
+
+const typing = document.createElement('div');
+typing.id = 'bolhaDigitandoIA';
+typing.className = 'wa-bubble-in self-start px-4 py-3 inline-flex items-center gap-1.5';
+typing.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+corpoMensagens.appendChild(typing);
+corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
+
+ia.timerDigitando = setTimeout(() => {
+document.getElementById('bolhaDigitandoIA')?.remove();
+if (statusEl) statusEl.innerText = 'online';
+falar(html, chips);
+}, 900);
+}
+
+function botoesIA() {
+return `<div class="mt-2.5 flex flex-wrap gap-2">
+<button type="button" data-ia="zap" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-verdeZap hover:bg-km-verdeZapHover text-white inline-flex items-center gap-1.5"><i class="fab fa-whatsapp" aria-hidden="true"></i> Falar com a Kelli</button>
+<button type="button" data-ia="form" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo hover:bg-km-petroleoHover text-white">Ir ao formulário</button>
+</div>`;
+}
+
+function iniciarConversaIA() {
+ia.iniciado = true;
+ia.passo = 'objetivo';
+falar('Olá! Sou a assistente da <b>Kelli Martins</b>. Como posso te ajudar hoje?', CHIPS_INICIAIS);
+}
+
+function responderIA(texto) {
+const n = normalizarTextoPesquisa(texto);
+if (/whatsapp|falar com a kelli/.test(n)) { acionarZapIA(); return; }
+if (/formulario|agendar no formulario/.test(n)) { preencherFormIA(); return; }
+
+if (/^vender$|vender|anunciar/.test(n)) {
+ia.perfil.assunto = 'vender';
+ia.passo = 'vender_local';
+ia.questao = texto;
+enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Vender Imóvel', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_interaction');
+return falarComDigitando('Perfeito! Em qual <b>bairro ou cidade</b> fica o imóvel que você quer vender?' + botoesIA(), ['Santos', 'São Vicente', 'Guarujá', 'WhatsApp']);
+}
+
+if (/^avaliacao$|ptam|avali|cnai/.test(n)) {
+ia.perfil.assunto = 'avaliacao';
+ia.passo = 'livre';
+ia.questao = texto;
+enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Avaliação PTAM', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_interaction');
+return falarComDigitando('A Kelli emite o <b>PTAM (CNAI 58458)</b> com validade jurídica. Quer pedir um orçamento direto no WhatsApp?' + botoesIA(), ['WhatsApp', 'Agendar no formulário']);
+}
+
+if (ia.passo === 'vender_local') {
+ia.passo = 'livre';
+ia.questao = `Vender imóvel em ${texto}`;
+return falarComDigitando(`Anotado (${esc(texto)}). Toque abaixo para falar direto com a Kelli e combinar a avaliação:` + botoesIA(), ['WhatsApp', 'Agendar no formulário']);
+}
+
+if (/^comprar$/.test(n)) {
+ia.perfil.assunto = 'comprar';
+ia.passo = 'comprar_local';
+return falarComDigitando('Ótimo! Qual <b>cidade ou característica</b> você prefere (ex: Santos, 2 quartos, varanda)?', ['Santos', 'São Vicente', '2 quartos', 'WhatsApp']);
+}
+
+const termos = n.split(' ').filter(w => w.length > 2 && !['quero', 'imovel', 'imoveis', 'com', 'para', 'ver', 'outras', 'opcoes'].includes(w));
+const achados = todosImoveisGlobais.filter(im => {
+const bairroIm = obterBairroDoImovel(im);
+const blob = normalizarTextoPesquisa(`${getVal(im, ['Titulo_Imovel', 'Titulo'])} ${getVal(im, ['Cidade'])} ${bairroIm} ${getVal(im, ['Categoria_Filtro', 'Categoria'])} ${getVal(im, ['Descricao'])} ${getVal(im, ['Tags_Pesquisa'])} ${(im._tagsAmbientes || []).join(' ')}`);
+const toks = blob.split(' ');
+return !termos.length || termos.some(t => palavraCasaTolerante(t, blob, toks));
+}).slice(0, 3);
+
+if (achados.length) {
+ia.atual = { im: achados[0], slug: achados[0]._slug, titulo: getVal(achados[0], ['Titulo_Imovel', 'Titulo']) };
+enviarParaCRM({ modo: 'radar', evento: 'Busca no Chat IA', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_search');
+const cards = achados.map(im => {
+const tit = getVal(im, ['Titulo_Imovel', 'Titulo']), val = formatarMoeda(getVal(im, ['Valor_Imovel', 'Valor'])), img = im._fotos?.[0]?.url || '';
+return `<div class="mt-2.5 border border-km-borda rounded-2xl overflow-hidden bg-km-claro/60">
+${img ? `<img src="${esc(otimizarImagem(img, 360))}" alt="${esc(tit)}" class="w-full h-24 object-cover border-b-2 border-km-petroleo" />` : ''}
+<div class="p-3"><div class="font-bold text-km-petroleo text-xs">${esc(tit)}</div><div class="text-sm font-black text-km-laranja mt-0.5">${esc(val)}</div>
+<div class="flex gap-2 mt-2.5"><button type="button" data-ia="ver" data-slug="${esc(im._slug)}" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo text-white">Ver fotos</button><button type="button" data-ia="zap" data-slug="${esc(im._slug)}" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-verdeZap text-white">WhatsApp</button></div></div></div>`;
+}).join('');
+falarComDigitando(`Separei ${achados.length} opção(ões) para você:` + cards, CHIPS_POS);
+} else {
+ia.questao = texto;
+enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Busca sem Resultado', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_no_result');
+falarComDigitando('Não achei esse perfil exato na vitrine, mas a Kelli tem opções reservadas fora do site:' + botoesIA(), CHIPS_POS);
+}
+}
+
+function acionarZapIA(slug) {
+const im = slug ? encontrarImovelPorParametroUrl(slug) : ia.atual?.im;
+const tit = im ? getVal(im, ['Titulo_Imovel', 'Titulo']) : '';
+const tipoLead = ia.perfil.assunto === 'vender'
+? 'Vender Meu Imóvel'
+: (ia.perfil.assunto === 'avaliacao' ? 'Avaliação Mercadológica (CNAI)' : 'Comprar Imóvel');
+enviarParaCRM({ tipoLead, canal: 'Assistente Virtual IA (WhatsApp)', assunto: ia.questao || 'Atendimento IA', imovel: im ? `${tit} - ${gerarLinkCurtoImovel(im)}` : '', detalhes: ia.questao || 'Conversa na IA' }, 'whatsapp_ia_click');
+const msg = `Olá, Kelli! Conversei com a assistente do site.${im ? `\nImóvel: *${tit}*\nLink: ${gerarLinkCurtoImovel(im)}` : ''}${ia.questao ? `\nBusca/Dúvida: ${ia.questao}` : ''}`;
+abrirLinkWhatsAppUniversal(`https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msg)}`);
+}
+
+function preencherFormIA() {
+enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Levou ao Formulário', termo: ia.atual ? ia.atual.titulo : (ia.questao || 'Geral'), canal: 'Assistente Virtual IA' }, 'ia_to_form');
+if (ia.atual) {
+document.getElementById('lead-imovel-ref').value = `${ia.atual.titulo} (${gerarLinkCurtoImovel(ia.atual.slug)})`;
+document.getElementById('lead-mensagem').value = `Interesse em: ${ia.atual.titulo}`;
+mostrarAvisoImovelForm(ia.atual.titulo);
+} else if (ia.questao) {
+document.getElementById('lead-mensagem').value = ia.questao;
+}
+salvarRascunhoFormulario();
+if (!janelaChat.classList.contains('hidden')) toggleChatIA();
+irParaPassoAssistente(3, false);
+document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
+setTimeout(() => document.getElementById('lead-nome')?.focus(), 350);
+}
+
+corpoMensagens.addEventListener('click', e => {
+const b = e.target.closest('[data-ia]'); if (!b) return;
+if (b.dataset.ia === 'ver') { if (window.innerWidth < 640) toggleChatIA(); abrirModalDetalhesPorSlug(b.dataset.slug); }
+else if (b.dataset.ia === 'zap') acionarZapIA(b.dataset.slug);
+else if (b.dataset.ia === 'form') preencherFormIA();
+});
+document.getElementById('chipsIA').addEventListener('click', e => {
+const b = e.target.closest('[data-ia="chip"]'); if (!b) return;
+msgUsuario(b.dataset.txt); responderIA(b.dataset.txt);
+});
+
+window.verificarEnterIA = e => { if (e.key === 'Enter') enviarMensagemUsuario(); };
+window.enviarMensagemUsuario = () => { const t = inputChat.value.trim(); if (!t) return; msgUsuario(t); inputChat.value = ''; responderIA(t); };
+
+window.alternarGravacaoVoz = function () {
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) { mostrarNotificacao('Busca por voz não disponível neste navegador.', 'erro'); return; }
+const ic = document.getElementById('iconeMicrofone');
+if (ia.gravando) { ia.rec?.stop(); ia.gravando = false; ic.className = "fas fa-microphone text-sm"; return; }
+ia.rec = new SR(); ia.rec.lang = 'pt-BR';
+ia.rec.onstart = () => { ia.gravando = true; ic.className = "fas fa-microphone-slash text-sm text-rose-500"; };
+ia.rec.onresult = ev => { inputChat.value = ev.results[0][0].transcript; enviarMensagemUsuario(); };
+ia.rec.onend = () => { ia.gravando = false; ic.className = "fas fa-microphone text-sm"; };
+ia.rec.start();
+};
+</script>
 </body>
 </html>
