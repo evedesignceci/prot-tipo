@@ -1,2090 +1,624 @@
-// =========================================================================
-// FILTROS, STORIES DO CATÁLOGO, BOTTOM SHEET E CARREGAMENTO RESILIENTE
-// =========================================================================
-window.ativarStoryCatalogo = function (tipo) {
-const alvo = normalizarBusca(tipo);
-const botoes = Array.from(document.querySelectorAll('#grupoBotoesCategoria button'));
-const btnMatch = botoes.find(b => normalizarBusca(b.innerText).includes(alvo));
-document.getElementById('campoBusca').value = '';
-if (btnMatch) {
-btnMatch.click();
-} else {
-document.getElementById('campoBusca').value = tipo;
-filtrarImoveis();
-}
-dispararEventoGA('filter_applied', { filter_type: 'story_atalho', filter_value: tipo });
-document.getElementById('gridImoveis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
-
-window.irParaAvaliarPTAM = function () {
-iniciarFluxoVendaOuAvaliacao('avaliacao');
-};
-
-window.onAlterarFiltroAvancado = function (tipo) {
-const mapaIds = { cidade: 'filtroCidade', quartos: 'filtroQuartos', faixa_preco: 'filtroFaixaPreco' };
-const val = document.getElementById(mapaIds[tipo])?.value || 'todos';
-dispararEventoGA('filter_applied', { filter_type: tipo, filter_value: val });
-filtrarImoveis();
-};
-
-window.alternarFiltrosAvancadosMobile = function (forcar) {
-const p = document.getElementById('painelFiltrosAvancados');
-const bd = document.getElementById('backdropFiltrosAvancados');
-if (!p) return;
-const abrir = typeof forcar === 'boolean' ? forcar : p.classList.contains('hidden');
-if (abrir) {
-elementoFocoAntesModal = document.activeElement;
-p.classList.remove('hidden');
-bd?.classList.remove('hidden');
-document.body.classList.add('overflow-hidden');
-ativarFocusTrap(p);
-} else {
-p.classList.add('hidden');
-bd?.classList.add('hidden');
-if (document.getElementById('modalDetalhesImovel')?.classList.contains('hidden')) {
-document.body.classList.remove('overflow-hidden');
-}
-desativarFocusTrap(true);
-}
-};
-
-function puxarPlanilha(url, timeoutMs = 12000) {
-const cb = Math.floor(Date.now() / (1000 * 60 * 2));
-return new Promise(resolve => {
-let finalizado = false;
-const timer = setTimeout(() => {
-if (!finalizado) { finalizado = true; resolve({ ok: false, data: [] }); }
-}, timeoutMs);
-
-Papa.parse(url + (url.includes('?') ? '&' : '?') + "_nocache=" + cb, {
-download: true, header: true, skipEmptyLines: 'greedy',
-complete: res => {
-if (finalizado) return;
-finalizado = true;
-clearTimeout(timer);
-resolve({ ok: true, data: res.data && res.data.length ? res.data : [] });
-},
-error: () => {
-if (finalizado) return;
-finalizado = true;
-clearTimeout(timer);
-resolve({ ok: false, data: [] });
-}
-});
-});
-}
-
-function renderizarSkeletonsCatalogo() {
-const grid = document.getElementById('gridImoveis');
-if (!grid) return;
-const itemSkel = (extraCls) => `
-<div class="surface-card rounded-[28px] p-4 ${extraCls} flex-col gap-3 min-h-[540px]" aria-hidden="true">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="space-y-1.5"><div class="h-3 w-24 skeleton-wave rounded-full"></div><div class="h-2.5 w-32 skeleton-wave rounded-full"></div></div></div>
-<div class="h-6 w-16 skeleton-wave rounded-full"></div>
-</div>
-<div class="w-full aspect-[4/5] sm:aspect-square skeleton-wave rounded-[20px]"></div>
-<div class="flex items-center justify-between pt-1">
-<div class="flex gap-2"><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="w-10 h-10 rounded-full skeleton-wave"></div><div class="w-10 h-10 rounded-full skeleton-wave"></div></div>
-<div class="h-10 w-28 rounded-full skeleton-wave"></div>
-</div>
-<div class="space-y-2"><div class="h-6 w-1/2 skeleton-wave rounded-full"></div><div class="h-4 w-5/6 skeleton-wave rounded-full"></div><div class="h-14 w-full skeleton-wave rounded-2xl"></div></div>
-</div>`;
-grid.innerHTML = itemSkel('flex') + itemSkel('hidden md:flex') + itemSkel('hidden lg:flex');
-}
-
-function aplicarDadosNaTela(dadosImov, dadosBan, dadosCur, dadosEdif, dadosGaleria) {
-document.getElementById('erroCarregamentoCatalogo')?.classList.add('hidden');
-curiosidadesGlobais = (dadosCur || []).filter(d => getVal(d, ['Titulo_Curiosidade', 'Titulo']));
-edificiosGlobais = dadosEdif || [];
-processarGaleriaAutomatizada(dadosGaleria || [], dadosImov || [], edificiosGlobais);
-renderizarBanners(dadosBan || []);
-
-const validosRaw = (dadosImov || []).filter(imv => getVal(imv, ['Titulo_Imovel', 'Titulo', 'Nome']) || getVal(imv, ['Valor_Imovel', 'Valor']));
-const limiteNovos = Math.max(0, validosRaw.length - 2);
-validosRaw.forEach((imv, idx) => { imv._isNovo = validosRaw.length >= 4 && idx >= limiteNovos; });
-
-const pesoCategoriaCompra = (im) => {
-const cat = normalizarTextoPesquisa(getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']));
-if (/venda|compra/.test(cat)) return 1;
-if (/lancamento|oportunidade/.test(cat)) return 2;
-if (/locac|alug/.test(cat)) return 3;
-if (/temporad/.test(cat)) return 4;
-return 5;
-};
-
-const statusDisponivel = (im) => {
-const st = normalizarTextoPesquisa(getVal(im, ['Status_Venda', 'Status']));
-if (!st || /dispon|ativ/.test(st)) return 0;
-return 1;
-};
-
-const listaOrdenada = validosRaw.slice().sort((a, b) => {
-const dispA = statusDisponivel(a), dispB = statusDisponivel(b);
-if (dispA !== dispB) return dispA - dispB;
-
-const catA = pesoCategoriaCompra(a), catB = pesoCategoriaCompra(b);
-if (catA !== catB) return catA - catB;
-
-const temFotoA = extrairFotosDoImovel(a).length > 0 ? 0 : 1;
-const temFotoB = extrairFotosDoImovel(b).length > 0 ? 0 : 1;
-if (temFotoA !== temFotoB) return temFotoA - temFotoB;
-
-const destA = getVal(a, ['Destaque_Tag', 'Destaque']) ? 0 : 1;
-const destB = getVal(b, ['Destaque_Tag', 'Destaque']) ? 0 : 1;
-if (destA !== destB) return destA - destB;
-
-const vidA = getVal(a, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']) ? 0 : 1;
-const vidB = getVal(b, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']) ? 0 : 1;
-if (vidA !== vidB) return vidA - vidB;
-
-const precoA = extrairNumeroPreco(getVal(a, ['Valor_Imovel', 'Valor'])) || Number.MAX_SAFE_INTEGER;
-const precoB = extrairNumeroPreco(getVal(b, ['Valor_Imovel', 'Valor'])) || Number.MAX_SAFE_INTEGER;
-return precoA - precoB;
-});
-
-const abertoAntes = imovelAtualSlug;
-renderizarImoveis(listaOrdenada);
-atualizarIndiceAutocomplete(todosImoveisGlobais);
-restaurarEstadoSessaoUI();
-filtrarImoveis();
-
-if (abertoAntes) imovelAtualSlug = abertoAntes;
-else checarQueryURL();
-}
-
-async function carregarPlanilhasCatalogo(forcarVisual = false) {
-let usouCache = false;
-if (forcarVisual) {
-document.getElementById('erroCarregamentoCatalogo')?.classList.add('hidden');
-document.getElementById('semResultados')?.classList.add('hidden');
-renderizarSkeletonsCatalogo();
-} else {
-try {
-const salvo = JSON.parse(localStorage.getItem(CHAVE_CACHE_PLANILHA) || 'null');
-if (salvo && Array.isArray(salvo.imoveis) && salvo.imoveis.length) {
-aplicarDadosNaTela(salvo.imoveis, salvo.banners || [], salvo.curiosidades || [], salvo.edificios || [], salvo.galeria || []);
-usouCache = true;
-}
-} catch (e) {}
-}
-
-try {
-const [rImov, rBan, rCur, rEdif, rGal] = await Promise.all([
-puxarPlanilha(urlImoveis), puxarPlanilha(urlBanner), puxarPlanilha(urlCuriosidades),
-puxarPlanilha(urlEdificios), puxarPlanilha(urlGaleria)
-]);
-if (rImov.data.length) {
-try {
-localStorage.setItem(CHAVE_CACHE_PLANILHA, JSON.stringify({
-imoveis: rImov.data, banners: rBan.data, curiosidades: rCur.data, edificios: rEdif.data, galeria: rGal.data
-}));
-} catch (e) {}
-aplicarDadosNaTela(rImov.data, rBan.data, rCur.data, rEdif.data, rGal.data);
-if (forcarVisual) mostrarNotificacao('Catálogo atualizado com sucesso!');
-} else if (!usouCache) {
-document.getElementById('gridImoveis').innerHTML = '';
-document.getElementById('contadorResultados').innerText = 'Não foi possível carregar agora';
-document.getElementById('erroCarregamentoCatalogo')?.classList.remove('hidden');
-document.getElementById('loaderImovelLink')?.classList.add('hidden');
-}
-} catch (err) {
-if (!usouCache) {
-document.getElementById('gridImoveis').innerHTML = '';
-document.getElementById('contadorResultados').innerText = 'Não foi possível carregar agora';
-document.getElementById('erroCarregamentoCatalogo')?.classList.remove('hidden');
-document.getElementById('loaderImovelLink')?.classList.add('hidden');
-}
-}
-}
-
-window.recarregarPlanilhaCatalogo = function () {
-carregarPlanilhasCatalogo(true);
-};
-
-document.addEventListener("DOMContentLoaded", () => {
-carregarFavoritos();
-carregarComparador();
-carregarVistos();
-capturarOrigemTrafego();
-verificarBannerLGPD();
-iniciarAnimacoesScroll();
-iniciarBalaoBoasVindasZap();
-restaurarRascunhoFormulario();
-
-configurarAutocomplete('inputHeroIA', 'acListaHero', (val) => {
-document.getElementById('inputHeroIA').value = val;
-document.getElementById('campoBusca').value = val;
-filtrarImoveis();
-dispararEventoGA('search', { search_term: val, origin: 'hero_autocomplete' });
-document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' });
-});
-
-configurarAutocomplete('campoBusca', 'acListaCatalogo', (val) => {
-document.getElementById('campoBusca').value = val;
-filtrarImoveis();
-dispararEventoGA('search', { search_term: val, origin: 'catalog_autocomplete' });
-});
-
-window.addEventListener('popstate', () => {
-const modalAberto = !document.getElementById('modalDetalhesImovel')?.classList.contains('hidden');
-if (modalAberto) {
-fecharModalDetalhes(true);
-} else {
-const p = new URLSearchParams(window.location.search);
-const s = p.get('i') || p.get('imovel');
-if (s) {
-const achado = encontrarImovelPorParametroUrl(s);
-if (achado) abrirModalDetalhes(achado, 0, true);
-}
-}
-});
-
-const params = new URLSearchParams(window.location.search);
-if (params.has('i') || params.has('imovel')) document.getElementById('loaderImovelLink')?.classList.remove('hidden');
-
-carregarPlanilhasCatalogo(false);
-});
-
-function renderizarBanners(banners) {
-const ativos = (banners || []).filter(b => {
-const st = getVal(b, ['Banner_Ativo', 'Ativo']).toLowerCase();
-return (st === 'sim' || st === 'ok' || st === '') && getVal(b, ['Banner_Titulo', 'Titulo']) && isUrlValida(getVal(b, ['Banner_Imagem', 'Link_Imagem', 'Foto']));
-});
-const container = document.getElementById('containerBannerDinamico');
-if (!ativos.length || !container) return;
-totalBanners = ativos.length; currentBannerIndex = 0;
-
-let slidesHtml = '', dotsHtml = '';
-ativos.forEach((b, i) => {
-const img = otimizarImagem(getVal(b, ['Banner_Imagem', 'Link_Imagem', 'Foto']), 1200);
-const tit = getVal(b, ['Banner_Titulo', 'Titulo']);
-const sub = getVal(b, ['Banner_Subtitulo', 'Subtitulo', 'Descricao']);
-const ref = getVal(b, ['Lista_Referencias', 'Acao_Botao', 'Link']);
-const tag = getVal(b, ['Tag_Aviso']) || 'Destaque';
-
-slidesHtml += `<div class="banner-slide ${i === 0 ? 'ativo' : ''} flex flex-col justify-end cursor-pointer" onclick="acaoBotaoBanner('${escJS(ref)}','${escJS(tit)}',event)">
-<img src="${esc(img)}" alt="${esc(tit)}" class="absolute inset-0 w-full h-full object-cover" ${i ? 'loading="lazy"' : ''} />
-<div class="absolute inset-0 bg-gradient-to-t from-[#081316]/90 via-[#0A181B]/35 to-transparent"></div>
-<div class="relative z-20 p-5 sm:p-9 text-white text-left max-w-xl">
-<span class="inline-block bg-km-laranja text-white kicker-label px-3.5 py-1.5 rounded-full mb-2.5 shadow-sm">${esc(tag)}</span>
-<h3 class="font-serif text-xl sm:text-3xl font-extrabold leading-tight mb-1.5">${esc(tit)}</h3>
-${sub ? `<p class="text-xs sm:text-sm text-white/90 line-clamp-2 mb-3.5">${esc(sub)}</p>` : ''}
-<span class="btn-press inline-flex items-center gap-2 text-xs font-extrabold bg-white hover:bg-km-laranja text-km-petroleo hover:text-white px-4 py-2 rounded-full transition">Ver oportunidade <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i></span>
-</div>
-</div>`;
-dotsHtml += `<button type="button" aria-label="Ver banner ${i + 1}" class="w-3 h-3 rounded-full ${i === 0 ? 'bg-km-laranja scale-110' : 'bg-white/50'} cursor-pointer transition" onclick="window.irParaBanner(${i},event)"></button>`;
-});
-
-container.innerHTML = slidesHtml +
-(totalBanners > 1 ? `<div class="absolute bottom-0 inset-x-0 h-1 bg-white/15 z-30"><div id="barraTempoBannerAtivo" class="h-full bg-km-laranja banner-progress-bar"></div></div><div id="indicadoresBannerDots" class="absolute bottom-4 right-4 z-30 flex gap-2 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full">${dotsHtml}</div>` : '');
-container.classList.remove('hidden');
-
-let sx = 0;
-container.ontouchstart = e => { sx = e.changedTouches[0].screenX; };
-container.ontouchend = e => { const d = e.changedTouches[0].screenX - sx; if (Math.abs(d) > 45) window.mudarBanner(d < 0 ? 1 : -1); };
-reiniciarTimerBanner();
-}
-
-function reiniciarTimerBanner() {
-if (window.bannerInterval) clearInterval(window.bannerInterval);
-const barra = document.getElementById('barraTempoBannerAtivo');
-if (barra) { barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = 'bannerProgress 6s linear infinite'; }
-if (totalBanners > 1) window.bannerInterval = setInterval(() => window.mudarBanner(1), 6000);
-}
-
-function atualizarBannerVisual(idx) {
-const slides = document.querySelectorAll('.banner-slide');
-const dots = document.querySelectorAll('#indicadoresBannerDots button');
-if (!slides.length) return;
-slides[currentBannerIndex]?.classList.remove('ativo');
-if (dots[currentBannerIndex]) dots[currentBannerIndex].className = 'w-3 h-3 rounded-full bg-white/50 cursor-pointer transition';
-currentBannerIndex = (idx + totalBanners) % totalBanners;
-slides[currentBannerIndex]?.classList.add('ativo');
-if (dots[currentBannerIndex]) dots[currentBannerIndex].className = 'w-3 h-3 rounded-full bg-km-laranja scale-110 cursor-pointer transition';
-reiniciarTimerBanner();
-}
-
-window.mudarBanner = d => atualizarBannerVisual(currentBannerIndex + d);
-window.irParaBanner = (i, e) => { if (e) e.stopPropagation(); atualizarBannerVisual(i); };
-
-window.acaoBotaoBanner = function (ref, tit, e) {
-if (e) { e.preventDefault(); e.stopPropagation(); }
-const termo = (ref || tit || '').toLowerCase();
-if (/contato|whatsapp|vender|avaliar/.test(termo)) { irParaVenderImovel(); return; }
-const imv = todosImoveisGlobais.find(i => normalizarBusca(getVal(i, ['Titulo_Imovel', 'Titulo'])) === normalizarBusca(ref || tit));
-if (imv) abrirModalDetalhes(imv);
-else { document.getElementById('campoBusca').value = ref || tit; filtrarImoveis(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); }
-};
-
-// =========================================================================
-// INTERAÇÕES DO CARD ESTILO POST DO INSTAGRAM
-// =========================================================================
-window.syncCardCarousel = function (trackEl, totalSlides) {
-if (!trackEl || !trackEl.clientWidth) return;
-const idx = Math.max(0, Math.min(totalSlides - 1, Math.round(trackEl.scrollLeft / trackEl.clientWidth)));
-const card = trackEl.closest('.card-imovel-item');
-if (!card) return;
-const counter = card.querySelector('[data-card-counter]');
-if (counter) counter.innerText = `${idx + 1}/${totalSlides}`;
-card.querySelectorAll('[data-card-dot]').forEach((dot, i) => {
-dot.className = i === idx
-? 'w-2 h-2 rounded-full bg-km-laranja transition-all'
-: 'w-1.5 h-1.5 rounded-full bg-km-petroleo/25 transition-all';
-});
-};
-
-window.compartilharCardImovel = function (slug, event) {
-if (event) { event.preventDefault(); event.stopPropagation(); }
-const im = encontrarImovelPorParametroUrl(slug);
-const tit = im ? (getVal(im, ['Titulo_Imovel', 'Titulo']) || 'Imóvel') : 'Imóvel';
-const url = gerarLinkCurtoImovel(slug);
-if (navigator.share) navigator.share({ title: tit, url }).catch(() => copiarTextoParaAreaTransferencia(`${tit}\n${url}`));
-else copiarTextoParaAreaTransferencia(`${tit}\n${url}`);
-};
-
-window.alternarExpandirTituloCard = function (btn, event) {
-if (event) { event.preventDefault(); event.stopPropagation(); }
-const wrap = btn.closest('[data-caption-wrap]');
-const tit = wrap?.querySelector('[data-card-titulo]');
-if (!tit) return;
-const expandido = !tit.classList.contains('line-clamp-2');
-tit.classList.toggle('line-clamp-2', expandido);
-btn.innerText = expandido ? 'mais' : 'menos';
-};
-
-function dispararCoracaoCentralCard(midiaBox) {
-if (!midiaBox) return;
-midiaBox.querySelector('.heart-burst-overlay')?.remove();
-const heart = document.createElement('div');
-heart.className = 'heart-burst-overlay heart-burst-anim absolute left-1/2 top-1/2 z-40 pointer-events-none text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]';
-heart.innerHTML = '<i class="fas fa-heart text-6xl text-rose-500" aria-hidden="true"></i>';
-midiaBox.appendChild(heart);
-setTimeout(() => heart.remove(), 760);
-}
-
-// =========================================================================
-// 3) RENDERIZAÇÃO DA VITRINE
-// =========================================================================
-function renderizarImoveis(imoveis) {
-todosImoveisGlobais = (imoveis || []).filter(imv => getVal(imv, ['Titulo_Imovel', 'Titulo', 'Nome']) || getVal(imv, ['Valor_Imovel', 'Valor']));
-const grid = document.getElementById('gridImoveis');
-grid.innerHTML = '';
-if (!todosImoveisGlobais.length) { document.getElementById('semResultados')?.classList.remove('hidden'); return; }
-
-const usadosSlugs = new Set();
-const frag = document.createDocumentFragment();
-
-todosImoveisGlobais.forEach((imovel, index) => {
-const titulo = getVal(imovel, ['Titulo_Imovel', 'Titulo', 'Nome']) || "Imóvel Exclusivo";
-const valorRaw = getVal(imovel, ['Valor_Imovel', 'Valor']);
-const categoria = getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']) || 'Venda';
-const slugCurto = gerarCodigoCurtoUnico(imovel, index, usadosSlugs);
-imovel._slug = slugCurto;
-imovel._slugLongo = gerarSlug(titulo) || `imovel-${index}`;
-
-const valorStr = formatarMoeda(valorRaw);
-const bairro = obterBairroDoImovel(imovel);
-const cidade = getVal(imovel, ['Cidade', 'Local']) || '';
-const localTxt = [bairro, cidade].filter(Boolean).join(' • ') || 'Baixada Santista';
-const quartosRaw = getVal(imovel, ['Quartos', 'Dormitorios']);
-const metragemRaw = getVal(imovel, ['Area_m2', 'Area']);
-const vagasRaw = getVal(imovel, ['Vagas', 'Vaga']);
-const metCard = montarMetricasGrid(metragemRaw, quartosRaw, vagasRaw, true);
-
-const fotosProprias = ordenarFotosPorAmbiente(extrairFotosDoImovel(imovel));
-const edifDados = buscarDadosDoEdificio(imovel);
-const fotosCard = fotosProprias.length ? ordenarFotosParaCapaCard(fotosProprias) : edifDados.fotosAC;
-imovel._fotos = fotosProprias;
-imovel._tagsAmbientes = [...new Set(fotosProprias.flatMap(f => obterTagsSeparadas(f.tag)).filter(t => t && t !== 'Principal' && t !== 'Ambiente'))];
-
-const videoUrl = sanitizarUrlExterna(getVal(imovel, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']));
-const destaqueTagRaw = getVal(imovel, ['Destaque_Tag', 'Destaque']);
-const exibirDestaque = destaqueTagRaw && normalizarBusca(destaqueTagRaw) !== normalizarBusca(categoria);
-
-const seloFotoHTML = videoUrl
-? `<span class="bg-km-petroleo/90 backdrop-blur-sm text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm inline-flex items-center gap-1 uppercase tracking-wider"><i class="fas fa-play text-km-laranja text-[9px]" aria-hidden="true"></i> Vídeo</span>`
-: (exibirDestaque
-? `<span class="bg-km-petroleo/90 backdrop-blur-sm text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">${esc(destaqueTagRaw)}</span>`
-: '');
-
-const carouselId = `carro_${index}`;
-const fotosVisiveis = fotosCard.slice(0, 6);
-const totalSlides = fotosVisiveis.length;
-const totalFotosReal = fotosCard.length;
-
-let midiaHTML = '';
-let dotsHTML = '';
-
-if (totalSlides > 0) {
-const slidesHTML = fotosVisiveis.map((f, fIdx) => {
-const areaAlt = padronizarNomeAmbiente(f.tag);
-const altDescritivo = `${areaAlt !== 'Principal' && areaAlt !== 'Ambiente' ? areaAlt + ' — ' : ''}${titulo} em ${localTxt}`;
-return `<div class="carrossel-slide-item h-full bg-km-claro">
-<img src="${esc(otimizarImagem(f.url, 720))}" alt="${esc(altDescritivo)}" loading="${fIdx === 0 && index < 4 ? 'eager' : 'lazy'}" decoding="async" class="w-full h-full object-cover" />
-</div>`;
-}).join('');
-
-midiaHTML = `
-<div class="card-media-box relative w-full aspect-[4/5] sm:aspect-square bg-km-claro rounded-[20px] overflow-hidden border-[1.5px] border-km-petroleo select-none">
-<div id="${carouselId}" onscroll="syncCardCarousel(this, ${totalSlides})" class="flex w-full h-full overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">${slidesHTML}</div>
-<div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/25 to-transparent pointer-events-none"></div>
-
-${seloFotoHTML ? `<div class="absolute top-3 left-3 z-20 pointer-events-none">${seloFotoHTML}</div>` : ''}
-
-${totalSlides > 1 ? `
-<div data-card-counter class="num-center absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none">1/${totalSlides}</div>
-<button type="button" onclick="event.stopPropagation(); mudarSlideNativo('${carouselId}', -1)" aria-label="Foto anterior" class="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-km-laranja text-white w-11 h-11 rounded-full items-center justify-center z-30 opacity-0 group-hover:opacity-100 focus:opacity-100 transition backdrop-blur-sm"><i class="fas fa-chevron-left text-xs" aria-hidden="true"></i></button>
-<button type="button" onclick="event.stopPropagation(); mudarSlideNativo('${carouselId}', 1)" aria-label="Próxima foto" class="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-km-laranja text-white w-11 h-11 rounded-full items-center justify-center z-30 opacity-0 group-hover:opacity-100 focus:opacity-100 transition backdrop-blur-sm"><i class="fas fa-chevron-right text-xs" aria-hidden="true"></i></button>
-` : ''}
-</div>`;
-
-if (totalSlides > 1) {
-dotsHTML = `<div class="flex items-center justify-center gap-1.5 pt-2.5" aria-hidden="true">${fotosVisiveis.map((_, i) => `<span data-card-dot class="${i === 0 ? 'w-2 h-2 bg-km-laranja' : 'w-1.5 h-1.5 bg-km-petroleo/25'} rounded-full transition-all"></span>`).join('')}</div>`;
-}
-} else {
-const zapMsgFotos = `Olá, Kelli! Vi o imóvel *${titulo}* no site e gostaria de receber as fotos no WhatsApp!`;
-midiaHTML = `
-<div class="relative w-full aspect-[4/5] sm:aspect-square bg-km-claro/85 rounded-[20px] overflow-hidden border-[1.5px] border-km-petroleo flex flex-col items-center justify-center p-6 text-center">
-<div class="w-14 h-14 rounded-2xl bg-white border border-km-borda flex items-center justify-center text-km-laranja text-xl mb-3 shadow-sm">
-<i class="fas fa-camera" aria-hidden="true"></i>
-</div>
-<p class="font-serif font-bold text-km-petroleo text-base mb-1">Fotos em produção</p>
-<p class="text-xs text-gray-600 max-w-[210px] mb-4">Receba fotos e vídeo atualizados direto com a Kelli.</p>
-<a href="https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(zapMsgFotos)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white px-5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm">
-<i class="fab fa-whatsapp text-sm" aria-hidden="true"></i> Pedir fotos no WhatsApp
-</a>
-</div>`;
-}
-
-const isFav = favoritosSlugs.includes(slugCurto);
-const isComp = comparadorSlugs.includes(slugCurto);
-const isVisto = vistosSlugs.includes(slugCurto);
-const edifRef = getVal(imovel, ['Edificio_Referencia', 'Edificio', 'Condominio']);
-const textoBusca = `${titulo} ${slugCurto} ${bairro} ${cidade} ${localTxt} ${edifRef} ${categoria} ${getVal(imovel, ['Descricao'])} ${getVal(imovel, ['Tags_Pesquisa'])} ${edifDados.comodidades.join(' ')} ${imovel._tagsAmbientes.join(' ')} ${fotosProprias.map(f => f.legenda || '').join(' ')}`;
-
-const linkImovelCurto = gerarLinkCurtoImovel(slugCurto);
-const msgZapCard = `Olá, Kelli! Gostaria de tirar dúvidas sobre o imóvel *${titulo}* (${valorStr}).\n${linkImovelCurto}`;
-const urlZapCard = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msgZapCard)}`;
-
-const precisaMais = titulo.length > 52;
-const txtFotosRodape = totalFotosReal > 1
-? `Ver ${totalFotosReal} fotos`
-: (totalFotosReal === 1 ? 'Ver 1 foto' : 'Ver ficha completa');
-
-const card = document.createElement('article');
-card.className = "surface-card rounded-[28px] overflow-hidden flex flex-col justify-between group card-imovel-item cursor-pointer hover:shadow-cardHover transition-all duration-300 text-left";
-card.setAttribute('data-slug', slugCurto);
-card.setAttribute('data-categoria', normalizarBusca(categoria));
-card.setAttribute('data-cidade', cidade.toLowerCase());
-card.setAttribute('data-quartos', quartosRaw || '');
-card.setAttribute('data-preco', extrairNumeroPreco(valorRaw));
-card.setAttribute('data-area', extrairNumeroPreco(metragemRaw));
-card.setAttribute('data-ordem', index);
-card.setAttribute('data-texto', normalizarTextoPesquisa(textoBusca));
-
-card.innerHTML = `
-<!-- 1. Cabeçalho do Post + Selos discretos Novo / Visto -->
-<div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-<div class="flex items-center gap-2.5 min-w-0">
-<div class="story-ring flex-shrink-0">
-<img src="${AVATAR_KELLI_URL}" alt="Kelli Martins" class="w-9 h-9 rounded-full object-cover border border-white block" loading="lazy" />
-</div>
-<div class="min-w-0">
-<div class="flex items-center gap-1.5">
-<span class="text-xs font-extrabold text-km-petroleo leading-tight truncate">Kelli Martins</span>
-${imovel._isNovo ? `<span class="bg-km-laranja/15 text-km-laranja text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0">Novo</span>` : ''}
-<span data-badge-visto class="${isVisto ? '' : 'hidden'} bg-km-petroleo/10 text-km-petroleo text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0">Visto</span>
-</div>
-<span class="block text-[11px] font-medium text-gray-600 leading-tight truncate mt-0.5">${esc(localTxt)}</span>
-</div>
-</div>
-<span class="flex-shrink-0 bg-km-claro text-km-petroleo border border-km-borda text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">${esc(categoria)}</span>
-</div>
-
-<!-- 2. Mídia -->
-<div class="px-3">
-${midiaHTML}
-${dotsHTML}
-</div>
-
-<!-- 3. Barra de Ações -->
-<div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
-<div class="flex items-center gap-0.5">
-<button type="button" data-fav-slug="${slugCurto}" aria-pressed="${isFav ? 'true' : 'false'}" onclick="event.stopPropagation(); alternarFavorito('${escJS(slugCurto)}', event)" aria-label="Salvar imóvel nos favoritos" title="Salvar" class="btn-press w-11 h-11 rounded-full hover:bg-rose-50 flex items-center justify-center">
-<i class="${isFav ? 'fas text-rose-500' : 'far text-km-petroleo'} fa-heart text-lg pointer-events-none" aria-hidden="true"></i>
-</button>
-<button type="button" data-comp-slug="${slugCurto}" aria-pressed="${isComp ? 'true' : 'false'}" onclick="event.stopPropagation(); alternarComparar('${escJS(slugCurto)}', event)" aria-label="Adicionar ao comparador" title="Comparar" class="${isComp ? 'bg-km-laranja text-white shadow-sm' : 'hover:bg-km-claro text-km-petroleo'} btn-press w-11 h-11 rounded-full flex items-center justify-center">
-<i class="fas fa-scale-balanced text-base pointer-events-none" aria-hidden="true"></i>
-</button>
-<button type="button" onclick="compartilharCardImovel('${escJS(slugCurto)}', event)" aria-label="Compartilhar imóvel" title="Compartilhar" class="btn-press w-11 h-11 rounded-full hover:bg-km-claro text-km-petroleo flex items-center justify-center">
-<i class="far fa-paper-plane text-base pointer-events-none" aria-hidden="true"></i>
-</button>
-</div>
-<a href="${urlZapCard}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Abrir conversa no WhatsApp sobre ${esc(titulo)}" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white text-xs font-bold px-4 min-h-[44px] rounded-full inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
-<i class="fab fa-whatsapp text-sm" aria-hidden="true"></i>
-<span>Tirar dúvidas</span>
-</a>
-</div>
-
-<!-- 4. Legenda (Preço, Título com "mais", Métricas) -->
-<div class="px-4 pt-1 pb-3 flex flex-col flex-grow min-w-0">
-<p class="text-xl sm:text-2xl font-black text-km-petroleo leading-tight tracking-tight">${esc(valorStr)}</p>
-
-<div data-caption-wrap class="mt-1.5 mb-3.5">
-<h3 data-card-titulo class="font-serif font-bold text-[15px] sm:text-base text-km-escuro leading-snug line-clamp-2 group-hover:text-km-petroleo transition">${esc(titulo)}</h3>
-${precisaMais ? `<button type="button" onclick="alternarExpandirTituloCard(this, event)" class="text-xs font-bold text-gray-600 hover:text-km-laranja mt-0.5 py-1">mais</button>` : ''}
-</div>
-
-<div class="grid ${metCard.colsClass} text-center divide-x divide-km-borda bg-km-claro/70 rounded-2xl py-2.5 px-1 mb-3.5">
-${metCard.html}
-</div>
-
-<!-- 5. Rodapé do Card -->
-<div class="mt-auto pt-3 border-t border-km-borda/60 flex items-center justify-between gap-2">
-<span class="text-xs font-semibold text-gray-600 group-hover:text-km-petroleo transition truncate">${esc(txtFotosRodape)}</span>
-<button type="button" onclick="event.stopPropagation(); abrirModalDetalhesPorSlug('${escJS(slugCurto)}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white text-xs font-extrabold px-4 min-h-[44px] rounded-full inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap flex-shrink-0">
-<span>Ver detalhes</span>
-<i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
-</button>
-</div>
-</div>`;
-
-const mediaBox = card.querySelector('.card-media-box');
-if (mediaBox) {
-let touchStartX = 0, touchStartY = 0, swiped = false, lastTapTime = 0, tapTimer = null;
-mediaBox.addEventListener('touchstart', e => {
-swiped = false;
-if (e.touches && e.touches[0]) {
-touchStartX = e.touches[0].clientX;
-touchStartY = e.touches[0].clientY;
-}
-}, { passive: true });
-mediaBox.addEventListener('touchmove', e => {
-if (e.touches && e.touches[0]) {
-if (Math.abs(e.touches[0].clientX - touchStartX) > 12 || Math.abs(e.touches[0].clientY - touchStartY) > 12) swiped = true;
-}
-}, { passive: true });
-
-mediaBox.addEventListener('click', e => {
-if (e.target.closest('button, a') || swiped) return;
-e.stopPropagation();
-const now = Date.now();
-if (now - lastTapTime < 280) {
-clearTimeout(tapTimer);
-lastTapTime = 0;
-dispararCoracaoCentralCard(mediaBox);
-if (!favoritosSlugs.includes(slugCurto)) alternarFavorito(slugCurto, e);
-else mostrarNotificacao('Este imóvel já está nos seus salvos.');
-} else {
-lastTapTime = now;
-tapTimer = setTimeout(() => { abrirModalDetalhes(imovel); }, 280);
-}
-});
-}
-
-card.onclick = e => {
-if (!e.target.closest('button, a, .card-media-box')) abrirModalDetalhes(imovel);
-};
-
-frag.appendChild(card);
-});
-
-grid.appendChild(frag);
-atualizarFiltroCategoriasDaPlanilha(todosImoveisGlobais);
-atualizarFiltroCidadesDaPlanilha(todosImoveisGlobais);
-renderizarBarraRapidaAmbientesCatalogo(todosImoveisGlobais);
-atualizarFavoritosUI();
-atualizarComparadorUI();
-}
-
-function atualizarVisualBotoesCategoria() {
-document.querySelectorAll('#grupoBotoesCategoria button').forEach(b => {
-const chave = b.getAttribute('data-cat-chave');
-const ativo = chave === categoriaAtiva;
-b.setAttribute('aria-selected', ativo ? 'true' : 'false');
-b.className = ativo
-? "btn-press whitespace-nowrap px-4 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo text-white shadow-sm"
-: "btn-press whitespace-nowrap px-4 min-h-[40px] rounded-full text-xs font-semibold text-km-petroleo hover:bg-white/75";
-});
-}
-
-function atualizarFiltroCategoriasDaPlanilha(imoveis) {
-const grupo = document.getElementById('grupoBotoesCategoria'); if (!grupo) return;
-const cats = new Map();
-imoveis.forEach(im => {
-const raw = getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']).trim();
-if (raw) { const k = normalizarBusca(raw); if (!cats.has(k)) cats.set(k, raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase()); }
-});
-grupo.innerHTML = '';
-const addBtn = (chave, label, id) => {
-const b = document.createElement('button');
-b.type = 'button';
-b.setAttribute('role', 'tab');
-b.setAttribute('data-cat-chave', chave);
-if (id) b.id = id;
-b.onclick = () => filtrarCategoria(chave, b);
-b.innerText = label;
-grupo.appendChild(b);
-};
-addBtn('todos', 'Todos', 'btnCatTodos');
-cats.forEach((label, k) => addBtn(k, label));
-atualizarVisualBotoesCategoria();
-}
-
-function atualizarFiltroCidadesDaPlanilha(imoveis) {
-const sel = document.getElementById('filtroCidade'); if (!sel) return;
-const prev = sel.value;
-const map = new Map();
-imoveis.forEach(im => { const c = getVal(im, ['Cidade', 'Local']).trim(); if (c && c.toLowerCase() !== 'baixada santista') map.set(normalizarBusca(c), c); });
-sel.innerHTML = `<option value="">Todas as cidades</option>`;
-map.forEach(nome => sel.insertAdjacentHTML('beforeend', `<option value="${esc(nome.toLowerCase())}">${esc(nome)}</option>`));
-sel.value = prev;
-}
-
-function renderizarBarraRapidaAmbientesCatalogo(imoveis) {
-const container = document.getElementById('barraRapidaAmbientesCatalogo'); if (!container) return;
-const contagem = new Map();
-(imoveis || []).forEach(im => {
-const edif = buscarDadosDoEdificio(im);
-new Set([...(im._tagsAmbientes || []), ...(edif.comodidades || [])]).forEach(tag => {
-if (!tag || /^(ambiente|principal)$/i.test(tag)) return;
-contagem.set(tag, (contagem.get(tag) || 0) + 1);
-});
-});
-const ordenadas = Array.from(contagem.entries()).sort((a, b) => pesoCategoriaSingular(a[0]) - pesoCategoriaSingular(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
-if (!ordenadas.length) { container.classList.add('hidden'); return; }
-
-container.classList.remove('hidden'); container.classList.add('flex');
-const buscaAtual = normalizarTextoPesquisa(document.getElementById('campoBusca')?.value || '');
-container.innerHTML = ordenadas.map(([tag, qtd]) => {
-const ativo = buscaAtual === normalizarTextoPesquisa(tag);
-return `<button type="button" aria-pressed="${ativo ? 'true' : 'false'}" onclick="alternarFiltroAmbienteCatalogo('${escJS(tag)}')" class="btn-press whitespace-nowrap px-3.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 flex-shrink-0 border ${ativo ? 'bg-km-laranja text-white border-km-laranja shadow-sm' : 'bg-white hover:bg-km-claro text-km-petroleo border-km-borda'}">
-<i class="fas ${obterIconeAmbiente(tag)} ${ativo ? 'text-white' : 'text-km-laranja'} text-[11px]" aria-hidden="true"></i>
-<span>${esc(tag)}</span>
-<span class="num-center text-[10px] opacity-80">(${qtd})</span>
-</button>`;
-}).join('');
-}
-
-window.alternarFiltroAmbienteCatalogo = function (tag) {
-const input = document.getElementById('campoBusca'); if (!input) return;
-const limpar = normalizarTextoPesquisa(input.value) === normalizarTextoPesquisa(tag);
-input.value = limpar ? '' : tag;
-if (!limpar) dispararEventoGA('filter_applied', { filter_type: 'ambiente', filter_value: tag });
-filtrarImoveis();
-};
-
-window.filtrarCategoria = function (cat, btn) {
-categoriaAtiva = cat;
-atualizarVisualBotoesCategoria();
-dispararEventoGA('filter_applied', { filter_type: 'categoria', filter_value: cat });
-filtrarImoveis();
-};
-
-function renderizarEstadoVazioInteligente(buscaRaw, cidade, quartos, faixa) {
-const boxSug = document.getElementById('sugestoesRemoverFiltro');
-if (boxSug) {
-boxSug.innerHTML = '';
-const acoes = [];
-if (faixa) acoes.push({ label: 'Remover faixa de preço', fn: () => { document.getElementById('filtroFaixaPreco').value = ''; filtrarImoveis(); } });
-if (quartos) acoes.push({ label: 'Qualquer nº de quartos', fn: () => { document.getElementById('filtroQuartos').value = ''; filtrarImoveis(); } });
-if (cidade) acoes.push({ label: 'Todas as cidades', fn: () => { document.getElementById('filtroCidade').value = ''; filtrarImoveis(); } });
-if (buscaRaw.trim()) acoes.push({ label: `Remover "${buscaRaw.trim()}"`, fn: () => { document.getElementById('campoBusca').value = ''; filtrarImoveis(); } });
-if (categoriaAtiva !== 'todos') acoes.push({ label: 'Ver todas as categorias', fn: () => filtrarCategoria('todos', document.getElementById('btnCatTodos')) });
-
-acoes.forEach(a => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'btn-press px-4 min-h-[44px] rounded-full bg-km-claro hover:bg-km-petroleo text-km-petroleo hover:text-white border border-km-petroleo/25 text-xs font-bold inline-flex items-center gap-1.5';
-btn.innerHTML = `<i class="fas fa-times text-km-laranja text-[11px]" aria-hidden="true"></i><span>${esc(a.label)}</span>`;
-btn.onclick = a.fn;
-boxSug.appendChild(btn);
-});
-}
-
-const blocoPar = document.getElementById('blocoImoveisParecidosVazio');
-const listaPar = document.getElementById('listaImoveisParecidosVazio');
-if (!blocoPar || !listaPar || !todosImoveisGlobais.length) return;
-
-const palavras = normalizarTextoPesquisa(buscaRaw).split(' ').filter(Boolean);
-const parecidos = todosImoveisGlobais.map(im => {
-let pts = 0;
-const cidIm = normalizarBusca(getVal(im, ['Cidade', 'Local']));
-const catIm = normalizarBusca(getVal(im, ['Categoria_Filtro', 'Categoria', 'Tipo']));
-const blob = normalizarTextoPesquisa(`${getVal(im, ['Titulo_Imovel', 'Titulo'])} ${obterBairroDoImovel(im)} ${cidIm} ${(im._tagsAmbientes || []).join(' ')}`);
-if (cidade && cidIm.includes(cidade)) pts += 3;
-if (categoriaAtiva !== 'todos' && catIm === categoriaAtiva) pts += 2;
-if (im._fotos && im._fotos.length) pts += 1;
-palavras.forEach(p => { if (blob.includes(p)) pts += 2; });
-return { im, pts };
-}).sort((a, b) => b.pts - a.pts).slice(0, 3).map(x => x.im);
-
-if (parecidos.length) {
-blocoPar.classList.remove('hidden');
-listaPar.innerHTML = parecidos.map(im => {
-const tit = getVal(im, ['Titulo_Imovel', 'Titulo']) || 'Imóvel';
-const val = formatarMoeda(getVal(im, ['Valor_Imovel', 'Valor']));
-const loc = [obterBairroDoImovel(im), getVal(im, ['Cidade', 'Local'])].filter(Boolean).join(' • ');
-const img = im._fotos?.[0]?.url ? otimizarImagem(im._fotos[0].url, 320) : '';
-return `<button type="button" onclick="abrirModalDetalhesPorSlug('${escJS(im._slug)}')" class="btn-press text-left bg-white hover:bg-km-claro border border-km-borda rounded-2xl p-3 flex flex-col gap-2 shadow-sm">
-${img ? `<img src="${esc(img)}" alt="${esc(tit)}" class="w-full h-28 object-cover rounded-xl border border-km-petroleo" loading="lazy" />` : `<div class="w-full h-28 rounded-xl bg-km-claro flex items-center justify-center text-km-laranja"><i class="fas fa-camera" aria-hidden="true"></i></div>`}
-<div class="min-w-0">
-<span class="block text-[10px] font-bold uppercase text-km-laranja truncate">${esc(loc || 'Baixada Santista')}</span>
-<span class="block font-serif font-bold text-xs text-km-petroleo line-clamp-2 mt-0.5">${esc(tit)}</span>
-<span class="block text-sm font-black text-km-petroleo mt-1">${esc(val)}</span>
-</div>
-</button>`;
-}).join('');
-} else {
-blocoPar.classList.add('hidden');
-}
-}
-
-let timerBuscaVazia = null, timerBuscaGA = null, ultimaBuscaVazia = '', ultimaBuscaGA = '';
-window.filtrarImoveis = function () {
-const buscaRaw = document.getElementById('campoBusca')?.value || '';
-const palavras = normalizarTextoPesquisa(buscaRaw).split(' ').filter(Boolean);
-const cidade = normalizarBusca(document.getElementById('filtroCidade')?.value || '');
-const quartos = document.getElementById('filtroQuartos')?.value || '';
-const faixa = document.getElementById('filtroFaixaPreco')?.value || '';
-
-document.getElementById('btnLimparBusca')?.classList.toggle('hidden', !palavras.length && !cidade && !quartos && !faixa);
-
-const qtdAvancados = [cidade, quartos, faixa].filter(Boolean).length;
-const badgeMob = document.getElementById('badgeQtdFiltrosMobile');
-if (badgeMob) { badgeMob.innerText = qtdAvancados; badgeMob.classList.toggle('hidden', qtdAvancados === 0); }
-
-let visiveis = 0;
-document.querySelectorAll('.card-imovel-item').forEach(c => {
-const slug = c.getAttribute('data-slug'), txt = c.getAttribute('data-texto') || '', preco = parseFloat(c.getAttribute('data-preco')) || 0;
-const catCard = c.getAttribute('data-categoria') || '';
-const ehLocOuTemp = /locac|alug|temporad/.test(catCard);
-
-const tokensTxt = txt.split(' ');
-const okTxt = !palavras.length || palavras.every(p => palavraCasaTolerante(p, txt, tokensTxt));
-const okCat = categoriaAtiva === 'todos' ? true : (categoriaAtiva === 'favoritos' ? favoritosSlugs.includes(slug) : catCard === categoriaAtiva);
-const okCid = !cidade || normalizarBusca(c.getAttribute('data-cidade')).includes(cidade);
-const okQ = !quartos || (quartos === '3' ? parseInt(c.getAttribute('data-quartos')) >= 3 : c.getAttribute('data-quartos') === quartos);
-
-let okP = true;
-if (faixa) {
-if (ehLocOuTemp || preco <= 0) {
-okP = false;
-} else if (faixa === 'ate_400') okP = preco <= 400000;
-else if (faixa === '400_800') okP = preco > 400000 && preco <= 800000;
-else if (faixa === '800_1500') okP = preco > 800000 && preco <= 1500000;
-else if (faixa === 'acima_1500') okP = preco > 1500000;
-}
-const ok = okTxt && okCat && okCid && okQ && okP;
-c.classList.toggle('hidden', !ok);
-if (ok) visiveis++;
-});
-
-const cont = document.getElementById('contadorResultados');
-const plural = visiveis === 1 ? 'imóvel' : 'imóveis';
-if (cont) cont.innerText = categoriaAtiva === 'favoritos' ? `${visiveis} ${plural} salvo(s)` : `${visiveis} ${plural}`;
-
-const btnSheet = document.getElementById('btnVerResultadosSheet');
-if (btnSheet) btnSheet.innerText = visiveis > 0 ? `Ver ${visiveis} ${plural}` : 'Nenhum imóvel com esses filtros';
-
-const semRes = visiveis === 0 && todosImoveisGlobais.length > 0;
-document.getElementById('semResultados')?.classList.toggle('hidden', !semRes);
-if (semRes) renderizarEstadoVazioInteligente(buscaRaw, cidade, quartos, faixa);
-
-renderizarBarraFiltrosAtivos();
-renderizarBarraRapidaAmbientesCatalogo(todosImoveisGlobais);
-salvarEstadoSessaoUI();
-
-clearTimeout(timerBuscaGA);
-const termoTrim = buscaRaw.trim();
-if (termoTrim.length >= 3 && termoTrim !== ultimaBuscaGA) {
-timerBuscaGA = setTimeout(() => {
-ultimaBuscaGA = termoTrim;
-dispararEventoGA('search', { search_term: termoTrim, results_count: visiveis });
-}, 1200);
-}
-
-clearTimeout(timerBuscaVazia);
-if (semRes) {
-timerBuscaVazia = setTimeout(() => {
-const ctx = obterContextoFiltrosAtuais();
-if (ctx && ctx !== ultimaBuscaVazia) {
-ultimaBuscaVazia = ctx;
-enviarParaCRM({ modo: 'radar', evento: 'Busca sem Resultado', termo: ctx, canal: 'Filtros do Catálogo' });
-}
-}, 2000);
-}
-};
-
-function renderizarBarraFiltrosAtivos() {
-const barra = document.getElementById('barraFiltrosAtivos'); if (!barra) return;
-const chips = [];
-const b = document.getElementById('campoBusca')?.value?.trim();
-if (categoriaAtiva !== 'todos') chips.push({ label: categoriaAtiva === 'favoritos' ? 'Salvos' : categoriaAtiva, fn: () => filtrarCategoria('todos', document.getElementById('btnCatTodos')) });
-if (b) chips.push({ label: `"${b}"`, fn: () => { document.getElementById('campoBusca').value = ''; filtrarImoveis(); } });
-['filtroCidade', 'filtroQuartos', 'filtroFaixaPreco'].forEach(id => {
-const s = document.getElementById(id);
-if (s && s.value) chips.push({ label: s.options[s.selectedIndex].text, fn: () => { s.value = ''; filtrarImoveis(); } });
-});
-
-if (!chips.length) { barra.classList.add('hidden'); barra.classList.remove('flex'); return; }
-barra.classList.remove('hidden'); barra.classList.add('flex');
-barra.innerHTML = '';
-chips.forEach(c => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'btn-press px-3.5 min-h-[40px] rounded-full bg-white text-km-petroleo border border-km-borda text-xs font-bold inline-flex items-center justify-center gap-1.5';
-btn.innerHTML = `<span>${esc(c.label)}</span><i class="fas fa-times text-[10px] text-km-laranja" aria-hidden="true"></i>`;
-btn.onclick = c.fn;
-barra.appendChild(btn);
-});
-const limp = document.createElement('button');
-limp.type = 'button'; limp.className = 'text-xs font-extrabold text-km-laranja hover:underline ml-1 px-2 min-h-[40px]'; limp.innerText = 'Limpar tudo'; limp.onclick = limparBusca;
-barra.appendChild(limp);
-}
-
-window.ordenarCardsImoveis = function () {
-const grid = document.getElementById('gridImoveis'), crit = document.getElementById('ordenarImoveis')?.value || 'padrao';
-if (!grid) return;
-const cards = Array.from(grid.querySelectorAll('.card-imovel-item'));
-cards.sort((a, b) => {
-if (crit === 'menor_valor') return (parseFloat(a.getAttribute('data-preco')) || 1e12) - (parseFloat(b.getAttribute('data-preco')) || 1e12);
-if (crit === 'maior_valor') return (parseFloat(b.getAttribute('data-preco')) || 0) - (parseFloat(a.getAttribute('data-preco')) || 0);
-if (crit === 'maior_area') return (parseFloat(b.getAttribute('data-area')) || 0) - (parseFloat(a.getAttribute('data-area')) || 0);
-return (parseInt(a.getAttribute('data-ordem')) || 0) - (parseInt(b.getAttribute('data-ordem')) || 0);
-});
-cards.forEach(c => grid.appendChild(c));
-salvarEstadoSessaoUI();
-};
-
-window.limparBusca = function () {
-document.getElementById('campoBusca').value = '';
-document.getElementById('filtroCidade').value = '';
-document.getElementById('filtroQuartos').value = '';
-document.getElementById('filtroFaixaPreco').value = '';
-filtrarCategoria('todos', document.getElementById('btnCatTodos'));
-};
-
-window.executarBuscaMobile = e => { if (e) e.preventDefault(); filtrarImoveis(); document.getElementById('acListaCatalogo')?.classList.add('hidden'); document.getElementById('campoBusca')?.blur(); };
-window.focarBuscaMobile = e => { if (e) e.preventDefault(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => document.getElementById('campoBusca')?.focus(), 300); };
-window.buscarHeroRapida = termo => { ativarStoryCatalogo(termo); };
-window.verMeusFavoritosNoCatalogo = () => { categoriaAtiva = 'favoritos'; atualizarVisualBotoesCategoria(); filtrarImoveis(); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); };
-window.irParaFavoritosMobile = () => {
-const s = document.getElementById('favoritos');
-if (s && !s.classList.contains('hidden')) s.scrollIntoView({ behavior: 'smooth' });
-else { mostrarNotificacao('Toque no coração de um imóvel para salvar.'); document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); }
-};
-
-window.iniciarFluxoVendaOuAvaliacao = function (modo) {
-const mapa = {
-vender: 'Vender Meu Imóvel com a Kelli',
-avaliacao: 'Avaliação Mercadológica (CNAI)',
-alugar: 'Locação ou Temporada'
-};
-const valorSel = mapa[modo] || 'Vender Meu Imóvel com a Kelli';
-const btn = document.querySelector(`.btn-objetivo-wizard[data-objetivo="${valorSel}"]`);
-selecionarObjetivoAssistente(valorSel, modo, btn);
-document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
-};
-
-window.iniciarFluxoCompraOuDuvida = function () {
-const btn = document.querySelector('.btn-objetivo-wizard[data-objetivo="Comprar Imóvel"]');
-selecionarObjetivoAssistente('Comprar Imóvel', 'comprar', btn);
-document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
-};
-
-window.irParaVenderImovel = () => {
-iniciarFluxoVendaOuAvaliacao('vender');
-};
-
-// =========================================================================
-// 4) MODAL DO IMÓVEL + PLAYERS DE VÍDEO BLINDADOS
-// =========================================================================
-window.mudarSlideNativo = function (id, dir) {
-const el = document.getElementById(id); if (!el) return;
-const w = Math.max(1, el.clientWidth);
-const atual = Math.round(el.scrollLeft / w);
-el.scrollTo({ left: Math.max(0, atual + dir) * w, behavior: 'smooth' });
-};
-
-window.syncModalThumbnails = el => { if (el && el.clientWidth) atualizarUIModalFoto(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); };
-window.syncZoomThumbnails = el => {
-if (!el || !el.clientWidth) return;
-const lista = listaZoomAtiva.length ? listaZoomAtiva : fotosModalAtuais;
-const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-atualizarSetasZoom(i, lista.length);
-atualizarLegendaZoom(i);
-};
-
-function atualizarSetasZoom(i, tot) {
-const p = document.getElementById('btnPrevZoom'), n = document.getElementById('btnNextZoom');
-if (!p || !n) return;
-p.style.display = (tot > 1 && i > 0) ? 'flex' : 'none';
-n.style.display = (tot > 1 && i < tot - 1) ? 'flex' : 'none';
-}
-
-function gerarPlayerVideoHTML(url, titulo, compacto = false) {
-const v = sanitizarUrlVideo(url);
-if (v.tipo === 'invalido') return '';
-
-if (v.tipo === 'iframe') {
-const classeFrame = v.isShorts
-? 'aspect-[9/16] w-full max-w-[300px] mx-auto'
-: 'aspect-video w-full';
-return `
-<div class="w-full flex flex-col items-center gap-2.5">
-<div class="${classeFrame} rounded-2xl overflow-hidden border-2 border-km-petroleo shadow-md">
-<iframe src="${esc(v.embed)}?rel=0&modestbranding=1" title="${esc(titulo || 'Vídeo do imóvel')}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
-</div>
-<button type="button" onclick="window.maximizarMidia('${escJS(v.raw)}', 'video', '${escJS(titulo || 'Vídeo')}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white px-4 min-h-[44px] rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">
-<i class="fas fa-expand" aria-hidden="true"></i> Ver em tela cheia
-</button>
-</div>`;
-}
-
-return `
-<div class="w-full flex flex-col items-center gap-2.5">
-<video controls preload="metadata" playsinline class="${compacto ? 'video-petroleo-compacto' : 'video-petroleo'}">
-<source src="${esc(v.raw)}" type="video/mp4">Seu navegador não suporta vídeos.
-</video>
-<button type="button" onclick="window.maximizarMidia('${escJS(v.raw)}', 'video', '${escJS(titulo || 'Vídeo')}')" class="btn-press bg-km-petroleo hover:bg-km-laranja text-white px-4 min-h-[44px] rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">
-<i class="fas fa-expand" aria-hidden="true"></i> Ver em tela cheia
-</button>
-</div>`;
-}
-
-function renderizarBarrinhasStoriesModal(indexAtivo, total) {
-const box = document.getElementById('storyProgressModal');
-if (!box) return;
-if (total <= 1) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-const maxBarras = Math.min(total, 20);
-const ativoEscalado = total > 20 ? Math.floor((indexAtivo / Math.max(1, total - 1)) * (maxBarras - 1)) : indexAtivo;
-box.classList.remove('hidden');
-box.innerHTML = Array.from({ length: maxBarras }).map((_, i) => `
-<span class="h-[3px] flex-1 rounded-full transition-colors duration-200 ${i <= ativoEscalado ? 'bg-km-laranja shadow-sm' : 'bg-km-petroleo/25'}"></span>
-`).join('');
-}
-
-function renderizarGaleriaNoModal(slideInicial = 0, tituloImovel = '', temVideo = false) {
-const track = document.getElementById('modalSwipeTrack');
-const galeria = document.getElementById('modalImovelGaleria');
-const wrapGal = document.getElementById('containerGaleriaWrap');
-const ind = document.getElementById('indicadorDestaqueFoto');
-const btnAmp = document.getElementById('btnAmpliarModalFoto');
-const badgeVid = document.getElementById('badgeVideoOverlayOnPhoto');
-
-if (fotosModalAtuais.length > 0) {
-wrapGal?.classList.remove('hidden'); ind?.classList.remove('hidden'); btnAmp?.classList.remove('hidden');
-if (badgeVid) {
-badgeVid.innerHTML = temVideo
-? `<button type="button" onclick="event.stopPropagation(); document.getElementById('secaoVideoTourModal').scrollIntoView({behavior:'smooth',block:'center'})" class="btn-press absolute top-6 left-3 bg-km-laranja hover:bg-km-laranjaHover text-white px-3.5 min-h-[44px] rounded-full flex items-center gap-1.5 z-30 shadow-md text-[10px] font-extrabold uppercase tracking-wider border border-white/60"><i class="fas fa-play-circle" aria-hidden="true"></i> Ver vídeo tour</button>`
-: '';
-}
-
-track.innerHTML = fotosModalAtuais.map((f, idx) => {
-const areaNome = padronizarNomeAmbiente(f.tag);
-return `<div class="carrossel-slide-item flex items-center justify-center px-1 pt-5 pb-1" onclick="event.stopPropagation(); abrirFotoBanner('${escJS(f.url)}', event, '${escJS(f.legenda || f.tag)}')">
-<img src="${esc(otimizarImagem(f.url, 1100))}" alt="${esc(`${areaNome} — ${tituloImovel}`)}" class="img-petroleo cursor-zoom-in" loading="${idx === 0 ? 'eager' : 'lazy'}" />
-</div>`;
-}).join('');
-setTimeout(() => track.scrollTo({ left: slideInicial * track.clientWidth, behavior: 'instant' }), 15);
-
-galeria.innerHTML = fotosModalAtuais.map((f, i) => `
-<button type="button" aria-label="Ver foto ${i + 1}: ${esc(padronizarNomeAmbiente(f.tag))}" class="relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden cursor-pointer border-2 snap-center flex-shrink-0 transition p-0 ${i === slideInicial ? 'border-km-laranja opacity-100 scale-105' : 'border-km-petroleo/45 opacity-75 hover:opacity-100'}" onclick="event.stopPropagation(); irParaFotoModal(${i})">
-<img src="${esc(otimizarImagem(f.url, 160))}" alt="${esc(padronizarNomeAmbiente(f.tag))}" loading="lazy" class="w-full h-full object-cover" />
-</button>`).join('');
-
-atualizarUIModalFoto(slideInicial);
-} else {
-wrapGal?.classList.add('hidden'); ind?.classList.add('hidden'); btnAmp?.classList.add('hidden');
-renderizarBarrinhasStoriesModal(0, 0);
-document.getElementById('btnPrevModalFoto')?.classList.add('hidden');
-document.getElementById('btnNextModalFoto')?.classList.add('hidden');
-document.getElementById('caixaDescricaoFotoModal')?.classList.add('hidden');
-if (badgeVid) badgeVid.innerHTML = '';
-const zap = `Olá, Kelli! Vi o imóvel *${tituloImovel}* no site e gostaria de receber as fotos e vídeos no WhatsApp!`;
-track.innerHTML = `<div class="w-full min-h-[220px] flex flex-col items-center justify-center bg-km-claro rounded-2xl border-2 border-km-petroleo p-6 text-center">
-<i class="fas fa-camera text-km-laranja text-2xl mb-2" aria-hidden="true"></i>
-<h5 class="font-serif font-bold text-km-petroleo text-base mb-1">Fotos em produção</h5>
-<p class="text-xs text-gray-600 mb-4 max-w-xs">Solicite agora mesmo as fotos e vídeos no WhatsApp da Kelli.</p>
-<a href="https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(zap)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn-press bg-km-verdeZap hover:bg-km-verdeZapHover text-white px-5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center justify-center gap-2"><i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir fotos no WhatsApp</a>
-</div>`;
-}
-}
-
-function atualizarUIModalFoto(index) {
-const foto = fotosModalAtuais[index]; if (!foto) return;
-fotoDestaqueAtualUrl = foto.url;
-renderizarBarrinhasStoriesModal(index, fotosModalAtuais.length);
-
-const tags = obterTagsSeparadas(foto.tag);
-document.getElementById('tagFotoDestaque').innerHTML = tags.map(t => `<button type="button" onclick="event.stopPropagation(); filtrarFotosPorTag('${escJS(t)}')" class="btn-press inline-flex items-center gap-1.5 bg-white/15 hover:bg-km-laranja text-white text-xs font-bold px-3 py-1 rounded-full transition" title="Ver todas as fotos de ${esc(t)}"><i class="fas ${obterIconeAmbiente(t)} text-km-laranja text-[11px]" aria-hidden="true"></i>${esc(t)}</button>`).join('');
-document.getElementById('contadorFotoModal').innerText = `${index + 1}/${fotosModalAtuais.length}`;
-
-const prev = document.getElementById('btnPrevModalFoto'), next = document.getElementById('btnNextModalFoto');
-if (prev) { prev.classList.remove('hidden'); prev.style.display = index > 0 ? 'flex' : 'none'; }
-if (next) { next.classList.remove('hidden'); next.style.display = index < fotosModalAtuais.length - 1 ? 'flex' : 'none'; }
-
-const cx = document.getElementById('caixaDescricaoFotoModal'), leg = document.getElementById('legendaFotoDestaque');
-if (foto.legenda && foto.legenda.trim()) { leg.innerText = foto.legenda.trim(); cx.classList.remove('hidden'); }
-else cx.classList.add('hidden');
-
-document.querySelectorAll('#modalImovelGaleria > button').forEach((m, i) => {
-m.className = `relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden cursor-pointer border-2 snap-center flex-shrink-0 transition p-0 ${i === index ? 'border-km-laranja opacity-100 scale-105' : 'border-km-petroleo/45 opacity-65 hover:opacity-100'}`;
-if (i === index) m.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-});
-}
-
-window.irParaFotoModal = i => { const t = document.getElementById('modalSwipeTrack'); if (t) t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); atualizarUIModalFoto(i); };
-
-window.filtrarFotosPorTag = function (tagName) {
-tagFotoAtiva = tagName;
-window.alternarMapaDeComodos(false);
-fotosModalAtuais = tagName === 'Todas' ? [...fotosModalOriginais] : fotosModalOriginais.filter(f => obterTagsSeparadas(f.tag).includes(tagName));
-const tit = document.getElementById('modalImovelTitulo')?.innerText || '';
-const temVid = !!document.getElementById('secaoVideoTourModal')?.querySelector('iframe, video');
-renderizarGaleriaNoModal(0, tit, temVid);
-
-document.querySelectorAll('.btn-atalho-foto').forEach(btn => {
-const ativo = btn.getAttribute('data-tag') === tagName;
-btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-const ring = btn.querySelector('[data-story-ring]');
-const label = btn.querySelector('[data-story-label]');
-if (ring) {
-ring.className = ativo
-? 'story-ring w-16 h-16 flex items-center justify-center shadow-sm transition-transform scale-105'
-: 'story-ring-subtle w-16 h-16 flex items-center justify-center opacity-80 hover:opacity-100 transition';
-}
-if (label) {
-label.className = ativo
-? 'text-[11px] font-extrabold text-km-laranja leading-tight max-w-[74px] truncate'
-: 'text-[11px] font-semibold text-km-petroleo leading-tight max-w-[74px] truncate';
-}
-if (ativo) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-});
-};
-
-window.alternarMapaDeComodos = function (forcar) {
-const grade = document.getElementById('containerMapaComodosAgrupados');
-const bloco = document.getElementById('blocoCarrosselSemGrade');
-const txt = document.getElementById('txtBtnMapaComodos');
-const ic = document.getElementById('iconeBtnMapaComodos');
-const btn = document.getElementById('btnAlternarMapaComodos');
-if (!grade) return;
-const abrir = typeof forcar === 'boolean' ? forcar : grade.classList.contains('hidden');
-grade.classList.toggle('hidden', !abrir);
-bloco?.classList.toggle('hidden', abrir);
-if (txt) txt.innerText = abrir ? 'Ver fotos' : 'Ver grade';
-if (ic) ic.className = abrir ? 'fas fa-images text-white' : 'fas fa-grip text-km-laranja';
-if (btn) btn.className = abrir
-? 'btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-km-laranja text-white border border-km-laranja inline-flex items-center justify-center gap-1.5 shadow-sm'
-: 'btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-white hover:bg-km-petroleo text-km-petroleo hover:text-white border border-km-petroleo/25 inline-flex items-center justify-center gap-1.5';
-};
-
-window.selecionarFotoDoMapaComodos = function (tag, url) {
-window.filtrarFotosPorTag(tag);
-const idx = fotosModalAtuais.findIndex(f => f.url === url);
-if (idx > -1) setTimeout(() => irParaFotoModal(idx), 40);
-};
-
-(function ligarSwipeEntreImoveisModal() {
-const card = document.getElementById('modalDetalhesCard');
-if (!card) return;
-let sx = 0, sy = 0, ignorar = false;
-card.addEventListener('touchstart', e => {
-ignorar = !!e.target.closest('#modalSwipeTrack, #modalImovelGaleria, #modalImovelAtalhosFotos, #listaProximoDeModal');
-if (!ignorar && e.touches && e.touches[0]) {
-sx = e.touches[0].clientX;
-sy = e.touches[0].clientY;
-}
-}, { passive: true });
-card.addEventListener('touchend', e => {
-if (ignorar || !e.changedTouches || !e.changedTouches[0] || todosImoveisGlobais.length <= 1) return;
-const dx = e.changedTouches[0].clientX - sx;
-const dy = e.changedTouches[0].clientY - sy;
-if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-navegarImovelModal(dx < 0 ? 1 : -1);
-}
-}, { passive: true });
-})();
-
-function mostrarDicaSwipePrimeiraVez() {
-const dica = document.getElementById('dicaSwipeImovelModal');
-if (!dica || todosImoveisGlobais.length <= 1) return;
-try { if (localStorage.getItem(CHAVE_STORAGE_DICA_SWIPE)) return; } catch (e) {}
-dica.classList.remove('hidden');
-try { localStorage.setItem(CHAVE_STORAGE_DICA_SWIPE, '1'); } catch (e) {}
-setTimeout(() => dica.classList.add('hidden'), 4800);
-}
-
-function abrirModalDetalhes(imovel, slideInicial = 0, fromUrl = false) {
-if (!imovel) return;
-const jaEstavaAberto = !document.getElementById('modalDetalhesImovel')?.classList.contains('hidden');
-if (!jaEstavaAberto) {
-scrollAntesDoModal = window.scrollY || 0;
-elementoFocoAntesModal = document.querySelector(`.card-imovel-item[data-slug="${CSS.escape(imovel._slug)}"] button`) || document.activeElement;
-salvarEstadoSessaoUI();
-}
-
-imovelAtualSlug = imovel._slug;
-marcarImovelComoVisto(imovel._slug);
-
-if (!fromUrl) {
-try {
-if (!jaEstavaAberto) {
-history.pushState({ i: imovel._slug, modal: true }, document.title, `?i=${imovel._slug}`);
-modalHistoryPushed = true;
-} else {
-history.replaceState({ i: imovel._slug, modal: true }, document.title, `?i=${imovel._slug}`);
-}
-} catch (e) {}
-}
-
-['acordeaoDescricaoModal', 'acordeaoAreasComunsModal', 'acordeaoRegiaoModal', 'acordeaoCustosModal', 'acordeaoSemelhantesModal'].forEach(id => {
-const d = document.getElementById(id);
-if (d) d.open = false;
-});
-
-const idxAtual = todosImoveisGlobais.findIndex(i => i._slug === imovel._slug);
-document.getElementById('contadorNavegacaoModal').innerText = `${idxAtual + 1}/${todosImoveisGlobais.length}`;
-
-const titulo = getVal(imovel, ['Titulo_Imovel', 'Titulo']) || 'Imóvel Exclusivo';
-const cidade = getVal(imovel, ['Cidade', 'Local']) || '';
-const bairro = obterBairroDoImovel(imovel);
-const localTxt = [bairro, cidade].filter(Boolean).join(' • ');
-const valor = getVal(imovel, ['Valor_Imovel', 'Valor']);
-const videoUrl = sanitizarUrlExterna(getVal(imovel, ['Video_Tour', 'Video', 'Link_Video_Tour', 'Youtube']));
-
-dispararEventoGA('view_item', {
-item_id: imovel._slug,
-item_name: titulo,
-item_category: getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']) || 'Venda',
-value: extrairNumeroPreco(valor) || undefined,
-currency: 'BRL'
-});
-
-document.title = `${titulo} | Kelli Martins Imóveis`;
-document.getElementById('modalImovelTitulo').innerText = titulo;
-
-const elCat = document.getElementById('modalImovelCategoria');
-if (localTxt) {
-elCat.innerHTML = `<i class="fas fa-location-dot text-km-laranja mr-1" aria-hidden="true"></i>${esc(localTxt)}`;
-elCat.classList.remove('hidden');
-} else {
-elCat.classList.add('hidden');
-}
-
-const valFmt = formatarMoeda(valor);
-const elVal = document.getElementById('modalImovelValor'); if (elVal) elVal.innerText = valFmt;
-const elValMob = document.getElementById('modalImovelValorMobile'); if (elValMob) elValMob.innerText = valFmt;
-const elDesc = document.getElementById('modalImovelDescricao'); if (elDesc) elDesc.innerHTML = esc(getVal(imovel, ['Descricao', 'Detalhes']) || 'Fale com a Kelli para mais detalhes sobre este imóvel.');
-
-const metModal = montarMetricasGrid(getVal(imovel, ['Area_m2', 'Area']), getVal(imovel, ['Quartos', 'Dormitorios']), getVal(imovel, ['Vagas', 'Vaga']), false);
-const metModalMob = montarMetricasGrid(getVal(imovel, ['Area_m2', 'Area']), getVal(imovel, ['Quartos', 'Dormitorios']), getVal(imovel, ['Vagas', 'Vaga']), true);
-const elMet = document.getElementById('modalImovelMetricas');
-if (elMet) {
-elMet.className = `grid ${metModal.colsClass} text-center divide-x divide-km-borda bg-km-claro/70 rounded-2xl border border-km-borda py-3 px-1`;
-elMet.innerHTML = metModal.html;
-}
-const elMetMob = document.getElementById('modalImovelMetricasMobile');
-if (elMetMob) {
-elMetMob.className = `grid ${metModalMob.colsClass} text-center divide-x divide-km-borda bg-km-claro/80 rounded-xl border border-km-borda py-1.5 px-1.5 flex-shrink-0`;
-elMetMob.innerHTML = metModalMob.html;
-}
-
-const secVid = document.getElementById('secaoVideoTourModal'), contVid = document.getElementById('conteudoVideoTour');
-const htmlVideo = videoUrl ? gerarPlayerVideoHTML(videoUrl, titulo, false) : '';
-if (htmlVideo) { secVid.classList.remove('hidden'); contVid.innerHTML = htmlVideo; }
-else { secVid.classList.add('hidden'); contVid.innerHTML = ''; }
-
-const edif = buscarDadosDoEdificio(imovel);
-fotosAreasComunsAtuais = [...edif.fotosAC];
-const secAC = document.getElementById('secaoAreasComunsModal');
-const listAC = document.getElementById('listaAreasComunsModal');
-const listVidAC = document.getElementById('listaVideosAreasComunsModal');
-const abasAC = document.getElementById('abasAreasComunsHead');
-
-const comodBruta = limparComodidadeTexto(getVal(imovel, ['Comodidades_Condominio', 'Lazer']));
-const comodIm = comodBruta.split(/,|;|\||\/|&/).map(s => limparComodidadeTexto(s)).filter(Boolean);
-const todasComod = [...new Set([...edif.comodidades.map(limparComodidadeTexto), ...comodIm].filter(Boolean))];
-
-if (edif.fotosAC.length || edif.videosAC.length || todasComod.length) {
-secAC.classList.remove('hidden');
-const pills = todasComod.length ? `<div class="col-span-full flex flex-wrap gap-1.5">${todasComod.map(c => `<span class="bg-white border border-km-petroleo/25 text-km-petroleo text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5"><i class="fas ${obterIconeAmbiente(c)} text-km-laranja text-[11px]" aria-hidden="true"></i>${esc(c)}</span>`).join('')}</div>` : '';
-listAC.innerHTML = pills + edif.fotosAC.map((ac, i) => `
-<button type="button" class="btn-press text-left flex items-center gap-3 bg-white p-2.5 rounded-2xl border border-km-petroleo/25 cursor-pointer hover:border-km-petroleo transition shadow-sm" onclick="abrirGaleriaAreasComuns(${i}, event)">
-<img src="${esc(otimizarImagem(ac.url, 160))}" alt="${esc(padronizarNomeAmbiente(ac.tag))}" class="w-14 h-14 rounded-xl object-cover border-2 border-km-petroleo flex-shrink-0" loading="lazy" />
-<span class="min-w-0 flex-1"><span class="text-[10px] font-extrabold text-km-laranja uppercase tracking-wider block truncate">${esc(padronizarNomeAmbiente(ac.tag))}</span><span class="block text-xs text-gray-600 truncate mt-0.5">${esc(ac.legenda || 'Ampliar foto')}</span></span>
-</button>`).join('');
-listVidAC.innerHTML = edif.videosAC.map(vc => {
-const playerAC = gerarPlayerVideoHTML(vc.url, vc.titulo, true);
-if (!playerAC) return '';
-return `
-<div class="bg-white p-3.5 rounded-2xl border border-km-petroleo/25 space-y-2.5 flex flex-col items-center shadow-sm">
-<span class="text-xs font-extrabold text-km-petroleo uppercase tracking-wider flex items-center gap-1.5 self-start"><i class="fas fa-film text-km-laranja" aria-hidden="true"></i> ${esc(vc.titulo)}</span>
-${playerAC}
-${vc.descricao ? `<p class="text-xs text-gray-600 self-start">${esc(vc.descricao)}</p>` : ''}
-</div>`;
-}).join('');
-abasAC.classList.toggle('hidden', !(edif.fotosAC.length && edif.videosAC.length));
-alternarAbaAreasComuns('tudo');
-} else {
-secAC.classList.add('hidden');
-}
-
-const secProx = document.getElementById('secaoProximoDeModal'), listProx = document.getElementById('listaProximoDeModal');
-const proxRaw = getVal(imovel, ['Proximo_De', 'Locais_Proximos', 'Areas_Proximas', 'Curiosidades']);
-if (proxRaw && curiosidadesGlobais.length) {
-const termos = proxRaw.split(/,|\//).map(s => s.trim().toLowerCase()).filter(Boolean);
-const matches = curiosidadesGlobais.filter(c => { const t = getVal(c, ['Titulo_Curiosidade', 'Titulo']).toLowerCase(); return termos.some(tr => t.includes(tr) || tr.includes(t)); });
-if (matches.length) {
-secProx.classList.remove('hidden');
-listProx.innerHTML = matches.map(at => {
-const tAt = getVal(at, ['Titulo_Curiosidade', 'Titulo']), dAt = getVal(at, ['Descricao_Curiosidade', 'Descricao']), iAt = sanitizarUrlExterna(getVal(at, ['Link_Imagem', 'Foto', 'Imagem']));
-return `<div class="flex-shrink-0 w-[78%] sm:w-auto snap-start bg-white rounded-2xl border border-km-petroleo/25 overflow-hidden shadow-sm cursor-pointer p-2.5" ${iAt ? `onclick="abrirFotoBanner('${escJS(iAt)}', event, '${escJS(tAt)}', true)"` : ''}>
-${iAt ? `<img src="${esc(otimizarImagem(iAt, 480))}" alt="${esc(tAt)}" class="w-full h-28 object-cover rounded-xl border-2 border-km-petroleo" loading="lazy" />` : ''}
-<div class="p-2"><h5 class="text-xs font-bold text-km-petroleo">${esc(tAt)}</h5>${dAt ? `<p class="text-[11px] text-gray-600 line-clamp-2 mt-0.5">${esc(dAt)}</p>` : ''}</div>
-</div>`;
-}).join('');
-} else secProx.classList.add('hidden');
-} else secProx.classList.add('hidden');
-
-fotosModalOriginais = ordenarFotosPorAmbiente([...(imovel._fotos || [])]);
-fotosModalAtuais = [...fotosModalOriginais];
-tagFotoAtiva = 'Todas';
-
-const mapCats = new Map();
-fotosModalOriginais.forEach(f => {
-obterTagsSeparadas(f.tag).forEach(tag => {
-if (!mapCats.has(tag)) mapCats.set(tag, { key: tag, count: 0, fotos: [] });
-mapCats.get(tag).count++; mapCats.get(tag).fotos.push(f);
-});
-});
-const listaCats = Array.from(mapCats.values()).sort((a, b) => pesoCategoriaSingular(a.key) - pesoCategoriaSingular(b.key) || a.key.localeCompare(b.key, 'pt-BR'));
-document.getElementById('contadorTotalAmbientesModal').innerText = listaCats.length;
-
-const contAtalhos = document.getElementById('containerAtalhosFotos'), divAtalhos = document.getElementById('modalImovelAtalhosFotos'), boxGrade = document.getElementById('containerMapaComodosAgrupados');
-if (listaCats.length >= 1) {
-contAtalhos.classList.remove('hidden');
-const thumbTodas = fotosModalOriginais[0] ? otimizarImagem(fotosModalOriginais[0].url, 150) : '';
-const storyTodasHTML = `
-<button type="button" aria-pressed="true" onclick="filtrarFotosPorTag('Todas')" data-tag="Todas" class="btn-atalho-foto btn-press flex flex-col items-center gap-1.5 flex-shrink-0 snap-center min-w-[68px]">
-<span data-story-ring class="story-ring w-16 h-16 flex items-center justify-center shadow-sm transition-transform scale-105">
-<span class="w-full h-full rounded-full overflow-hidden bg-white border-2 border-white block relative">
-${thumbTodas ? `<img src="${esc(thumbTodas)}" alt="Todas as áreas" class="w-full h-full object-cover" loading="lazy" />` : `<span class="w-full h-full flex items-center justify-center text-km-petroleo"><i class="fas fa-images" aria-hidden="true"></i></span>`}
-<span class="num-center absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] font-extrabold py-0.5">${fotosModalOriginais.length}</span>
-</span>
-</span>
-<span data-story-label class="text-[11px] font-extrabold text-km-laranja leading-tight max-w-[74px] truncate">Todas</span>
-</button>`;
-
-const storiesAreasHTML = listaCats.map(c => {
-const thumb = c.fotos[0] ? otimizarImagem(c.fotos[0].url, 150) : '';
-return `
-<button type="button" aria-pressed="false" onclick="filtrarFotosPorTag('${escJS(c.key)}')" data-tag="${esc(c.key)}" class="btn-atalho-foto btn-press flex flex-col items-center gap-1.5 flex-shrink-0 snap-center min-w-[68px]">
-<span data-story-ring class="story-ring-subtle w-16 h-16 flex items-center justify-center opacity-80 hover:opacity-100 transition">
-<span class="w-full h-full rounded-full overflow-hidden bg-white border-2 border-white block relative">
-${thumb ? `<img src="${esc(thumb)}" alt="${esc(c.key)}" class="w-full h-full object-cover" loading="lazy" />` : `<span class="w-full h-full flex items-center justify-center text-km-petroleo"><i class="fas ${obterIconeAmbiente(c.key)}" aria-hidden="true"></i></span>`}
-<span class="num-center absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] font-extrabold py-0.5">${c.count}</span>
-</span>
-</span>
-<span data-story-label class="text-[11px] font-semibold text-km-petroleo leading-tight max-w-[74px] truncate">${esc(c.key)}</span>
-</button>`;
-}).join('');
-
-divAtalhos.innerHTML = storyTodasHTML + storiesAreasHTML;
-
-boxGrade.innerHTML = `
-<div class="flex items-center justify-between gap-2 bg-km-petroleo text-white px-3.5 py-2.5 rounded-xl">
-<span class="text-xs font-bold truncate"><i class="fas fa-grip text-km-laranja mr-1.5" aria-hidden="true"></i>Fotos separadas por área (<span class="num-center">${fotosModalOriginais.length}</span>)</span>
-<button type="button" onclick="alternarMapaDeComodos(false)" class="btn-press bg-km-laranja hover:bg-km-laranjaHover text-white text-xs font-bold px-3.5 min-h-[44px] rounded-full flex-shrink-0">Fechar grade</button>
-</div>` +
-listaCats.map((c, idxArea) => `
-<div class="relative block w-full bg-white border border-km-petroleo/20 rounded-2xl p-3 overflow-hidden shadow-sm">
-<div class="flex items-center justify-between gap-2 mb-2.5 min-w-0">
-<span class="text-xs sm:text-sm font-extrabold text-km-petroleo flex items-center gap-2 min-w-0 truncate">
-<span class="num-center w-6 h-6 rounded-full bg-km-claro border border-km-petroleo/25 text-km-laranja inline-flex items-center justify-center text-[11px] font-black flex-shrink-0">${idxArea + 1}</span>
-<i class="fas ${obterIconeAmbiente(c.key)} text-km-laranja flex-shrink-0" aria-hidden="true"></i>
-<span class="truncate">${esc(c.key)} (<span class="num-center">${c.count}</span>)</span>
-</span>
-<button type="button" onclick="filtrarFotosPorTag('${escJS(c.key)}')" class="text-xs font-bold text-km-laranja hover:underline flex-shrink-0 whitespace-nowrap min-h-[44px] px-2 inline-flex items-center">Ver ${c.count} ${c.count === 1 ? 'foto' : 'fotos'}</button>
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full">
-${c.fotos.map((f, fIdx) => `
-<button type="button" aria-label="Abrir foto ${fIdx + 1} de ${esc(c.key)}" onclick="selecionarFotoDoMapaComodos('${escJS(c.key)}','${escJS(f.url)}')" class="btn-press relative block w-full aspect-[4/3] rounded-xl overflow-hidden border-2 border-km-petroleo bg-km-claro/40 p-0 text-left">
-<img src="${esc(otimizarImagem(f.url, 320))}" alt="${esc(`${c.key} — ${titulo}`)}" loading="lazy" class="block w-full h-full object-cover" />
-</button>`).join('')}
-</div>
-</div>`).join('');
-alternarMapaDeComodos(false);
-} else {
-contAtalhos.classList.add('hidden');
-boxGrade.classList.add('hidden');
-}
-
-renderizarGaleriaNoModal(slideInicial, titulo, !!htmlVideo);
-renderizarCalculadoraDoModal(imovel);
-
-const catAlvo = normalizarBusca(getVal(imovel, ['Categoria_Filtro', 'Categoria', 'Tipo']));
-const cidAlvo = normalizarBusca(cidade);
-const semelhantes = todosImoveisGlobais.filter(i => i._slug !== imovel._slug)
-.map(i => ({ item: i, pts: (normalizarBusca(getVal(i, ['Categoria_Filtro', 'Categoria'])) === catAlvo ? 2 : 0) + (normalizarBusca(getVal(i, ['Cidade'])) === cidAlvo ? 1 : 0) }))
-.sort((a, b) => b.pts - a.pts).slice(0, 3).map(x => x.item);
-
-const divSem = document.getElementById('listaImoveisSemelhantes');
-divSem.innerHTML = '';
-semelhantes.forEach(sim => {
-const tSim = getVal(sim, ['Titulo_Imovel', 'Titulo']), vSim = formatarMoeda(getVal(sim, ['Valor_Imovel', 'Valor'])), imgSim = sim._fotos?.[0]?.url || '';
-const el = document.createElement('button');
-el.type = 'button';
-el.className = "btn-press w-full text-left flex items-center gap-3 bg-km-claro/60 hover:bg-km-claro p-2.5 rounded-xl cursor-pointer border border-km-borda hover:border-km-petroleo/40 transition";
-el.onclick = () => abrirModalDetalhes(sim);
-el.innerHTML = `${imgSim ? `<img src="${esc(otimizarImagem(imgSim, 140))}" alt="${esc(tSim)}" class="w-12 h-12 rounded-xl object-cover border-2 border-km-petroleo flex-shrink-0" loading="lazy" />` : `<div class="w-12 h-12 rounded-xl bg-gray-100 border border-km-borda flex items-center justify-center flex-shrink-0"><i class="fas fa-camera text-gray-400 text-xs" aria-hidden="true"></i></div>`}
-<span class="flex-1 min-w-0"><span class="block text-xs font-bold text-km-petroleo truncate">${esc(tSim)}</span><span class="text-xs font-black text-km-petroleo block mt-0.5">${esc(vSim)}</span></span>
-<i class="fas fa-chevron-right text-km-laranja text-xs" aria-hidden="true"></i>`;
-divSem.appendChild(el);
-});
-
-const msgZap = `*Olá, Kelli!*\n\nQuero visitar este imóvel:\n*${titulo}* (${valFmt})\nLink: ${gerarLinkCurtoImovel(imovel._slug)}`;
-document.getElementById('btnModalWhatsAppImovel').href = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msgZap)}`;
-document.getElementById('btnFavModal').setAttribute('data-fav-slug', imovel._slug);
-document.getElementById('loaderImovelLink')?.classList.add('hidden');
-
-const modal = document.getElementById('modalDetalhesImovel');
-modal.classList.remove('hidden');
-document.body.classList.add('overflow-hidden', 'modal-aberto');
-document.getElementById('corpoRolavelModal')?.scrollTo({ top: 0, behavior: 'instant' });
-document.getElementById('painelEsquerdoModal')?.scrollTo({ top: 0, behavior: 'instant' });
-document.getElementById('painelDireitoModal')?.scrollTo({ top: 0, behavior: 'instant' });
-
-atualizarFavoritosUI();
-atualizarComparadorUI();
-mostrarDicaSwipePrimeiraVez();
-if (!jaEstavaAberto) ativarFocusTrap(modal);
-
-if (!fromUrl) {
-const termo = normalizarTextoPesquisa(document.getElementById('campoBusca')?.value || '');
-if (termo) {
-const matchTag = listaCats.map(c => c.key).find(t => normalizarTextoPesquisa(t) === termo || normalizarTextoPesquisa(t).includes(termo));
-if (matchTag) setTimeout(() => filtrarFotosPorTag(matchTag), 80);
-}
-}
-}
-
-window.alternarAbaAreasComuns = function (aba) {
-const boxF = document.getElementById('listaAreasComunsModal'), boxV = document.getElementById('listaVideosAreasComunsModal');
-const on = "btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white";
-const off = "btn-press px-3.5 min-h-[44px] rounded-full text-xs font-bold bg-white text-km-petroleo border border-km-petroleo/30";
-const mapTabs = { tudo: 'tabBtnTudoAC', fotos: 'tabBtnFotosAC', videos: 'tabBtnVideosAC' };
-Object.keys(mapTabs).forEach(k => {
-const b = document.getElementById(mapTabs[k]);
-if (b) { b.className = aba === k ? on : off; b.setAttribute('aria-selected', aba === k ? 'true' : 'false'); }
-});
-boxF.classList.toggle('hidden', aba === 'videos');
-boxV.classList.toggle('hidden', aba === 'fotos');
-};
-
-window.navegarImovelModal = dir => {
-if (!todosImoveisGlobais.length) return;
-const idx = Math.max(0, todosImoveisGlobais.findIndex(i => i._slug === imovelAtualSlug));
-abrirModalDetalhes(todosImoveisGlobais[(idx + dir + todosImoveisGlobais.length) % todosImoveisGlobais.length]);
-};
-
-window.fecharModalDetalhes = function (fromPop = false) {
-const modal = document.getElementById('modalDetalhesImovel');
-if (!modal || modal.classList.contains('hidden')) return;
-modal.classList.add('hidden');
-document.body.classList.remove('overflow-hidden', 'modal-aberto');
-imovelAtualSlug = "";
-document.title = "Kelli Martins | Corretora & Avaliadora de Imóveis na Baixada Santista";
-
-if (!fromPop) {
-if (modalHistoryPushed) {
-modalHistoryPushed = false;
-try { history.back(); } catch (e) {}
-} else {
-try { history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
-}
-} else {
-modalHistoryPushed = false;
-}
-
-if (scrollAntesDoModal > 0) {
-setTimeout(() => window.scrollTo({ top: scrollAntesDoModal, behavior: 'instant' }), 20);
-}
-desativarFocusTrap(true);
-};
-
-window.compartilharImovelNativo = function (e) {
-if (e) { e.preventDefault(); e.stopPropagation(); }
-const tit = document.getElementById('modalImovelTitulo')?.innerText || 'Imóvel';
-const url = imovelAtualSlug ? gerarLinkCurtoImovel(imovelAtualSlug) : obterBaseUrlCurta();
-if (navigator.share) navigator.share({ title: tit, url }).catch(() => copiarTextoParaAreaTransferencia(`${tit}\n${url}`));
-else copiarTextoParaAreaTransferencia(`${tit}\n${url}`);
-};
-
-window.levarImovelParaFormularioModal = function () {
-const tit = document.getElementById('modalImovelTitulo')?.innerText || 'Imóvel';
-const link = imovelAtualSlug ? gerarLinkCurtoImovel(imovelAtualSlug) : obterBaseUrlCurta();
-document.getElementById('lead-interesse').value = 'Consultar Valores e Condições';
-document.getElementById('lead-imovel-ref').value = `${tit} (${link})`;
-document.getElementById('lead-mensagem').value = `Quero agendar uma visita para: ${tit}`;
-mostrarAvisoImovelForm(tit);
-salvarRascunhoFormulario();
-fecharModalDetalhes();
-irParaPassoAssistente(3, false);
-setTimeout(() => {
-document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
-setTimeout(() => document.getElementById('lead-nome')?.focus(), 350);
-}, 60);
-};
-
-// ZOOM DE FOTOS E VÍDEO BLINDADO
-function atualizarLegendaZoom(i) {
-const lista = listaZoomAtiva.length ? listaZoomAtiva : fotosModalAtuais;
-const f = lista[i]; if (!f) return;
-document.getElementById('boxLegendaZoom').innerHTML = `<span class="font-bold text-km-laranja mr-2">${esc(padronizarNomeAmbiente(f.tag))} (<span class="num-center">${i + 1}/${lista.length}</span>)</span>${esc(f.legenda || '')}`;
-}
-
-window.ampliarFotoAtual = function (e) {
-if (e) { e.preventDefault(); e.stopPropagation(); }
-if (!fotosModalAtuais.length) return;
-const track = document.getElementById('modalSwipeTrack');
-const i = track && track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
-const f = fotosModalAtuais[i] || fotosModalAtuais[0];
-if (f) abrirFotoBanner(f.url, e, f.legenda || f.tag, false);
-};
-
-window.abrirGaleriaAreasComuns = function (idx, e) {
-if (e) { e.preventDefault(); e.stopPropagation(); }
-if (!fotosAreasComunsAtuais.length) return;
-listaZoomAtiva = [...fotosAreasComunsAtuais];
-abrirZoomComLista(idx);
-};
-
-window.abrirFotoBanner = function (url, e, legenda = '', isolada = false) {
-if (e) { e.preventDefault(); e.stopPropagation(); }
-const urlLimpa = sanitizarUrlExterna(url);
-if (!urlLimpa) return;
-listaZoomAtiva = (!isolada && fotosModalAtuais.length) ? [...fotosModalAtuais] : [{ url: urlLimpa, tag: legenda || 'Foto', legenda: '' }];
-const idx = Math.max(0, listaZoomAtiva.findIndex(f => f.url === urlLimpa));
-abrirZoomComLista(idx);
-};
-
-function abrirZoomComLista(idx) {
-const track = document.getElementById('zoomSwipeTrack');
-track.innerHTML = listaZoomAtiva.map(f => `<div class="carrossel-slide-item h-full flex items-center justify-center p-2"><img src="${esc(otimizarImagem(f.url, 1500))}" alt="${esc(padronizarNomeAmbiente(f.tag))}" class="img-petroleo-zoom" /></div>`).join('');
-const modalZoom = document.getElementById('modalFotoZoom');
-modalZoom.classList.remove('hidden');
-setTimeout(() => { track.scrollTo({ left: idx * track.clientWidth, behavior: 'instant' }); atualizarSetasZoom(idx, listaZoomAtiva.length); atualizarLegendaZoom(idx); }, 20);
-ativarFocusTrap(modalZoom);
-}
-
-window.maximizarMidia = function (url, tipo, tituloMidia = '') {
-if (!url) return;
-if (tipo === 'video') {
-const v = sanitizarUrlVideo(url);
-if (v.tipo === 'invalido') return;
-
-listaZoomAtiva = [];
-const track = document.getElementById('zoomSwipeTrack');
-atualizarSetasZoom(0, 1);
-
-if (v.tipo === 'iframe') {
-track.innerHTML = `<div class="carrossel-slide-item h-full flex items-center justify-center p-3">
-<div class="${v.isShorts ? 'aspect-[9/16] h-[75vh] max-w-full' : 'aspect-video w-full max-w-4xl'} rounded-2xl overflow-hidden border-[3px] border-km-petroleo shadow-2xl">
-<iframe src="${esc(v.embed)}?autoplay=1&rel=0" title="${esc(tituloMidia || 'Vídeo em tela cheia')}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
-</div>
-</div>`;
-} else {
-track.innerHTML = `<div class="carrossel-slide-item h-full flex items-center justify-center p-3">
-<video id="videoPlayerZoomAtivo" controls autoplay playsinline class="block w-auto h-auto max-w-full max-h-[76vh] rounded-2xl border-[3px] border-km-petroleo shadow-2xl">
-<source src="${esc(v.raw)}" type="video/mp4">Seu navegador não suporta vídeos.
-</video>
-</div>`;
-}
-
-document.getElementById('boxLegendaZoom').innerHTML = `<span class="font-bold text-km-laranja"><i class="fas fa-video mr-1" aria-hidden="true"></i> ${esc(tituloMidia || 'Vídeo em Tela Cheia')}</span>`;
-const modalZoom = document.getElementById('modalFotoZoom');
-modalZoom.classList.remove('hidden');
-ativarFocusTrap(modalZoom);
-} else {
-const urlSegura = sanitizarUrlExterna(url);
-if (urlSegura) abrirFotoBanner(urlSegura, null, tituloMidia || 'Foto em Tela Cheia', true);
-}
-};
-
-window.alternarTelaCheiaNativa = () => {
-const el = document.getElementById('modalFotoZoom');
-if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {});
-else document.exitFullscreen?.().catch(() => {});
-};
-
-window.fecharModalZoom = () => {
-const vid = document.getElementById('videoPlayerZoomAtivo');
-if (vid) { try { vid.pause(); } catch (e) {} }
-const track = document.getElementById('zoomSwipeTrack');
-if (track && track.querySelector('iframe')) track.innerHTML = '';
-if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-document.getElementById('modalFotoZoom')?.classList.add('hidden');
-const modalDet = document.getElementById('modalDetalhesImovel');
-if (modalDet && !modalDet.classList.contains('hidden')) ativarFocusTrap(modalDet);
-else desativarFocusTrap(true);
-};
-
-window.fecharModal = id => {
-document.getElementById(id)?.classList.add('hidden');
-if (document.getElementById('modalDetalhesImovel')?.classList.contains('hidden')) {
-document.body.classList.remove('modal-aberto');
-}
-desativarFocusTrap(true);
-};
-
-// =========================================================================
-// 5 & 6) MINI-ASSISTENTE EM 3 PASSOS, VALIDAÇÃO INLINE, RASCUNHO E ENVIO
-// =========================================================================
-window.mostrarAvisoImovelForm = function (texto) {
-const box = document.getElementById('avisoImovelSelecionadoForm');
-const span = document.getElementById('textoImovelSelecionadoForm');
-if (box && span && texto) {
-span.innerText = texto;
-box.classList.remove('hidden');
-}
-};
-
-window.limparImovelSelecionadoForm = function () {
-document.getElementById('lead-imovel-ref').value = '';
-document.getElementById('avisoImovelSelecionadoForm')?.classList.add('hidden');
-salvarRascunhoFormulario();
-};
-
-window.selecionarObjetivoAssistente = function (valorSelect, modo, btn) {
-const sel = document.getElementById('lead-interesse');
-if (sel) sel.value = valorSelect;
-modoFluxoWizard = modo || '';
-
-document.querySelectorAll('.btn-objetivo-wizard').forEach(b => {
-const ativo = b === btn;
-b.classList.toggle('border-km-laranja', ativo);
-b.classList.toggle('bg-km-claro', ativo);
-b.classList.toggle('border-km-borda', !ativo);
-b.classList.toggle('bg-white', !ativo);
-});
-
-const tit2 = document.getElementById('tituloPasso2Assistente');
-const sub2 = document.getElementById('subtituloPasso2Assistente');
-if (modo === 'comprar') {
-if (tit2) tit2.innerText = '2. O que você está procurando?';
-if (sub2) sub2.innerText = 'Informe o tipo e o bairro desejado (opcional).';
-} else if (modo === 'avaliacao') {
-if (tit2) tit2.innerText = '2. Sobre o imóvel para avaliação (PTAM)';
-if (sub2) sub2.innerText = 'Informe o tipo e a localização do imóvel a ser avaliado.';
-} else {
-if (tit2) tit2.innerText = '2. Sobre o seu imóvel';
-if (sub2) sub2.innerText = 'Conte o básico para a Kelli preparar seu atendimento.';
-}
-
-if ((modo === 'vender' || modo === 'avaliacao' || modo === 'alugar') && !fluxoVendaIniciadoGA) {
-fluxoVendaIniciadoGA = true;
-dispararEventoGA('sell_flow_start', { flow_type: modo });
-}
-
-salvarRascunhoFormulario();
-irParaPassoAssistente(2, false);
-};
-
-window.selecionarTipoImovelAssistente = function (tipo, btn) {
-tipoImovelWizard = tipoImovelWizard === tipo ? '' : tipo;
-document.querySelectorAll('.btn-tipo-wizard').forEach(b => {
-const ativo = b.getAttribute('data-tipo-imovel') === tipoImovelWizard;
-b.className = ativo
-? 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white border border-km-petroleo shadow-sm'
-: 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-white text-km-petroleo border border-km-borda hover:border-km-laranja';
-});
-salvarRascunhoFormulario();
-};
-
-window.irParaPassoAssistente = function (passo, focar = true) {
-passoAssistenteAtual = Math.max(1, Math.min(3, passo));
-document.getElementById('telaSucessoFormulario')?.classList.add('hidden');
-[1, 2, 3].forEach(n => {
-document.getElementById(`passoAssistente${n}`)?.classList.toggle('hidden', n !== passoAssistenteAtual);
-});
-const pct = (passoAssistenteAtual / 3) * 100;
-const barra = document.getElementById('barraProgressoAssistente');
-if (barra) barra.style.width = `${pct}%`;
-document.getElementById('barraProgressoAssistenteWrap')?.setAttribute('aria-valuenow', String(passoAssistenteAtual));
-const ind = document.getElementById('indicadorPassoAssistente');
-if (ind) ind.innerText = `Passo ${passoAssistenteAtual} de 3`;
-if (focar && passoAssistenteAtual === 3) {
-setTimeout(() => document.getElementById('lead-nome')?.focus(), 120);
-}
-salvarRascunhoFormulario();
-};
-
-window.reiniciarAssistenteFormulario = function () {
-document.getElementById('telaSucessoFormulario')?.classList.add('hidden');
-document.getElementById('lead-mensagem').value = '';
-document.getElementById('lead-local-imovel').value = '';
-tipoImovelWizard = '';
-fluxoVendaIniciadoGA = false;
-limparImovelSelecionadoForm();
-irParaPassoAssistente(1, false);
-};
-
-window.salvarRascunhoFormulario = function () {
-try {
-const rascunho = {
-nome: document.getElementById('lead-nome')?.value || '',
-tel: document.getElementById('lead-telefone')?.value || '',
-interesse: document.getElementById('lead-interesse')?.value || '',
-local: document.getElementById('lead-local-imovel')?.value || '',
-msg: document.getElementById('lead-mensagem')?.value || '',
-tipo: tipoImovelWizard,
-imovelRef: document.getElementById('lead-imovel-ref')?.value || ''
-};
-sessionStorage.setItem(CHAVE_STORAGE_RASCUNHO_FORM, JSON.stringify(rascunho));
-} catch (e) {}
-};
-
-function restaurarRascunhoFormulario() {
-try {
-const r = JSON.parse(sessionStorage.getItem(CHAVE_STORAGE_RASCUNHO_FORM) || 'null');
-if (!r) return;
-if (r.nome) document.getElementById('lead-nome').value = r.nome;
-if (r.tel) document.getElementById('lead-telefone').value = r.tel;
-if (r.interesse) document.getElementById('lead-interesse').value = r.interesse;
-if (r.local) document.getElementById('lead-local-imovel').value = r.local;
-if (r.msg) document.getElementById('lead-mensagem').value = r.msg;
-if (r.tipo) {
-tipoImovelWizard = r.tipo;
-document.querySelectorAll('.btn-tipo-wizard').forEach(b => {
-if (b.getAttribute('data-tipo-imovel') === r.tipo) {
-b.className = 'btn-press btn-tipo-wizard px-4 min-h-[44px] rounded-full text-xs font-bold bg-km-petroleo text-white border border-km-petroleo shadow-sm';
-}
-});
-}
-if (r.imovelRef) {
-document.getElementById('lead-imovel-ref').value = r.imovelRef;
-mostrarAvisoImovelForm(r.imovelRef.split(' (')[0]);
-}
-} catch (e) {}
-}
-
-function mostrarErroCampo(inputId, erroId, mensagem) {
-const inp = document.getElementById(inputId);
-const err = document.getElementById(erroId);
-if (inp) { inp.classList.add('campo-invalido'); inp.setAttribute('aria-invalid', 'true'); inp.focus(); }
-if (err) { err.innerText = mensagem; err.classList.remove('hidden'); }
-}
-
-window.limparErroCampo = function (inputId, erroId) {
-const inp = document.getElementById(inputId);
-const err = document.getElementById(erroId);
-if (inp) { inp.classList.remove('campo-invalido'); inp.removeAttribute('aria-invalid'); }
-if (err) { err.innerText = ''; err.classList.add('hidden'); }
-};
-
-window.mascaraTelefone = function (input) {
-let v = input.value.replace(/\D/g, "").slice(0, 11);
-if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
-else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
-else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
-input.value = v;
-};
-
-window.enviarParaWhatsApp = function (e) {
-e.preventDefault();
-if (document.getElementById('website-check')?.value) return;
-if (enviandoFormulario) return;
-
-const agora = Date.now();
-if (agora - ultimoEnvioLeadTimestamp < 4000) {
-mostrarNotificacao('Sua mensagem acabou de ser enviada. Aguarde alguns segundos.');
-return;
-}
-
-const nome = (document.getElementById('lead-nome')?.value || '').trim().slice(0, 80);
-const tel = (document.getElementById('lead-telefone')?.value || '').trim().slice(0, 20);
-const interesse = document.getElementById('lead-interesse')?.value || 'Comprar Imóvel';
-const localImv = (document.getElementById('lead-local-imovel')?.value || '').trim().slice(0, 120);
-const msg = (document.getElementById('lead-mensagem')?.value || '').trim().slice(0, 500);
-const imvRef = document.getElementById('lead-imovel-ref')?.value || '';
-
-limparErroCampo('lead-nome', 'erroLeadNome');
-limparErroCampo('lead-telefone', 'erroLeadTelefone');
-
-if (nome.length < 2) {
-irParaPassoAssistente(3, false);
-mostrarErroCampo('lead-nome', 'erroLeadNome', 'Digite seu nome para que a Kelli saiba como te chamar.');
-return;
-}
-if (tel.replace(/\D/g, '').length < 10) {
-irParaPassoAssistente(3, false);
-mostrarErroCampo('lead-telefone', 'erroLeadTelefone', 'Informe seu WhatsApp completo com DDD, ex: (13) 99999-9999.');
-return;
-}
-
-enviandoFormulario = true;
-ultimoEnvioLeadTimestamp = agora;
-
-const btn = document.getElementById('btnSubmitFormContato');
-const txtBtn = document.getElementById('txtSubmitFormContato');
-if (btn) btn.disabled = true;
-if (txtBtn) txtBtn.innerText = 'Enviando...';
-
-const resumoImovel = [tipoImovelWizard ? `Tipo: ${tipoImovelWizard}` : '', localImv ? `Local: ${localImv}` : '', msg].filter(Boolean).join(' | ');
-const detalhesCRM = [resumoImovel, obterContextoFiltrosAtuais()].filter(Boolean).join(' | ');
-
-enviarParaCRM({
-tipoLead: interesse,
-canal: 'Formulário do Site',
-assunto: interesse,
-nome,
-telefone: tel,
-imovel: imvRef,
-detalhes: detalhesCRM
-}, 'generate_lead');
-
-if (/vender|avaliacao|alugar/.test(modoFluxoWizard) || /Vender|Avaliação|Locação/.test(interesse)) {
-dispararEventoGA('sell_flow_complete', { flow_type: modoFluxoWizard || interesse });
-}
-
-const textoZap = `*Olá, Kelli!*\n\nSou ${nome}, meu objetivo é: *${interesse}*.\n` +
-`${imvRef ? `Imóvel: *${imvRef}*\n` : ''}` +
-`${tipoImovelWizard ? `Tipo: *${tipoImovelWizard}*\n` : ''}` +
-`${localImv ? `Localização: *${localImv}*\n` : ''}` +
-`${msg ? `Mensagem: "${msg}"\n` : ''}` +
-`Meu WhatsApp é ${tel}.`;
-const urlZap = `https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(textoZap)}`;
-
-const linkReserva = document.getElementById('linkReservaWhatsAppForm');
-if (linkReserva) linkReserva.href = urlZap;
-
-[1, 2, 3].forEach(n => document.getElementById(`passoAssistente${n}`)?.classList.add('hidden'));
-document.getElementById('telaSucessoFormulario')?.classList.remove('hidden');
-const barra = document.getElementById('barraProgressoAssistente');
-if (barra) barra.style.width = '100%';
-const ind = document.getElementById('indicadorPassoAssistente');
-if (ind) ind.innerText = 'Concluído';
-
-try { sessionStorage.removeItem(CHAVE_STORAGE_RASCUNHO_FORM); } catch (err) {}
-mostrarNotificacao('Pronto! Abrindo conversa no WhatsApp da Kelli.');
-
-setTimeout(() => {
-abrirLinkWhatsAppUniversal(urlZap);
-enviandoFormulario = false;
-if (btn) btn.disabled = false;
-if (txtBtn) txtBtn.innerText = 'Falar com a Kelli no WhatsApp';
-}, 350);
-};
-
-window.encomendarImovelWhatsApp = function () {
-const filtros = obterContextoFiltrosAtuais() || 'Perfil personalizado';
-enviarParaCRM({ tipoLead: 'Encomenda Off-Market', canal: 'Busca sem Resultado (WhatsApp)', assunto: 'Pedido fora do Catálogo', detalhes: filtros }, 'offmarket_request');
-abrirLinkWhatsAppUniversal(`https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(`Olá, Kelli! Procuro um imóvel com o perfil: ${filtros}. Você tem opções disponíveis?`)}`);
-};
-
-window.enviarMiniCapturaOffMarket = function (e) {
-e.preventDefault();
-const input = document.getElementById('telOffMarketRapido');
-const btn = document.getElementById('btnSubmitOffMarket');
-const tel = (input?.value || '').trim();
-limparErroCampo('telOffMarketRapido', 'erroTelOffMarket');
-
-if (tel.replace(/\D/g, '').length < 10) {
-mostrarErroCampo('telOffMarketRapido', 'erroTelOffMarket', 'Digite seu WhatsApp completo com DDD para receber o aviso.');
-return;
-}
-
-if (btn) { btn.disabled = true; btn.innerText = 'Enviando...'; }
-enviarParaCRM({ tipoLead: 'Encomenda Off-Market', canal: 'Mini-Captura Busca Vazia', assunto: 'Alerta de Novo Imóvel', telefone: tel, detalhes: 'Procurando: ' + (obterContextoFiltrosAtuais() || 'Perfil personalizado') }, 'generate_lead');
-input.value = '';
-setTimeout(() => {
-if (btn) { btn.disabled = false; btn.innerText = 'Me avise no WhatsApp'; }
-mostrarNotificacao('Pedido registrado! A Kelli vai te avisar no WhatsApp.');
-}, 400);
-};
-
-window.abrirModalPoliticaPrivacidade = () => {
-elementoFocoAntesModal = document.activeElement;
-const m = document.getElementById('modalPoliticaPrivacidade');
-m?.classList.remove('hidden');
-document.body.classList.add('modal-aberto');
-ativarFocusTrap(m);
-};
-window.aceitarPoliticaLGPD = () => { try { localStorage.setItem(CHAVE_STORAGE_LGPD, 'aceito'); } catch (e) {} document.getElementById('bannerPrivacidadeLGPD')?.classList.add('hidden'); };
-function verificarBannerLGPD() { try { if (!localStorage.getItem(CHAVE_STORAGE_LGPD)) setTimeout(() => document.getElementById('bannerPrivacidadeLGPD')?.classList.remove('hidden'), 1800); } catch (e) {} }
-
-function checarQueryURL() {
-const p = new URLSearchParams(window.location.search);
-const s = p.get('i') || p.get('imovel');
-if (s && todosImoveisGlobais.length) {
-const achado = encontrarImovelPorParametroUrl(s);
-if (achado) abrirModalDetalhes(achado, 0, true);
-else document.getElementById('loaderImovelLink')?.classList.add('hidden');
-}
-}
-
-let timerScrollSessao = null;
-window.addEventListener('scroll', () => {
-const el = document.getElementById('barraProgressoTopo');
-if (el) {
-const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-el.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
-}
-if (!document.body.classList.contains('modal-aberto')) {
-clearTimeout(timerScrollSessao);
-timerScrollSessao = setTimeout(salvarEstadoSessaoUI, 250);
-}
-}, { passive: true });
-
-document.addEventListener('keydown', e => {
-if (e.key !== 'Escape') return;
-if (!document.getElementById('modalFotoZoom').classList.contains('hidden')) fecharModalZoom();
-else if (!document.getElementById('painelFiltrosAvancados').classList.contains('hidden')) alternarFiltrosAvancadosMobile(false);
-else if (!document.getElementById('modalComparadorImoveis').classList.contains('hidden')) fecharModal('modalComparadorImoveis');
-else if (!document.getElementById('modalPoliticaPrivacidade').classList.contains('hidden')) fecharModal('modalPoliticaPrivacidade');
-else if (!document.getElementById('modalDetalhesImovel').classList.contains('hidden')) fecharModalDetalhes();
-else if (!document.getElementById('janelaChatIA').classList.contains('hidden')) toggleChatIA();
-});
-
-// =========================================================================
-// 7) ASSISTENTE VIRTUAL IA — 1 PERGUNTA POR VEZ + RESPOSTAS CURTAS + CRM
-// =========================================================================
-const janelaChat = document.getElementById('janelaChatIA');
-const corpoMensagens = document.getElementById('corpoMensagensIA');
-const inputChat = document.getElementById('inputChatIA');
-const CHIPS_INICIAIS = ['Comprar', 'Vender', 'Avaliação', 'WhatsApp'];
-const CHIPS_POS = ['WhatsApp', 'Agendar no formulário', 'Comprar', 'Vender'];
-const ia = { iniciado: false, passo: 'livre', lista: [], atual: null, perfil: {}, questao: '', nome: '', tel: '', gravando: false, rec: null, timerDigitando: null };
-
-function horaAtualChat() {
-const d = new Date();
-return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-}
-
-window.toggleChatIA = function () {
-if (janelaChat.classList.contains('hidden')) {
-elementoFocoAntesModal = document.activeElement;
-fecharBalaoBoasVindasZap();
-janelaChat.classList.remove('hidden');
-setTimeout(() => {
-janelaChat.classList.remove('translate-y-8', 'opacity-0');
-ativarFocusTrap(janelaChat);
-}, 10);
-if (!ia.iniciado) iniciarConversaIA();
-} else {
-janelaChat.classList.add('translate-y-8', 'opacity-0');
-setTimeout(() => {
-janelaChat.classList.add('hidden');
-desativarFocusTrap(true);
-}, 250);
-}
-};
-
-window.reiniciarConversaIA = () => {
-clearTimeout(ia.timerDigitando);
-corpoMensagens.innerHTML = '';
-ia.iniciado = false; ia.passo = 'livre'; ia.atual = null; ia.perfil = {}; ia.questao = '';
-iniciarConversaIA();
-};
-
-window.abrirIAParaImovelModal = () => {
-const s = imovelAtualSlug;
-fecharModalDetalhes(true);
-if (janelaChat.classList.contains('hidden')) toggleChatIA();
-if (s) {
-const im = encontrarImovelPorParametroUrl(s);
-if (im) {
-ia.atual = { im, slug: im._slug, titulo: getVal(im, ['Titulo_Imovel', 'Titulo']) };
-falarComDigitando(`Você estava vendo <b>${esc(ia.atual.titulo)}</b>. Quer saber valores, visitar ou falar com a Kelli?` + botoesIA(), CHIPS_POS);
-}
-}
-};
-
-window.executarBuscaNaturalHeroIA = e => {
-if (e) e.preventDefault();
-const inp = document.getElementById('inputHeroIA');
-document.getElementById('acListaHero')?.classList.add('hidden');
-const txt = (inp?.value || '').trim();
-if (!txt) { document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' }); return; }
-document.getElementById('campoBusca').value = txt;
-filtrarImoveis();
-dispararEventoGA('search', { search_term: txt, origin: 'hero' });
-document.getElementById('imoveis')?.scrollIntoView({ behavior: 'smooth' });
-inp.value = '';
-};
-
-function msgUsuario(t) {
-const d = document.createElement('div');
-d.className = 'wa-bubble-out max-w-[82%] self-end text-km-escuro px-3.5 py-2 text-xs sm:text-sm';
-d.innerHTML = `<div class="leading-snug break-words">${esc(t)}</div>
-<div class="flex items-center justify-end gap-1 mt-1 text-[10px] text-gray-500">
-<span class="num-center">${horaAtualChat()}</span>
-<i class="fas fa-check-double text-[#0097B2] text-[10px]" aria-hidden="true"></i>
-</div>`;
-corpoMensagens.appendChild(d);
-corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
-}
-
-function falar(html, chips) {
-const d = document.createElement('div');
-d.className = 'wa-bubble-in max-w-[88%] self-start text-km-escuro px-3.5 py-2.5 text-xs sm:text-sm';
-d.innerHTML = `<div class="leading-relaxed">${html}</div>
-<div class="flex items-center justify-end mt-1 text-[10px] text-gray-400">
-<span class="num-center">${horaAtualChat()}</span>
-</div>`;
-corpoMensagens.appendChild(d);
-document.getElementById('chipsIA').innerHTML = (chips || CHIPS_INICIAIS).map(c => `<button type="button" data-ia="chip" data-txt="${esc(c)}" class="btn-press whitespace-nowrap px-3.5 min-h-[40px] rounded-full text-xs font-bold border border-km-borda hover:border-km-laranja text-km-petroleo bg-white flex-shrink-0 shadow-sm">${esc(c)}</button>`).join('');
-corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
-}
-
-function falarComDigitando(html, chips) {
-clearTimeout(ia.timerDigitando);
-document.getElementById('bolhaDigitandoIA')?.remove();
-const statusEl = document.getElementById('statusChatIA');
-if (statusEl) statusEl.innerText = 'digitando...';
-
-const typing = document.createElement('div');
-typing.id = 'bolhaDigitandoIA';
-typing.className = 'wa-bubble-in self-start px-4 py-3 inline-flex items-center gap-1.5';
-typing.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
-corpoMensagens.appendChild(typing);
-corpoMensagens.scrollTop = corpoMensagens.scrollHeight;
-
-ia.timerDigitando = setTimeout(() => {
-document.getElementById('bolhaDigitandoIA')?.remove();
-if (statusEl) statusEl.innerText = 'online';
-falar(html, chips);
-}, 900);
-}
-
-function botoesIA() {
-return `<div class="mt-2.5 flex flex-wrap gap-2">
-<button type="button" data-ia="zap" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-verdeZap hover:bg-km-verdeZapHover text-white inline-flex items-center gap-1.5"><i class="fab fa-whatsapp" aria-hidden="true"></i> Falar com a Kelli</button>
-<button type="button" data-ia="form" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo hover:bg-km-petroleoHover text-white">Ir ao formulário</button>
-</div>`;
-}
-
-function iniciarConversaIA() {
-ia.iniciado = true;
-ia.passo = 'objetivo';
-falar('Olá! Sou a assistente da <b>Kelli Martins</b>. Como posso te ajudar hoje?', CHIPS_INICIAIS);
-}
-
-function responderIA(texto) {
-const n = normalizarTextoPesquisa(texto);
-if (/whatsapp|falar com a kelli/.test(n)) { acionarZapIA(); return; }
-if (/formulario|agendar no formulario/.test(n)) { preencherFormIA(); return; }
-
-if (/^vender$|vender|anunciar/.test(n)) {
-ia.perfil.assunto = 'vender';
-ia.passo = 'vender_local';
-ia.questao = texto;
-enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Vender Imóvel', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_interaction');
-return falarComDigitando('Perfeito! Em qual <b>bairro ou cidade</b> fica o imóvel que você quer vender?' + botoesIA(), ['Santos', 'São Vicente', 'Guarujá', 'WhatsApp']);
-}
-
-if (/^avaliacao$|ptam|avali|cnai/.test(n)) {
-ia.perfil.assunto = 'avaliacao';
-ia.passo = 'livre';
-ia.questao = texto;
-enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Avaliação PTAM', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_interaction');
-return falarComDigitando('A Kelli emite o <b>PTAM (CNAI 58458)</b> com validade jurídica. Quer pedir um orçamento direto no WhatsApp?' + botoesIA(), ['WhatsApp', 'Agendar no formulário']);
-}
-
-if (ia.passo === 'vender_local') {
-ia.passo = 'livre';
-ia.questao = `Vender imóvel em ${texto}`;
-return falarComDigitando(`Anotado (${esc(texto)}). Toque abaixo para falar direto com a Kelli e combinar a avaliação:` + botoesIA(), ['WhatsApp', 'Agendar no formulário']);
-}
-
-if (/^comprar$/.test(n)) {
-ia.perfil.assunto = 'comprar';
-ia.passo = 'comprar_local';
-return falarComDigitando('Ótimo! Qual <b>cidade ou característica</b> você prefere (ex: Santos, 2 quartos, varanda)?', ['Santos', 'São Vicente', '2 quartos', 'WhatsApp']);
-}
-
-const termos = n.split(' ').filter(w => w.length > 2 && !['quero', 'imovel', 'imoveis', 'com', 'para', 'ver', 'outras', 'opcoes'].includes(w));
-const achados = todosImoveisGlobais.filter(im => {
-const bairroIm = obterBairroDoImovel(im);
-const blob = normalizarTextoPesquisa(`${getVal(im, ['Titulo_Imovel', 'Titulo'])} ${getVal(im, ['Cidade'])} ${bairroIm} ${getVal(im, ['Categoria_Filtro', 'Categoria'])} ${getVal(im, ['Descricao'])} ${getVal(im, ['Tags_Pesquisa'])} ${(im._tagsAmbientes || []).join(' ')}`);
-const toks = blob.split(' ');
-return !termos.length || termos.some(t => palavraCasaTolerante(t, blob, toks));
-}).slice(0, 3);
-
-if (achados.length) {
-ia.atual = { im: achados[0], slug: achados[0]._slug, titulo: getVal(achados[0], ['Titulo_Imovel', 'Titulo']) };
-enviarParaCRM({ modo: 'radar', evento: 'Busca no Chat IA', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_search');
-const cards = achados.map(im => {
-const tit = getVal(im, ['Titulo_Imovel', 'Titulo']), val = formatarMoeda(getVal(im, ['Valor_Imovel', 'Valor'])), img = im._fotos?.[0]?.url || '';
-return `<div class="mt-2.5 border border-km-borda rounded-2xl overflow-hidden bg-km-claro/60">
-${img ? `<img src="${esc(otimizarImagem(img, 360))}" alt="${esc(tit)}" class="w-full h-24 object-cover border-b-2 border-km-petroleo" />` : ''}
-<div class="p-3"><div class="font-bold text-km-petroleo text-xs">${esc(tit)}</div><div class="text-sm font-black text-km-laranja mt-0.5">${esc(val)}</div>
-<div class="flex gap-2 mt-2.5"><button type="button" data-ia="ver" data-slug="${esc(im._slug)}" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-petroleo text-white">Ver fotos</button><button type="button" data-ia="zap" data-slug="${esc(im._slug)}" class="btn-press px-3.5 min-h-[40px] rounded-full text-xs font-bold bg-km-verdeZap text-white">WhatsApp</button></div></div></div>`;
-}).join('');
-falarComDigitando(`Separei ${achados.length} opção(ões) para você:` + cards, CHIPS_POS);
-} else {
-ia.questao = texto;
-enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Busca sem Resultado', termo: texto, canal: 'Assistente Virtual IA' }, 'ia_no_result');
-falarComDigitando('Não achei esse perfil exato na vitrine, mas a Kelli tem opções reservadas fora do site:' + botoesIA(), CHIPS_POS);
-}
-}
-
-function acionarZapIA(slug) {
-const im = slug ? encontrarImovelPorParametroUrl(slug) : ia.atual?.im;
-const tit = im ? getVal(im, ['Titulo_Imovel', 'Titulo']) : '';
-const tipoLead = ia.perfil.assunto === 'vender'
-? 'Vender Meu Imóvel'
-: (ia.perfil.assunto === 'avaliacao' ? 'Avaliação Mercadológica (CNAI)' : 'Comprar Imóvel');
-enviarParaCRM({ tipoLead, canal: 'Assistente Virtual IA (WhatsApp)', assunto: ia.questao || 'Atendimento IA', imovel: im ? `${tit} - ${gerarLinkCurtoImovel(im)}` : '', detalhes: ia.questao || 'Conversa na IA' }, 'whatsapp_ia_click');
-const msg = `Olá, Kelli! Conversei com a assistente do site.${im ? `\nImóvel: *${tit}*\nLink: ${gerarLinkCurtoImovel(im)}` : ''}${ia.questao ? `\nBusca/Dúvida: ${ia.questao}` : ''}`;
-abrirLinkWhatsAppUniversal(`https://wa.me/${numeroWhatsAppGlobal}?text=${encodeURIComponent(msg)}`);
-}
-
-function preencherFormIA() {
-enviarParaCRM({ modo: 'radar', evento: 'Chat IA - Levou ao Formulário', termo: ia.atual ? ia.atual.titulo : (ia.questao || 'Geral'), canal: 'Assistente Virtual IA' }, 'ia_to_form');
-if (ia.atual) {
-document.getElementById('lead-imovel-ref').value = `${ia.atual.titulo} (${gerarLinkCurtoImovel(ia.atual.slug)})`;
-document.getElementById('lead-mensagem').value = `Interesse em: ${ia.atual.titulo}`;
-mostrarAvisoImovelForm(ia.atual.titulo);
-} else if (ia.questao) {
-document.getElementById('lead-mensagem').value = ia.questao;
-}
-salvarRascunhoFormulario();
-if (!janelaChat.classList.contains('hidden')) toggleChatIA();
-irParaPassoAssistente(3, false);
-document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' });
-setTimeout(() => document.getElementById('lead-nome')?.focus(), 350);
-}
-
-corpoMensagens.addEventListener('click', e => {
-const b = e.target.closest('[data-ia]'); if (!b) return;
-if (b.dataset.ia === 'ver') { if (window.innerWidth < 640) toggleChatIA(); abrirModalDetalhesPorSlug(b.dataset.slug); }
-else if (b.dataset.ia === 'zap') acionarZapIA(b.dataset.slug);
-else if (b.dataset.ia === 'form') preencherFormIA();
-});
-document.getElementById('chipsIA').addEventListener('click', e => {
-const b = e.target.closest('[data-ia="chip"]'); if (!b) return;
-msgUsuario(b.dataset.txt); responderIA(b.dataset.txt);
-});
-
-window.verificarEnterIA = e => { if (e.key === 'Enter') enviarMensagemUsuario(); };
-window.enviarMensagemUsuario = () => { const t = inputChat.value.trim(); if (!t) return; msgUsuario(t); inputChat.value = ''; responderIA(t); };
-
-window.alternarGravacaoVoz = function () {
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) { mostrarNotificacao('Busca por voz não disponível neste navegador.', 'erro'); return; }
-const ic = document.getElementById('iconeMicrofone');
-if (ia.gravando) { ia.rec?.stop(); ia.gravando = false; ic.className = "fas fa-microphone text-sm"; return; }
-ia.rec = new SR(); ia.rec.lang = 'pt-BR';
-ia.rec.onstart = () => { ia.gravando = true; ic.className = "fas fa-microphone-slash text-sm text-rose-500"; };
-ia.rec.onresult = ev => { inputChat.value = ev.results[0][0].transcript; enviarMensagemUsuario(); };
-ia.rec.onend = () => { ia.gravando = false; ic.className = "fas fa-microphone text-sm"; };
-ia.rec.start();
-};
-</script>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silvio Siqueira — Obras & Consciência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950:#081220; --navy-900:#0B192C; --navy-800:#132844;
+      --gold-600:#A88332; --gold-500:#C9A24B; --gold-400:#DFBE6F; --gold-100:#F4EBD3;
+      --ivory-50:#FDFBF7; --ivory-100:#F8F5EE; --ivory-200:#EFEAE0; --ivory-300:#E2DACB;
+      --text-main:#182230; --text-muted:#5B6676; --white:#FFFFFF;
+      --font-serif:'Cormorant Garamond',Georgia,serif; --font-sans:'Plus Jakarta Sans',system-ui,sans-serif;
+      --radius-sm:10px; --radius-md:16px; --radius-lg:24px;
+      --shadow-card:0 14px 34px rgba(11,25,44,.08); --shadow-soft:0 6px 18px rgba(11,25,44,.06);
+      --transition:.28s cubic-bezier(.22,1,.36,1);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font-sans);background:var(--ivory-100);color:var(--text-main);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+    a{color:inherit;text-decoration:none} button{font-family:inherit;cursor:pointer;border:none;background:none} img{max-width:100%;display:block}
+    .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .ico-sm{width:15px;height:15px}
+    .view-section{display:none;flex:1;animation:fadeIn .32s ease} .view-section.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .loading-state{display:inline-flex;align-items:center;gap:10px;color:var(--text-muted);font-size:.9rem;padding:12px 0}
+    .spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--ivory-300);border-top-color:var(--gold-500);animation:spin .75s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .topbar{background:var(--ivory-50);border-bottom:2px solid var(--gold-500);position:sticky;top:0;z-index:100}
+    .topbar-inner{max-width:1280px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-monogram{font-family:var(--font-serif);font-size:2rem;font-weight:700;line-height:1;color:var(--gold-500);letter-spacing:-4px;padding-right:4px}
+    .brand-text strong{display:block;font-family:var(--font-serif);font-size:1.25rem;color:var(--navy-900);line-height:1.1}
+    .brand-text span{font-size:.68rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--text-muted)}
+    .nav-links{display:flex;align-items:center;gap:28px}
+    .nav-link{font-size:.92rem;font-weight:500;color:var(--text-main);padding:6px 2px;position:relative}
+    .nav-link:hover,.nav-link.active{color:var(--gold-600)}
+    .nav-link.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--gold-500)}
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--navy-900);border:1px solid var(--ivory-300);background:var(--white)}
+    .btn-area-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--navy-900);color:var(--gold-400);font-size:.85rem;font-weight:600;border:1px solid var(--gold-500)}
+
+    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--gold-400),var(--gold-500));color:var(--navy-950);font-weight:700;font-size:.92rem;box-shadow:0 8px 20px rgba(201,162,75,.28)}
+    .btn-gold:disabled{opacity:.6;cursor:not-allowed}
+    .btn-navy{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:999px;background:var(--navy-900);color:var(--ivory-50);font-weight:600;font-size:.88rem;border:1px solid var(--gold-500)}
+    .btn-ghost-light{color:var(--ivory-50);font-weight:500;border-bottom:1px solid rgba(223,190,111,.45);padding-bottom:3px}
+    .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid var(--ivory-300);color:var(--text-muted);background:var(--white)}
+    .pill.active,.pill:hover{background:var(--navy-900);color:var(--gold-400);border-color:var(--navy-900)}
+
+    .book-stage{perspective:1100px;display:inline-block;cursor:pointer}
+    .book-3d{position:relative;width:148px;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;transform:rotateY(-14deg) rotateX(2deg);transform-style:preserve-3d;transition:transform .4s var(--transition);box-shadow:-10px 14px 22px rgba(8,18,32,.38);background:var(--navy-800)}
+    .book-stage:hover .book-3d{transform:rotateY(-4deg) translateY(-8px) scale(1.03)}
+    .book-cover{position:relative;width:100%;height:100%;border-radius:3px 8px 8px 3px;overflow:hidden;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:16px 12px;color:var(--white);text-align:center;background:linear-gradient(155deg,#163254 0%,#0B192C 100%)}
+    .book-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+    .book-3d.sm{width:112px}.book-3d.lg{width:175px}
+    .book-fallback-author{font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:var(--gold-400);z-index:1}
+    .book-fallback-title{font-family:var(--font-serif);font-size:1.05rem;font-weight:700;line-height:1.15;z-index:1}
+    .book-fallback-tag{font-size:.58rem;color:rgba(255,255,255,.72);border-top:1px solid rgba(201,162,75,.45);padding-top:6px;z-index:1}
+
+    .hero-split{display:grid;grid-template-columns:1.05fr .95fr;min-height:520px;background:var(--navy-900);overflow:hidden}
+    .hero-left{padding:68px 64px 68px max(28px,calc((100vw - 1280px)/2 + 28px));display:flex;flex-direction:column;justify-content:center;color:var(--white);background:radial-gradient(circle at 85% 18%,rgba(201,162,75,.22),transparent 46%),var(--navy-900)}
+    .hero-eyebrow{font-size:.78rem;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold-400);margin-bottom:16px}
+    .hero-title{font-family:var(--font-serif);font-size:clamp(2.4rem,4vw,3.6rem);font-weight:700;line-height:1.08;margin-bottom:20px;color:var(--ivory-50)}
+    .hero-desc{font-size:1rem;color:rgba(248,245,238,.82);max-width:470px;margin-bottom:34px}
+    .hero-cta-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+    .hero-right{background:linear-gradient(180deg,#EFE9DC 0%,#DFD5C3 72%,#C9B99F 100%);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:54px 36px 48px}
+    .hero-shelf-books{display:flex;align-items:flex-end;justify-content:center;gap:14px;z-index:2;margin-bottom:-8px;min-height:190px}
+    .hero-shelf-books .book-3d{width:124px}
+    .wood-shelf{width:92%;height:22px;background:linear-gradient(180deg,#E7D8BE 0%,#C6AF8B 65%,#9B8360 100%);border-radius:4px}
+
+    .home-collections{max-width:1180px;margin:48px auto 64px;padding:0 28px;display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+    .collection-card{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:30px;display:flex;align-items:center;gap:28px;box-shadow:var(--shadow-card)}
+    .collection-card h3{font-family:var(--font-serif);font-size:1.75rem;color:var(--navy-900);margin-bottom:8px}
+    .collection-card p{font-size:.92rem;color:var(--text-muted);margin-bottom:14px}
+    .collection-link{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:var(--navy-900)}
+
+    .explore-shell{max-width:1320px;margin:28px auto 56px;padding:0 20px;display:grid;grid-template-columns:74px 1fr 330px;gap:24px;align-items:start}
+    .editorial-rail{background:var(--navy-900);border-radius:var(--radius-lg);padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:96px}
+    .rail-btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:rgba(248,245,238,.72)}
+    .rail-btn.active,.rail-btn:hover{background:var(--gold-500);color:var(--navy-950)}
+    .editorial-main{background:var(--ivory-50);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow-soft)}
+    .search-bar{display:flex;align-items:center;gap:12px;background:var(--ivory-100);border:1px solid var(--ivory-300);border-radius:999px;padding:11px 18px;margin-bottom:28px;color:var(--text-muted)}
+    .search-bar input{border:none;background:transparent;width:100%;font-family:inherit;outline:none}
+    .editorial-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;padding-bottom:32px;border-bottom:1px solid var(--ivory-200);margin-bottom:30px}
+    .editorial-hero h2{font-family:var(--font-serif);font-size:2.5rem;line-height:1.08;color:var(--navy-900);margin-bottom:12px}
+    .editorial-hero p{font-size:.93rem;color:var(--text-muted);margin-bottom:22px}
+    .featured-book-showcase{display:flex;justify-content:center;padding:16px;background:radial-gradient(circle,var(--gold-100) 0%,transparent 72%);border-radius:var(--radius-md);min-height:280px;align-items:center}
+    .section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+    .section-heading h3{font-family:var(--font-serif);font-size:1.75rem;color:var(--navy-900)}
+    .filter-pills{display:flex;gap:8px;flex-wrap:wrap}
+    .books-grid-3d{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:28px 20px}
+    .book-card{display:flex;flex-direction:column;align-items:center;text-align:center}
+    .book-meta{margin-top:16px}.book-meta h4{font-family:var(--font-serif);font-size:1.18rem;color:var(--navy-900)}.book-formats{font-size:.76rem;color:var(--gold-600);font-weight:600}.book-price{font-size:.86rem;color:var(--text-muted)}
+    .editorial-aside{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:26px;display:flex;flex-direction:column;gap:24px;position:sticky;top:96px}
+    .aside-badge{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--gold-600);background:var(--gold-100);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+    .aside-book-detail h3{font-family:var(--font-serif);font-size:1.65rem;color:var(--navy-900);margin-bottom:8px}.aside-book-detail p{font-size:.88rem;color:var(--text-muted);margin-bottom:16px}
+    .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:12px}
+    .day-cell{padding:8px 4px;border-radius:12px;font-size:.76rem;color:var(--text-muted)}.day-cell strong{display:block;font-size:.9rem;color:var(--navy-900)}.day-cell.today{background:var(--navy-900);color:var(--gold-400)}.day-cell.today strong{color:var(--white)}
+    .reader-note{padding:12px;border-radius:var(--radius-sm);background:var(--ivory-100);font-size:.82rem;color:var(--text-muted)}
+
+    .library-wrap{max-width:1120px;margin:32px auto 64px;padding:0 24px}
+    .library-header-card{background:linear-gradient(135deg,var(--navy-900),var(--navy-800));border-radius:var(--radius-lg);padding:30px 34px;color:var(--white);margin-bottom:24px;border:1px solid rgba(201,162,75,.35);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .library-user{display:flex;align-items:center;gap:16px}
+    .library-avatar{width:56px;height:56px;border-radius:50%;background:var(--gold-500);color:var(--navy-950);font-family:var(--font-serif);font-size:1.6rem;font-weight:700;display:grid;place-items:center}
+    .library-user h2{font-family:var(--font-serif);font-size:2rem;line-height:1.1}.library-user p{font-size:.88rem;color:rgba(248,245,238,.78)}
+    .auth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px}
+    .auth-card{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:20px}
+    .auth-card h4{font-family:var(--font-serif);font-size:1.4rem;color:var(--navy-900);margin-bottom:10px}
+    .check-row{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--text-main);margin:10px 0 14px}
+    .category-dock{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:24px}
+    .dock-item{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:92px;padding:12px 10px;border-radius:var(--radius-md);background:var(--white);border:1px solid var(--ivory-300);color:var(--navy-900)}
+    .dock-item.active,.dock-item:hover{background:var(--navy-900);color:var(--gold-400);border-color:var(--gold-500)}
+    .owned-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:24px}
+    .owned-card{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:var(--shadow-soft)}
+    .bookmark-ribbon{position:relative;display:inline-block;margin-bottom:18px}
+    .bookmark-ribbon::after{content:"";position:absolute;bottom:-14px;right:22px;width:18px;height:24px;background:linear-gradient(180deg,var(--gold-400),var(--gold-600));clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);z-index:4}
+    .format-chip{font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--gold-100);color:var(--navy-900);margin-bottom:10px}
+    .owned-card h4{font-family:var(--font-serif);font-size:1.4rem;color:var(--navy-900);margin-bottom:4px}
+    .progress-wrap{width:100%;margin:14px 0 16px;text-align:left}.progress-labels{display:flex;justify-content:space-between;font-size:.76rem;color:var(--text-muted);margin-bottom:6px}.progress-slider{width:100%;accent-color:var(--gold-500)}
+    .owned-actions{display:flex;gap:8px;width:100%;flex-wrap:wrap}.owned-actions button{flex:1;padding:9px 10px;border-radius:var(--radius-sm);font-size:.8rem;font-weight:600}
+
+    .admin-wrap{max-width:1200px;margin:32px auto 64px;padding:0 24px}
+    .admin-login-box{max-width:400px;margin:64px auto;background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:36px 32px;box-shadow:var(--shadow-card);text-align:center}
+    .admin-login-box h2{font-family:var(--font-serif);font-size:2rem;color:var(--navy-900);margin-bottom:6px}.admin-login-box p{font-size:.86rem;color:var(--text-muted);margin-bottom:22px}
+    .admin-books-layout{display:grid;grid-template-columns:390px 1fr;gap:24px;align-items:start}
+    .admin-card{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-soft)}
+    .admin-card h4{font-family:var(--font-serif);font-size:1.5rem;color:var(--navy-900);margin-bottom:16px}
+    .form-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.form-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .form-group{margin-bottom:12px;text-align:left}.form-group label{display:block;font-size:.78rem;font-weight:600;color:var(--navy-900);margin-bottom:4px}.form-group input,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--ivory-300);border-radius:var(--radius-sm);font-family:inherit;font-size:.88rem;background:var(--white)}
+    table.adm-table{width:100%;border-collapse:collapse;font-size:.85rem}table.adm-table th{text-align:left;padding:11px 10px;background:var(--navy-900);color:var(--white)}table.adm-table td{padding:10px;border-bottom:1px solid var(--ivory-200)}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(8,18,32,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:300}.modal-backdrop.open{display:flex}
+    .modal-card{background:var(--ivory-50);border:1px solid var(--gold-500);border-radius:var(--radius-lg);max-width:520px;width:100%;max-height:92vh;overflow-y:auto;padding:28px}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-header h3{font-family:var(--font-serif);font-size:1.75rem;color:var(--navy-900)}
+    .format-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.format-opt{border:1px solid var(--ivory-300);background:var(--white);border-radius:var(--radius-sm);padding:10px 8px;text-align:center;font-size:.8rem}.format-opt strong{display:block;color:var(--navy-900);font-size:.9rem;margin-top:2px}.format-opt.selected{border-color:var(--gold-500);background:var(--gold-100)}
+    .checkout-summary{background:var(--ivory-200);border-radius:var(--radius-sm);padding:14px;margin:14px 0;font-size:.88rem}.checkout-summary div{display:flex;justify-content:space-between;margin-bottom:4px}.checkout-summary .total-row{font-weight:700;color:var(--navy-900);font-size:1rem;border-top:1px solid var(--ivory-300);padding-top:8px;margin-top:6px}
+
+    .toast-container{position:fixed;bottom:24px;right:24px;z-index:500;display:flex;flex-direction:column;gap:10px}
+    .toast{background:var(--navy-900);color:var(--ivory-50);border:1px solid var(--gold-500);border-radius:var(--radius-sm);padding:13px 18px;font-size:.86rem;font-weight:500;box-shadow:0 14px 32px rgba(8,18,32,.35);display:flex;align-items:center;gap:10px;transition:opacity .3s ease}
+    .site-footer{background:var(--ivory-200);border-top:1px solid var(--ivory-300);text-align:center;padding:26px 20px;margin-top:auto}.site-footer p{font-size:.9rem;color:var(--navy-900);font-weight:500}.footer-ornament{color:var(--gold-500);font-size:1.1rem;margin-top:6px;letter-spacing:6px}
+
+    @media(max-width:1060px){.hero-split,.explore-shell,.admin-books-layout,.auth-grid{grid-template-columns:1fr}.hero-left{padding:48px 28px}.editorial-rail{flex-direction:row;justify-content:center;position:static}.editorial-aside{position:static}}
+    @media(max-width:768px){.nav-links{display:none}.home-collections,.editorial-hero,.format-options{grid-template-columns:1fr}.collection-card{flex-direction:column;text-align:center}.hero-shelf-books .book-3d{width:88px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#inicio" class="brand" onclick="showView('home');return false;">
+        <span class="brand-monogram">SS</span>
+        <div class="brand-text"><strong>SILVIO SIQUEIRA</strong><span>Obras &amp; Consciência</span></div>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button class="nav-link active" data-view="home" onclick="showView('home')">Início</button>
+        <button class="nav-link" data-view="explorar" onclick="showView('explorar')">Catálogo</button>
+        <button class="nav-link" data-view="area" onclick="showView('area')">Minha Área</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" title="Acesso restrito" aria-label="Acesso restrito" onclick="showView('admin')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button class="btn-area-pill" onclick="showView('area')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          Minha Área
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view-home" class="view-section active">
+    <section class="hero-split">
+      <div class="hero-left">
+        <span class="hero-eyebrow">Obras &amp; Ensinamentos</span>
+        <h1 class="hero-title">Silvio Siqueira — Obras de Luz, Consciência e Saúde</h1>
+        <p class="hero-desc">Ensinamentos que unem espiritualidade, saúde integral e expansão da consciência em edições impressas e digitais.</p>
+        <div class="hero-cta-row">
+          <button class="btn-gold" onclick="showView('explorar')">Explorar Catálogo <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+          <button class="btn-ghost-light" onclick="showView('area')">Abrir Minha Área</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div id="home-shelf" class="hero-shelf-books"><div class="loading-state"><span class="spinner"></span>Preparando vitrine...</div></div>
+        <div class="wood-shelf"></div>
+      </div>
+    </section>
+    <section id="home-collections" class="home-collections"></section>
+  </main>
+
+  <section id="view-explorar" class="view-section">
+    <div class="explore-shell">
+      <aside class="editorial-rail">
+        <button class="rail-btn" title="Início" onclick="showView('home')"><svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+        <button class="rail-btn active" title="Catálogo" onclick="showView('explorar')"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
+        <button class="rail-btn" title="Minha Área" onclick="showView('area')"><svg class="ico" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
+        <button class="rail-btn" title="Acesso restrito" onclick="showView('admin')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+      </aside>
+      <div class="editorial-main">
+        <div class="search-bar">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="input-busca" type="search" placeholder="Buscar por título, tema ou coleção..." />
+        </div>
+        <div class="editorial-hero">
+          <div>
+            <h2>Catálogo de Obras</h2>
+            <p>Selecione o formato de preferência e finalize o pedido em poucos passos.</p>
+            <button class="btn-navy" onclick="showView('area')">Ir para Minha Área <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></button>
+          </div>
+          <div id="destaque-explorar" class="featured-book-showcase"></div>
+        </div>
+        <div class="section-heading">
+          <h3>Obras Disponíveis</h3>
+          <div class="filter-pills">
+            <button class="pill active" onclick="definirFiltro('TODOS',this)">Todos</button>
+            <button class="pill" onclick="definirFiltro('FISICO',this)">Físico</button>
+            <button class="pill" onclick="definirFiltro('PDF',this)">PDF</button>
+            <button class="pill" onclick="definirFiltro('COMBO',this)">Combo</button>
+          </div>
+        </div>
+        <div id="grid-catalogo" class="books-grid-3d"></div>
+      </div>
+      <aside class="editorial-aside">
+        <div class="aside-book-detail">
+          <span class="aside-badge">Prévia</span>
+          <h3 id="aside-titulo">Selecione uma obra</h3>
+          <p id="aside-sub">Passe o cursor ou clique em uma capa para escolher o formato.</p>
+          <button id="aside-cta" class="btn-gold" style="width:100%" onclick="abrirCheckoutDestaque()">Escolher Formato</button>
+        </div>
+        <div>
+          <h4 style="font-family:var(--font-serif);font-size:1.35rem;color:var(--navy-900)">Calendário de Leitura</h4>
+          <div id="week-strip" class="week-strip"></div>
+        </div>
+        <div>
+          <h4 style="font-family:var(--font-serif);font-size:1.35rem;color:var(--navy-900);margin-bottom:12px">Notas de Leitores</h4>
+          <div class="reader-note"><p id="reflexao-texto">“Leituras que acompanham o estudo diário e o cultivo da serenidade.”</p></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-area" class="view-section">
+    <div class="library-wrap">
+      <div class="library-header-card">
+        <div class="library-user">
+          <div class="library-avatar" id="leitor-avatar">A</div>
+          <div>
+            <h2 id="leitor-nome">Minha Área</h2>
+            <p id="leitor-status">Entre ou crie sua conta para acessar suas edições e lançamentos.</p>
+          </div>
+        </div>
+        <button id="btn-sair-conta" type="button" class="pill" style="display:none" onclick="sairContaLeitor()">Sair da conta</button>
+      </div>
+
+      <div id="auth-panels" class="auth-grid">
+        <div class="auth-card">
+          <h4>Entrar na conta</h4>
+          <div class="form-group"><label>E-mail</label><input id="login-email" type="email" placeholder="nome@exemplo.com" /></div>
+          <div class="form-group"><label>Senha</label><input id="login-senha" type="password" placeholder="Sua senha" /></div>
+          <button type="button" class="btn-navy" style="width:100%" onclick="loginContaLeitor()">Entrar</button>
+        </div>
+        <div class="auth-card">
+          <h4>Criar conta</h4>
+          <div class="form-group"><label>Nome completo</label><input id="cad-nome" type="text" placeholder="Seu nome" /></div>
+          <div class="form-group"><label>E-mail</label><input id="cad-email" type="email" placeholder="nome@exemplo.com" /></div>
+          <div class="form-group"><label>Senha (mín. 6 caracteres)</label><input id="cad-senha" type="password" placeholder="Crie uma senha" /></div>
+          <label class="check-row"><input id="cad-promo" type="checkbox" checked /> Quero receber avisos de lançamentos e promoções</label>
+          <button type="button" class="btn-gold" style="width:100%" onclick="registrarContaLeitor()">Cadastrar e entrar</button>
+        </div>
+      </div>
+
+      <div id="promo-pref-bar" class="auth-card" style="display:none;margin-bottom:22px">
+        <label class="check-row" style="margin:0">
+          <input id="pref-promo" type="checkbox" onchange="salvarPreferenciaPromo(this.checked)" />
+          Receber novidades, lançamentos e promoções nos canais oficiais
+        </label>
+      </div>
+
+      <div class="category-dock">
+        <button class="dock-item active" onclick="filtrarEstante('TODOS',this)"><span>Tudo</span></button>
+        <button class="dock-item" onclick="filtrarEstante('LENDO',this)"><span>Em leitura</span></button>
+        <button class="dock-item" onclick="filtrarEstante('PDF',this)"><span>PDF</span></button>
+        <button class="dock-item" onclick="filtrarEstante('FISICO',this)"><span>Físico</span></button>
+        <button class="dock-item" onclick="filtrarEstante('CONCLUIDO',this)"><span>Concluídos</span></button>
+      </div>
+      <div id="grid-estante" class="owned-grid"><p style="color:var(--text-muted)">Faça login para ver suas obras.</p></div>
+    </div>
+  </section>
+
+  <section id="view-admin" class="view-section">
+    <div class="admin-wrap">
+      <div id="admin-login-panel" class="admin-login-box">
+        <h2>Acesso Restrito</h2>
+        <p>Gestão de obras e valores.</p>
+        <div class="form-group"><label>Senha</label><input id="input-senha-admin" type="password" placeholder="••••••••" /></div>
+        <button class="btn-gold" style="width:100%" onclick="fazerLoginAdmin()">Entrar</button>
+      </div>
+      <div id="admin-dashboard" style="display:none">
+        <div class="section-heading">
+          <h3>Catálogo &amp; Valores</h3>
+          <div style="display:flex;gap:10px">
+            <button class="pill" onclick="limparFormLivro()">Nova obra</button>
+            <button class="pill" onclick="carregarLivrosAdmin()">Atualizar</button>
+            <button class="pill" onclick="sairAdmin()">Sair</button>
+          </div>
+        </div>
+        <div class="admin-books-layout">
+          <div class="admin-card">
+            <h4 id="adm-form-titulo">Nova obra</h4>
+            <input type="hidden" id="adm-id" />
+            <div class="form-group"><label>Título *</label><input id="adm-titulo" type="text" /></div>
+            <div class="form-group"><label>Subtítulo</label><input id="adm-subtitulo" type="text" /></div>
+            <div class="form-row-2">
+              <div class="form-group"><label>Coleção</label><select id="adm-colecao"><option value="Obras Mediúnicas">Obras Mediúnicas</option><option value="Saúde & Consciência">Saúde &amp; Consciência</option></select></div>
+              <div class="form-group"><label>Formato</label><select id="adm-formato"><option value="AMBOS">Físico e PDF</option><option value="FISICO">Apenas Físico</option><option value="PDF">Apenas PDF</option></select></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>Físico (R$)</label><input id="adm-p-fisico" type="number" step="0.01" min="0" /></div>
+              <div class="form-group"><label>PDF (R$)</label><input id="adm-p-pdf" type="number" step="0.01" min="0" /></div>
+              <div class="form-group"><label>Combo (R$)</label><input id="adm-p-combo" type="number" step="0.01" min="0" /></div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group"><label>Capa (URL/caminho)</label><input id="adm-capa" type="text" /></div>
+              <div class="form-group"><label>Dias acesso PDF (0 = livre)</label><input id="adm-dias-pdf" type="number" min="0" value="0" /></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>Estoque</label><input id="adm-estoque" type="number" min="0" value="0" /></div>
+              <div class="form-group"><label>Destaque</label><select id="adm-destaque"><option value="NAO">Não</option><option value="SIM">Sim</option></select></div>
+              <div class="form-group"><label>Visível</label><select id="adm-ativo"><option value="SIM">Sim</option><option value="NAO">Não</option></select></div>
+            </div>
+            <button id="btn-salvar-livro" class="btn-gold" style="width:100%;margin-top:8px" onclick="salvarLivroAdmin()">Salvar alterações</button>
+          </div>
+          <div class="admin-card" style="overflow-x:auto"><h4>Obras cadastradas</h4><div id="adm-lista-livros"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-checkout" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header"><h3 id="ck-titulo">Finalizar pedido</h3><button class="icon-btn" onclick="fecharCheckout()">✕</button></div>
+      <div id="ck-formatos" class="format-options"></div>
+      <div class="form-group"><label>Nome completo *</label><input id="ck-nome" type="text" /></div>
+      <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
+      <div class="form-group"><label>Telefone</label><input id="ck-tel" type="tel" /></div>
+      <div id="ck-endereco-box">
+        <div class="form-group"><label>CEP *</label><input id="ck-cep" type="text" /></div>
+        <div class="form-group"><label>Endereço *</label><input id="ck-endereco" type="text" /></div>
+        <div class="form-group"><label>Cidade e UF *</label><input id="ck-cidade" type="text" /></div>
+      </div>
+      <label class="check-row"><input id="ck-promo" type="checkbox" checked /> Receber lançamentos e promoções</label>
+      <div class="checkout-summary">
+        <div><span>Edição</span><span id="ck-resumo-fmt">—</span></div>
+        <div><span>Entrega</span><span id="ck-resumo-frete">R$ 0,00</span></div>
+        <div class="total-row"><span>Total</span><span id="ck-resumo-total">R$ 0,00</span></div>
+      </div>
+      <button id="btn-confirmar-pedido" class="btn-gold" style="width:100%" onclick="enviarPedidoCheckout()">Confirmar pedido</button>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <footer class="site-footer"><p id="footer-texto">Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo</p><div class="footer-ornament">❖ &bull; ❖</div></footer>
+
+  <script>
+    const CATALOGO_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRijG9sDMVgA1MqE-zGL_5qZJ1G7VdYu3H_4WAQwlnra0KJwZHO3rKb4VunPCDay2lWr4PN4Qy35b6h/pub?gid=0&single=true&output=csv';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwLHL-70q4vUneJpk0fz75I1cMzB-UHfOQ5xPt1uUI6yqbG2USbRydcsJ9R5ywKfqNx/exec';
+
+    const estado = {
+      livros: [], livrosAdmin: [], estante: [], filtroEstante: 'TODOS',
+      config: {}, reflexoes: [], filtroFormato: 'TODOS', busca: '',
+      asideLivroId: null, checkoutLivro: null, checkoutFormato: 'PDF',
+      adminToken: sessionStorage.getItem('ss_admin_token') || '',
+      userToken: sessionStorage.getItem('ss_user_token') || ''
+    };
+
+    const escapeHTML = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const formatarMoeda = v => 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
+    const limparNumeroCSV = v => { const n = Number(String(v||'0').replace(/R\$/gi,'').replace(/\s+/g,'').replace(/\.(?=\d{3}(,|$))/g,'').replace(',','.')); return Number.isFinite(n)?n:0; };
+    const isSafeURL = u => { try { const p = new URL(u, location.origin); return p.protocol==='https:'||p.protocol==='http:'; } catch { return false; } };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast'; el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 3200);
+    }
+
+    async function apiGet(acao='vitrine') {
+      const r = await fetch(`${API_URL}?acao=${encodeURIComponent(acao)}`);
+      if (!r.ok) throw new Error('Falha na rede.');
+      return r.json();
+    }
+
+    async function apiPost(payload) {
+      const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+      const txt = await r.text();
+      try { return JSON.parse(txt); } catch { throw new Error('Resposta inválida do servidor.'); }
+    }
+
+    function parseCSV(texto) {
+      const linhas=[]; let atual='', linha=[], emAspas=false;
+      for (let i=0;i<texto.length;i++){const c=texto[i],p=texto[i+1];if(c==='"'&&emAspas&&p==='"'){atual+='"';i++}else if(c==='"'){emAspas=!emAspas}else if(c===','&&!emAspas){linha.push(atual);atual=''}else if((c==='\n'||c==='\r')&&!emAspas){if(c==='\r'&&p==='\n')i++;linha.push(atual);if(linha.some(x=>x.trim()))linhas.push(linha);linha=[];atual=''}else atual+=c}
+      if(linha.length||atual){linha.push(atual);if(linha.some(x=>x.trim()))linhas.push(linha)}
+      if(!linhas.length)return[];
+      const h=linhas[0].map(x=>x.trim());
+      return linhas.slice(1).map(cols=>{const o={};h.forEach((k,i)=>o[k]=(cols[i]??'').trim());return o});
+    }
+
+    async function carregarLivrosCSV() {
+      const r = await fetch(CATALOGO_CSV_URL, { cache:'no-store' });
+      if (!r.ok) throw new Error();
+      return parseCSV(await r.text()).filter(l => String(l.Ativo||'SIM').toUpperCase()==='SIM' && l.Titulo).map(l => ({
+        ID_Livro: l.ID_Livro||l.Titulo, Titulo: l.Titulo, Subtitulo: l.Subtitulo||'', Colecao: l.Colecao||'',
+        Capa_URL: l.Capa_URL||'', Formato_Venda: (l.Formato_Venda||'AMBOS').toUpperCase(),
+        Preco_Fisico: limparNumeroCSV(l.Preco_Fisico), Preco_PDF: limparNumeroCSV(l.Preco_PDF), Preco_Combo: limparNumeroCSV(l.Preco_Combo),
+        Destaque_Home: (l.Destaque_Home||'NAO').toUpperCase(), Dias_Acesso_PDF: limparNumeroCSV(l.Dias_Acesso_PDF)
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderizarCalendarioSemana();
+      document.getElementById('input-busca').addEventListener('input', e => { estado.busca = e.target.value.trim().toLowerCase(); renderizarCatalogo(); });
+      document.getElementById('input-senha-admin').addEventListener('keydown', e => { if (e.key==='Enter') fazerLoginAdmin(); });
+      carregarVitrine();
+      if (estado.userToken) carregarBibliotecaAutenticada();
+    });
+
+    function renderizarCalendarioSemana() {
+      const strip = document.getElementById('week-strip');
+      const nomes = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], hoje = new Date(), inicio = new Date(hoje);
+      inicio.setDate(hoje.getDate() - hoje.getDay());
+      strip.innerHTML = Array.from({length:7},(_,i)=>{const d=new Date(inicio);d.setDate(inicio.getDate()+i);return `<div class="day-cell ${d.toDateString()===hoje.toDateString()?'today':''}">${nomes[i]}<strong>${String(d.getDate()).padStart(2,'0')}</strong></div>`}).join('');
+    }
+
+    function showView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.view === viewName));
+      if (viewName === 'admin' && estado.adminToken) mostrarDashboardAdmin();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    async function carregarVitrine() {
+      const [csvRes, apiRes] = await Promise.allSettled([carregarLivrosCSV(), apiGet('vitrine')]);
+      if (apiRes.status==='fulfilled' && apiRes.value?.ok) { estado.config = apiRes.value.config||{}; estado.reflexoes = apiRes.value.reflexoes||[]; }
+      if (csvRes.status==='fulfilled' && csvRes.value.length) estado.livros = csvRes.value;
+      else if (apiRes.status==='fulfilled' && apiRes.value?.livros?.length) estado.livros = apiRes.value.livros;
+      if (estado.config.TEXTO_RODAPE) document.getElementById('footer-texto').textContent = estado.config.TEXTO_RODAPE;
+      if (estado.reflexoes.length) document.getElementById('reflexao-texto').textContent = `“${estado.reflexoes[0].Reflexao_Texto}”`;
+      renderizarHome(); renderizarCatalogo();
+    }
+
+    function htmlLivro3D(livro, tamanho='', modoClique='comprar') {
+      const img = isSafeURL(livro.Capa_URL) ? `<img src="${escapeHTML(livro.Capa_URL)}" alt="${escapeHTML(livro.Titulo)}" loading="lazy" onerror="this.remove()">` : '';
+      const click = modoClique==='nenhum' ? '' : `onclick="abrirCheckout('${escapeHTML(livro.ID_Livro)}')"`;
+      return `<div class="book-stage" onmouseenter="atualizarPreviaAside('${escapeHTML(livro.ID_Livro)}')" ${click}><div class="book-3d ${tamanho}"><div class="book-cover">${img}<span class="book-fallback-author">Silvio Siqueira</span><span class="book-fallback-title">${escapeHTML(livro.Titulo)}</span><span class="book-fallback-tag">${escapeHTML(livro.Colecao||'Obra')}</span></div></div></div>`;
+    }
+
+    function renderizarHome() {
+      const destaques = estado.livros.filter(l => l.Destaque_Home==='SIM').slice(0,4);
+      document.getElementById('home-shelf').innerHTML = (destaques.length?destaques:estado.livros.slice(0,4)).map(l=>htmlLivro3D(l)).join('');
+      const cols = [...new Set(estado.livros.map(l=>l.Colecao).filter(Boolean))].slice(0,2);
+      document.getElementById('home-collections').innerHTML = cols.map(c=>{const ex=estado.livros.find(l=>l.Colecao===c);return `<article class="collection-card">${ex?htmlLivro3D(ex,'sm'):''}<div><h3>${escapeHTML(c)}</h3><p>Edições disponíveis em formato físico e digital.</p><button type="button" class="collection-link" onclick="filtrarPorColecao('${escapeHTML(c)}')">Ver coleção →</button></div></article>`}).join('');
+      const dest = estado.livros.find(l=>l.ID_Livro===estado.config.LIVRO_DESTAQUE_ID) || estado.livros[0];
+      if (dest) { document.getElementById('destaque-explorar').innerHTML = htmlLivro3D(dest,'lg'); atualizarPreviaAside(dest.ID_Livro); }
+    }
+
+    function filtrarPorColecao(c){document.getElementById('input-busca').value=c;estado.busca=c.toLowerCase();renderizarCatalogo();showView('explorar')}
+    function atualizarPreviaAside(id){const l=estado.livros.find(x=>x.ID_Livro===id);if(!l)return;estado.asideLivroId=l.ID_Livro;document.getElementById('aside-titulo').textContent=l.Titulo;document.getElementById('aside-sub').textContent=l.Subtitulo||l.Colecao||''}
+    function abrirCheckoutDestaque(){if(estado.asideLivroId)abrirCheckout(estado.asideLivroId)}
+    function definirFiltro(f,btn){estado.filtroFormato=f;document.querySelectorAll('#view-explorar .filter-pills .pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');renderizarCatalogo()}
+
+    function renderizarCatalogo(){
+      const modo=String(estado.config.MODO_LOJA||'AMBOS').toUpperCase();
+      const lista=estado.livros.filter(l=>(!estado.busca||l.Titulo.toLowerCase().includes(estado.busca)||l.Colecao.toLowerCase().includes(estado.busca))&&(estado.filtroFormato==='TODOS'||(estado.filtroFormato==='COMBO'?l.Formato_Venda==='AMBOS':(l.Formato_Venda===estado.filtroFormato||l.Formato_Venda==='AMBOS'))));
+      document.getElementById('grid-catalogo').innerHTML = lista.length ? lista.map(l=>{
+        const ps=[]; if(modo!=='SO_FISICO'&&l.Formato_Venda!=='FISICO'&&l.Preco_PDF>0)ps.push(l.Preco_PDF); if(modo!=='SO_PDF'&&l.Formato_Venda!=='PDF'&&l.Preco_Fisico>0)ps.push(l.Preco_Fisico);
+        return `<div class="book-card">${htmlLivro3D(l)}<div class="book-meta"><h4>${escapeHTML(l.Titulo)}</h4><div class="book-formats">${escapeHTML(modo==='SO_PDF'?'PDF':modo==='SO_FISICO'?'Físico':l.Formato_Venda)}</div><div class="book-price">A partir de ${formatarMoeda(ps.length?Math.min(...ps):0)}</div></div></div>`;
+      }).join('') : '<p style="color:var(--text-muted)">Nenhuma obra corresponde ao filtro.</p>';
+    }
+
+    function abrirCheckout(id){
+      const l=estado.livros.find(x=>x.ID_Livro===id);if(!l)return;estado.checkoutLivro=l;
+      const modo=String(estado.config.MODO_LOJA||'AMBOS').toUpperCase(), ops=[];
+      if(modo!=='SO_FISICO'&&l.Formato_Venda!=='FISICO')ops.push({id:'PDF',label:'PDF',preco:l.Preco_PDF});
+      if(modo!=='SO_PDF'&&l.Formato_Venda!=='PDF')ops.push({id:'FISICO',label:'Físico',preco:l.Preco_Fisico});
+      if(modo==='AMBOS'&&l.Formato_Venda==='AMBOS')ops.push({id:'COMBO',label:'Combo',preco:l.Preco_Combo});
+      estado.checkoutFormato=ops[0]?.id||'PDF';
+      document.getElementById('ck-titulo').textContent=l.Titulo;
+      document.getElementById('ck-formatos').innerHTML=ops.map(o=>`<button type="button" class="format-opt ${o.id===estado.checkoutFormato?'selected':''}" onclick="selecionarFormatoCheckout('${o.id}',this)">${escapeHTML(o.label)}<strong>${formatarMoeda(o.preco)}</strong></button>`).join('');
+      atualizarResumoCheckout(); document.getElementById('modal-checkout').classList.add('open');
+    }
+    function selecionarFormatoCheckout(f,b){estado.checkoutFormato=f;document.querySelectorAll('.format-opt').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');atualizarResumoCheckout()}
+    function atualizarResumoCheckout(){
+      const l=estado.checkoutLivro,f=estado.checkoutFormato,pdf=f==='PDF';
+      document.getElementById('ck-endereco-box').style.display=pdf?'none':'block';
+      const p=f==='FISICO'?l.Preco_Fisico:f==='COMBO'?l.Preco_Combo:l.Preco_PDF, fr=pdf?0:(Number(estado.config.FRETE_FIXO_FALLBACK)||18);
+      document.getElementById('ck-resumo-fmt').textContent=`${f} · ${formatarMoeda(p)}`;
+      document.getElementById('ck-resumo-frete').textContent=pdf?'Sem frete':formatarMoeda(fr);
+      document.getElementById('ck-resumo-total').textContent=formatarMoeda(p+fr);
+    }
+    function fecharCheckout(){document.getElementById('modal-checkout').classList.remove('open')}
+
+    async function enviarPedidoCheckout(){
+      const nome=document.getElementById('ck-nome').value.trim(), email=document.getElementById('ck-email').value.trim();
+      if(!nome||!email)return showToast('Informe nome e e-mail.');
+      const pdf=estado.checkoutFormato==='PDF', cep=document.getElementById('ck-cep').value.trim(), end=document.getElementById('ck-endereco').value.trim(), cid=document.getElementById('ck-cidade').value.trim();
+      if(!pdf&&(!cep||!end||!cid))return showToast('Preencha endereço para envio.');
+      const btn=document.getElementById('btn-confirmar-pedido');btn.disabled=true;
+      try{
+        const res=await apiPost({acao:'criarPedido',idLivro:estado.checkoutLivro.ID_Livro,formato:estado.checkoutFormato,cliente:{nome,email,telefone:document.getElementById('ck-tel').value.trim(),cep:pdf?'':cep,endereco:pdf?'':end,cidadeUf:pdf?'':cid,aceitaPromocoes:document.getElementById('ck-promo').checked}});
+        if(!res.ok)throw new Error(res.erro);
+        showToast(`Pedido ${res.idPedido} registrado.`); fecharCheckout();
+      }catch(e){showToast(e.message||'Falha ao enviar pedido.')}finally{btn.disabled=false}
+    }
+
+    async function registrarContaLeitor(){
+      const res=await apiPost({acao:'registrarConta',nome:document.getElementById('cad-nome').value.trim(),email:document.getElementById('cad-email').value.trim(),senha:document.getElementById('cad-senha').value,aceitaPromocoes:document.getElementById('cad-promo').checked});
+      if(!res.ok)return showToast(res.erro);
+      estado.userToken=res.userToken;sessionStorage.setItem('ss_user_token',res.userToken);
+      showToast('Conta criada.'); carregarBibliotecaAutenticada();
+    }
+
+    async function loginContaLeitor(){
+      const res=await apiPost({acao:'loginConta',email:document.getElementById('login-email').value.trim(),senha:document.getElementById('login-senha').value});
+      if(!res.ok)return showToast(res.erro);
+      estado.userToken=res.userToken;sessionStorage.setItem('ss_user_token',res.userToken);
+      carregarBibliotecaAutenticada();
+    }
+
+    function sairContaLeitor(){
+      estado.userToken='';sessionStorage.removeItem('ss_user_token');
+      document.getElementById('auth-panels').style.display='grid';
+      document.getElementById('promo-pref-bar').style.display='none';
+      document.getElementById('btn-sair-conta').style.display='none';
+      document.getElementById('leitor-nome').textContent='Minha Área';
+      document.getElementById('grid-estante').innerHTML='<p style="color:var(--text-muted)">Faça login para ver suas obras.</p>';
+    }
+
+    async function carregarBibliotecaAutenticada(){
+      try{
+        const res=await apiPost({acao:'minhaArea',userToken:estado.userToken});
+        if(!res.ok){sairContaLeitor();return}
+        document.getElementById('auth-panels').style.display='none';
+        document.getElementById('promo-pref-bar').style.display='block';
+        document.getElementById('btn-sair-conta').style.display='inline-flex';
+        document.getElementById('pref-promo').checked=!!res.aceitaPromocoes;
+        const nome=res.leitor||'Leitor';
+        document.getElementById('leitor-nome').textContent=`Olá, ${nome.split(' ')[0]}`;
+        document.getElementById('leitor-avatar').textContent=nome.charAt(0).toUpperCase();
+        estado.estante=res.estante||[]; renderizarEstante();
+      }catch{sairContaLeitor()}
+    }
+
+    async function salvarPreferenciaPromo(aceita){
+      const res=await apiPost({acao:'atualizarPromocoes',userToken:estado.userToken,aceitaPromocoes:aceita});
+      if(res.ok)showToast('Preferência salva.');
+    }
+
+    function filtrarEstante(t,b){estado.filtroEstante=t;document.querySelectorAll('.category-dock .dock-item').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderizarEstante()}
+
+    function renderizarEstante(){
+      const lista=estado.estante.filter(i=>estado.filtroEstante==='TODOS'||(estado.filtroEstante==='LENDO'&&i.Status_Leitura==='LENDO')||(estado.filtroEstante==='CONCLUIDO'&&i.Status_Leitura==='CONCLUIDO')||(estado.filtroEstante==='PDF'&&(i.Formato==='PDF'||i.Formato==='COMBO'))||(estado.filtroEstante==='FISICO'&&(i.Formato==='FISICO'||i.Formato==='COMBO')));
+      const grid=document.getElementById('grid-estante');
+      if(!lista.length){grid.innerHTML='<p style="color:var(--text-muted)">Nenhuma obra nesta categoria.</p>';return}
+      grid.innerHTML=lista.map(item=>{
+        const link=isSafeURL(item.Link_PDF)?item.Link_PDF:'', pct=Math.max(0,Math.min(100,Number(item.Progresso_Pct)||0));
+        return `<article class="owned-card"><div class="bookmark-ribbon">${htmlLivro3D({ID_Livro:item.ID_Livro,Titulo:item.Titulo,Capa_URL:item.Capa_URL,Colecao:item.Formato},'','nenhum')}</div><span class="format-chip">${escapeHTML(item.Formato)} · ${escapeHTML(item.Status_Entrega||'Disponível')}</span><h4>${escapeHTML(item.Titulo)}</h4><div class="progress-wrap"><div class="progress-labels"><span>Leitura</span><strong data-pct-for="${escapeHTML(item.ID_Pedido)}">${pct}%</strong></div><input class="progress-slider" type="range" min="0" max="100" value="${pct}" data-pedido="${escapeHTML(item.ID_Pedido)}" data-livro="${escapeHTML(item.ID_Livro)}" /></div><div class="owned-actions">${link?`<button type="button" class="btn-navy" onclick="window.open('${escapeHTML(link)}','_blank','noopener')">Abrir PDF</button>`:''}${item.Codigo_Rastreio?`<button type="button" class="pill" onclick="showToast('Rastreio: ${escapeHTML(item.Codigo_Rastreio)}')">Rastreio</button>`:''}</div></article>`;
+      }).join('');
+      grid.querySelectorAll('.progress-slider').forEach(s=>{
+        s.addEventListener('input',()=>{const l=grid.querySelector(`[data-pct-for="${s.dataset.pedido}"]`);if(l)l.textContent=s.value+'%'});
+        s.addEventListener('change',()=>apiPost({acao:'atualizarProgresso',userToken:estado.userToken,idPedido:s.dataset.pedido,idLivro:s.dataset.livro,progresso:Number(s.value)}).then(()=>showToast('Progresso salvo.')));
+      });
+    }
+
+    async function fazerLoginAdmin(){
+      const senha=document.getElementById('input-senha-admin').value; if(!senha)return;
+      try{
+        const res=await apiPost({acao:'loginAdmin',senha});
+        if(!res.ok)return showToast(res.erro||'Credenciais inválidas.');
+        estado.adminToken=res.token; sessionStorage.setItem('ss_admin_token',res.token);
+        document.getElementById('input-senha-admin').value=''; mostrarDashboardAdmin();
+      }catch(e){showToast(e.message||'Falha ao autenticar.')}
+    }
+    function mostrarDashboardAdmin(){document.getElementById('admin-login-panel').style.display='none';document.getElementById('admin-dashboard').style.display='block';carregarLivrosAdmin()}
+    function sairAdmin(){estado.adminToken='';sessionStorage.removeItem('ss_admin_token');document.getElementById('admin-dashboard').style.display='none';document.getElementById('admin-login-panel').style.display='block'}
+
+    async function carregarLivrosAdmin(){
+      const res=await apiPost({acao:'adminListarLivros',token:estado.adminToken});
+      if(!res.ok){sairAdmin();return showToast('Sessão encerrada.')}
+      estado.livrosAdmin=res.livros||[];
+      document.getElementById('adm-lista-livros').innerHTML=`<table class="adm-table"><thead><tr><th>Obra</th><th>Formato</th><th>PDF</th><th>Dias</th><th></th></tr></thead><tbody>${estado.livrosAdmin.map(l=>`<tr><td><strong>${escapeHTML(l.Titulo)}</strong></td><td>${escapeHTML(l.Formato_Venda)}</td><td>${formatarMoeda(l.Preco_PDF)}</td><td>${Number(l.Dias_Acesso_PDF)||0}</td><td><button type="button" class="pill" onclick="editarLivroNoForm('${escapeHTML(l.ID_Livro)}')">Editar</button></td></tr>`).join('')}</tbody></table>`;
+    }
+
+    function editarLivroNoForm(id){
+      const l=estado.livrosAdmin.find(x=>x.ID_Livro===id);if(!l)return;
+      document.getElementById('adm-form-titulo').textContent=`Editar: ${l.Titulo}`;
+      document.getElementById('adm-id').value=l.ID_Livro; document.getElementById('adm-titulo').value=l.Titulo||''; document.getElementById('adm-subtitulo').value=l.Subtitulo||'';
+      document.getElementById('adm-colecao').value=l.Colecao||'Obras Mediúnicas'; document.getElementById('adm-formato').value=l.Formato_Venda||'AMBOS';
+      document.getElementById('adm-p-fisico').value=l.Preco_Fisico||0; document.getElementById('adm-p-pdf').value=l.Preco_PDF||0; document.getElementById('adm-p-combo').value=l.Preco_Combo||0;
+      document.getElementById('adm-capa').value=l.Capa_URL||''; document.getElementById('adm-dias-pdf').value=l.Dias_Acesso_PDF||0;
+      document.getElementById('adm-estoque').value=l.Estoque_Fisico||0; document.getElementById('adm-destaque').value=l.Destaque_Home||'NAO'; document.getElementById('adm-ativo').value=l.Ativo||'SIM';
+    }
+
+    function limparFormLivro(){
+      document.getElementById('adm-form-titulo').textContent='Nova obra';
+      ['adm-id','adm-titulo','adm-subtitulo','adm-p-fisico','adm-p-pdf','adm-p-combo','adm-capa'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('adm-dias-pdf').value=0; document.getElementById('adm-estoque').value=0; document.getElementById('adm-destaque').value='NAO'; document.getElementById('adm-ativo').value='SIM';
+    }
+
+    async function salvarLivroAdmin(){
+      const titulo=document.getElementById('adm-titulo').value.trim(); if(!titulo)return showToast('Informe o título.');
+      const btn=document.getElementById('btn-salvar-livro'); btn.disabled=true;
+      try{
+        const res=await apiPost({acao:'adminSalvarLivro',token:estado.adminToken,livro:{ID_Livro:document.getElementById('adm-id').value,Titulo:titulo,Subtitulo:document.getElementById('adm-subtitulo').value.trim(),Colecao:document.getElementById('adm-colecao').value,Formato_Venda:document.getElementById('adm-formato').value,Preco_Fisico:document.getElementById('adm-p-fisico').value,Preco_PDF:document.getElementById('adm-p-pdf').value,Preco_Combo:document.getElementById('adm-p-combo').value,Capa_URL:document.getElementById('adm-capa').value.trim(),Dias_Acesso_PDF:document.getElementById('adm-dias-pdf').value,Estoque_Fisico:document.getElementById('adm-estoque').value,Destaque_Home:document.getElementById('adm-destaque').value,Ativo:document.getElementById('adm-ativo').value}});
+        if(!res.ok)throw new Error(res.erro);
+        showToast('Alterações salvas.'); limparFormLivro(); await carregarLivrosAdmin(); await carregarVitrine();
+      }catch(e){showToast(e.message||'Falha ao salvar.')}finally{btn.disabled=false}
+    }
+  </script>
 </body>
 </html>
