@@ -12,189 +12,119 @@
       --navy-950:#081220; --navy-900:#0B192C; --navy-800:#162D4C;
       --gold-600:#A88332; --gold-500:#C9A24B; --gold-400:#E2BE6A; --gold-100:#F5EBD4;
       --ivory-50:#FCF9F2; --ivory-100:#F7F3EA; --ivory-200:#EFE9DC; --ivory-300:#E3DACB;
-      --ink:#1D2939; --muted:#5B6676; --line:#E7E1D6; --accent:#C85A4B; --white:#FFFFFF;
-      --font-serif:'Cormorant Garamond',Georgia,serif; --font-sans:'Plus Jakarta Sans',system-ui,sans-serif;
+      --ink:#182230; --muted:#5B6676; --line:#E7E1D6; --white:#FFFFFF;
+      --serif:'Cormorant Garamond',Georgia,serif; --sans:'Plus Jakarta Sans',system-ui,sans-serif;
       --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
       --shadow-card:0 14px 32px rgba(11,25,44,.08); --shadow-soft:0 6px 18px rgba(11,25,44,.06);
-      --transition:.26s cubic-bezier(.22,1,.36,1);
     }
     *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:var(--font-sans);background:var(--ivory-100);color:var(--ink);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
-    a{color:inherit;text-decoration:none} button,input,select{font-family:inherit} button{cursor:pointer;border:none;background:none} img{max-width:100%;display:block}
-    .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-    .view-section{display:none;flex:1;animation:fadeIn .25s ease} .view-section.active{display:block}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    body{font-family:var(--sans);background:var(--ivory-100);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+    button,input,select{font-family:inherit} button{cursor:pointer;border:none;background:none} img{max-width:100%;display:block}
+    .ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .view{display:none;flex:1}.view.active{display:block}
 
-    /* TOPO DO INÍCIO */
+    /* TOPO */
     .topbar{background:var(--ivory-50);border-bottom:2px solid var(--gold-500);position:sticky;top:0;z-index:100}
-    .topbar-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{display:flex;align-items:center;gap:10px}
-    .brand-monogram{font-family:var(--font-serif);font-size:2.1rem;font-weight:700;line-height:1;color:var(--gold-500);letter-spacing:-5px;padding-right:4px}
-    .brand-text strong{display:block;font-family:var(--font-serif);font-size:1.15rem;color:var(--navy-900);line-height:1.05}
-    .brand-text span{font-size:.62rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
-    .nav-links{display:flex;align-items:center;gap:26px}
+    .topbar-inner{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;text-align:left}
+    .brand-mono{font-family:var(--serif);font-size:2.1rem;font-weight:700;color:var(--gold-500);letter-spacing:-5px;padding-right:4px}
+    .brand strong{display:block;font-family:var(--serif);font-size:1.15rem;color:var(--navy-900);line-height:1.05}
+    .brand span{font-size:.62rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
+    .nav-links{display:flex;gap:24px}
     .nav-link{font-size:.9rem;font-weight:500;color:var(--navy-900);padding:6px 2px;position:relative}
-    .nav-link:hover,.nav-link.active{color:var(--gold-600)}
+    .nav-link.active{color:var(--gold-600)}
     .nav-link.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--gold-500)}
-    .nav-actions{display:flex;align-items:center;gap:10px}
-    .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--navy-900);border:1px solid var(--ivory-300);background:var(--white)}
-    .icon-btn:hover{border-color:var(--gold-500)}
+    .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ivory-300);background:#fff;color:var(--navy-900)}
 
-    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:8px;background:linear-gradient(180deg,#E6C677,#C9A24B);color:var(--navy-950);font-weight:700;font-size:.9rem;box-shadow:0 8px 18px rgba(0,0,0,.22)}
-    .btn-gold:disabled{opacity:.6;cursor:not-allowed}
-    .btn-dark{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:.86rem}
-    .btn-ghost-light{color:var(--ivory-50);font-weight:500;font-size:.92rem;padding:6px 2px}
-    .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid var(--line);color:var(--muted);background:var(--white)}
-    .pill.active,.pill:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+    /* BOTÕES */
+    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:8px;background:linear-gradient(180deg,#E6C677,#C9A24B);color:var(--navy-950);font-weight:700;font-size:.88rem}
+    .btn-dark{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--navy-900);color:#fff;font-weight:600;font-size:.86rem}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:.8rem;font-weight:600}
+    .pill.active{background:var(--navy-900);color:var(--gold-400);border-color:var(--navy-900)}
 
-    /* INÍCIO */
-    .home-wrap{max-width:1180px;margin:0 auto;padding:22px 24px 36px;width:100%}
-    .hero-banner{position:relative;border-radius:var(--radius-md);overflow:hidden;min-height:430px;display:grid;grid-template-columns:1.05fr .95fr;background:radial-gradient(circle at 22% 18%,rgba(201,162,75,.24),transparent 42%),linear-gradient(135deg,#0B1A2E 0%,#122844 52%,#0A1626 100%);box-shadow:var(--shadow-card)}
-    .hero-copy{padding:52px 44px;display:flex;flex-direction:column;justify-content:center;color:var(--white)}
-    .hero-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-400);margin-bottom:14px}
-    .hero-title{font-family:var(--font-serif);font-size:clamp(2.2rem,3.6vw,3.2rem);font-weight:600;line-height:1.06;color:var(--ivory-50);margin-bottom:16px}
-    .hero-desc{font-size:.94rem;color:rgba(247,243,234,.84);max-width:410px;margin-bottom:26px}
-    .hero-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-    .hero-stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:34px 24px 0}
+    /* HOME (ESSÊNCIA PRESERVADA) */
+    .home-wrap{max-width:1180px;margin:0 auto;padding:22px 24px 40px;width:100%}
+    .hero-banner{border-radius:var(--radius-md);overflow:hidden;min-height:420px;display:grid;grid-template-columns:1.05fr .95fr;background:radial-gradient(circle at 22% 18%,rgba(201,162,75,.24),transparent 42%),linear-gradient(135deg,#0B1A2E 0%,#122844 55%,#0A1626 100%);box-shadow:var(--shadow-card)}
+    .hero-copy{padding:48px 42px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+    .hero-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:2px;color:var(--gold-400);margin-bottom:12px}
+    .hero-title{font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3.1rem);line-height:1.06;color:var(--ivory-50);margin-bottom:14px}
+    .hero-desc{font-size:.94rem;color:rgba(247,243,234,.85);max-width:410px;margin-bottom:24px}
+    .hero-stage{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:30px 20px 0}
     .hero-books{display:flex;align-items:flex-end;justify-content:center;gap:6px;z-index:3;transform:translateY(10px)}
-    .hero-book{width:104px;aspect-ratio:2/3.05;border-radius:3px 7px 7px 3px;overflow:hidden;position:relative;background:var(--navy-800);box-shadow:-6px 10px 20px rgba(0,0,0,.45);cursor:pointer;transition:transform var(--transition)}
-    .hero-book:hover{transform:translateY(-8px)}
+    .hero-book{width:102px;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;overflow:hidden;position:relative;background:var(--navy-800);box-shadow:-6px 10px 20px rgba(0,0,0,.45);cursor:pointer}
     .hero-book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .hero-book-fallback{position:relative;z-index:1;height:100%;padding:12px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#fff}
-    .hero-book-fallback small{font-size:.58rem;color:var(--gold-400);text-transform:uppercase}
-    .hero-book-fallback strong{font-family:var(--font-serif);font-size:.96rem;line-height:1.1}
-    .hero-shelf{width:100%;height:46px;background:linear-gradient(180deg,#EFE6D5 0%,#D8C8AE 55%,#B7A384 100%);border-top:1px solid rgba(255,255,255,.65);z-index:2}
+    .hero-shelf{width:100%;height:44px;background:linear-gradient(180deg,#EFE6D5 0%,#D8C8AE 55%,#B7A384 100%);z-index:2}
+    .collections-row{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:24px}
+    .col-card{background:#fff;border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:22px 24px;display:flex;align-items:center;gap:18px;box-shadow:var(--shadow-soft);cursor:pointer}
+    .col-card h3{font-family:var(--serif);font-size:1.6rem;color:var(--navy-900)}
+    .col-card p{font-size:.88rem;color:var(--muted)}
 
-    .collections-row{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:26px}
-    .col-card{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:24px 26px;display:flex;align-items:center;gap:22px;box-shadow:var(--shadow-soft);cursor:pointer;transition:transform var(--transition),border-color var(--transition)}
-    .col-card:hover{transform:translateY(-3px);border-color:var(--gold-500)}
-    .col-thumbs{display:flex;align-items:center;flex-shrink:0}
-    .col-thumb{width:76px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--navy-900);color:#fff;box-shadow:4px 8px 16px rgba(11,25,44,.22);position:relative}
-    .col-thumb+.col-thumb{margin-left:-24px;transform:translateY(6px)}
-    .col-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .col-card h3{font-family:var(--font-serif);font-size:1.65rem;color:var(--navy-900);margin-bottom:6px;line-height:1.1}
-    .col-card p{font-size:.88rem;color:var(--muted);margin-bottom:10px}
-    .col-link{font-size:.86rem;font-weight:700;color:var(--navy-900)}
+    /* CATÁLOGO */
+    .page-wrap{max-width:1180px;margin:26px auto 52px;padding:0 24px;width:100%}
+    .toolbar{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:20px}
+    .search-box{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px}
+    .search-box input{width:100%;border:none;background:transparent;outline:none}
+    .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+    .book-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+    .book-cover{width:124px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;position:relative;background:var(--navy-900);color:#fff;margin-bottom:12px;cursor:pointer}
+    .book-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .book-card h4{font-family:var(--serif);font-size:1.2rem;color:var(--navy-900)}
+    .book-price{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
 
-    /* CATÁLOGO NO ESTILO DA REFERÊNCIA CLARA */
-    .catalog-shell{display:grid;grid-template-columns:72px 1fr 330px;min-height:calc(100vh - 66px);background:var(--ivory-50)}
-    .side-rail{border-right:1px solid var(--line);background:var(--ivory-50);display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:16px;position:sticky;top:66px;height:calc(100vh - 66px)}
-    .rail-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-    .rail-btn.active{background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(200,90,75,.28)}
-    .rail-btn:hover:not(.active){background:var(--ivory-200);color:var(--ink)}
+    /* LEITOR EMBUTIDO */
+    .reader-shell{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;margin-top:20px;box-shadow:var(--shadow-soft)}
+    .reader-bar{background:var(--navy-900);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .reader-frame{width:100%;height:72vh;min-height:420px;border:none;display:block;background:#F4F1EA}
 
-    .catalog-center{padding:26px 34px 52px;max-width:980px;width:100%;margin:0 auto}
-    .catalog-search-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:28px}
-    .catalog-search{display:flex;align-items:center;gap:10px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px}
-    .catalog-search input{width:100%;border:none;background:transparent;font-size:.94rem;color:var(--ink);outline:none}
-    .catalog-select{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.84rem;font-weight:600;color:var(--ink)}
+    /* FORMULÁRIOS & MODAL */
+    .auth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:20px}
+    .card-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:20px}
+    .form-group{margin-bottom:12px}.form-group label{display:block;font-size:.78rem;font-weight:600;margin-bottom:4px}
+    .form-group input,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:.88rem}
+    .modal{position:fixed;inset:0;background:rgba(8,18,32,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:250}.modal.open{display:flex}
+    .modal-box{background:var(--ivory-50);border:1px solid var(--gold-500);border-radius:var(--radius-lg);max-width:480px;width:100%;padding:24px;max-height:92vh;overflow-y:auto}
+    .fmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .fmt-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 6px;font-size:.8rem;text-align:center}.fmt-btn.active{border-color:var(--gold-500);background:var(--gold-100);font-weight:700}
+    .toast-wrap{position:fixed;bottom:76px;right:20px;z-index:400;display:flex;flex-direction:column;gap:8px}.toast{background:var(--navy-900);color:#fff;border:1px solid var(--gold-500);padding:11px 16px;border-radius:8px;font-size:.85rem}
 
-    .catalog-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;margin-bottom:34px}
-    .catalog-hero h2{font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3.1rem);line-height:1.03;font-weight:600;margin-bottom:12px}
-    .catalog-hero p{font-size:.9rem;color:var(--muted);max-width:380px;margin-bottom:20px}
-    .open-book-frame{background:linear-gradient(145deg,#EFE8DA,#E3D8C3);border-radius:var(--radius-lg);padding:20px;box-shadow:0 18px 34px rgba(29,41,57,.1)}
-    .open-book{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:4/3;background:#fff;border-radius:8px;overflow:hidden}
-    .open-page-l{padding:16px;border-right:1px solid var(--line);background:#FCFBF7;font-family:var(--serif);font-size:.88rem;color:var(--ink)}
-    .open-page-r{padding:16px;background:radial-gradient(circle at 70% 35%,var(--gold-100),#FFFDF9 72%);display:flex;flex-direction:column;justify-content:space-between}
-    .open-page-r strong{font-family:var(--serif);font-size:1.15rem;color:var(--ink)}
+    /* BARRA INFERIOR NO CELULAR */
+    .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--ivory-50);border-top:1px solid var(--line);padding:8px 12px;justify-content:space-around;z-index:120}
+    .mobile-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;color:var(--muted);font-weight:600}
+    .mobile-nav button.active{color:var(--gold-600)}
 
-    .catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-    .catalog-head h3{font-family:var(--serif);font-size:1.75rem;font-weight:600}
-    .catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:36px}
-    .cat-card{cursor:pointer}
-    .cat-cover{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#233349,#0F172A);color:#fff;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:12px;box-shadow:0 12px 24px rgba(29,41,57,.15);transition:transform var(--transition)}
-    .cat-card:hover .cat-cover{transform:translateY(-5px)}
-    .cat-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .cat-title{font-family:var(--serif);font-size:1rem;font-weight:700;position:relative;z-index:2;text-align:center}
-    .cat-sub{font-size:.64rem;color:var(--gold-100);position:relative;z-index:2;text-align:center}
-    .cat-card h4{font-size:.88rem;font-weight:600;margin-top:10px}
-    .cat-meta{font-size:.76rem;color:var(--muted)}
-
-    .series-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .series-box h4{font-family:var(--serif);font-size:1.4rem}
-    .series-box p{font-size:.84rem;color:var(--muted)}
-
-    .catalog-right{border-left:1px solid var(--line);background:var(--ivory-200);padding:24px;display:flex;flex-direction:column;gap:24px;position:sticky;top:66px;height:calc(100vh - 66px);overflow-y:auto}
-    .reader-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:.86rem;font-weight:600}
-    .avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700}
-    .preview-box h3{font-family:var(--serif);font-size:1.85rem;line-height:1.06;margin-bottom:6px}
-    .preview-pages{font-size:.82rem;font-weight:700;color:var(--accent);margin-bottom:8px}
-    .preview-box p{font-size:.84rem;color:var(--muted);margin-bottom:14px}
-    .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-    .cal-head h4{font-family:var(--serif);font-size:1.3rem}
-    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-    .cal-day{padding:7px 2px;border-radius:10px;font-size:.72rem;color:var(--muted)}
-    .cal-day strong{display:block;font-size:.86rem;color:var(--ink)}
-    .cal-day.today{background:var(--gold-100);border:1px solid var(--gold-500);color:var(--ink)}
-    .note-item{display:flex;gap:10px;margin-bottom:12px}
-    .note-item strong{display:block;font-size:.84rem}
-    .note-item p{font-size:.78rem;color:var(--muted)}
-
-    /* MINHA ÁREA & ADMIN */
-    .page-wrap{max-width:1120px;margin:30px auto 56px;padding:0 24px;width:100%}
-    .auth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px}
-    .card-box{background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-soft)}
-    .form-group{margin-bottom:12px}.form-group label{display:block;font-size:.78rem;font-weight:600;color:var(--navy-900);margin-bottom:4px}
-    .form-group input,.form-group select{width:100%;padding:9px 11px;border:1px solid var(--ivory-300);border-radius:8px;background:#fff;font-size:.88rem}
-    .check-row{display:flex;align-items:center;gap:8px;font-size:.84rem;margin:10px 0 14px}
-    .admin-layout{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
-    .admin-login-box{max-width:400px;margin:54px auto;background:var(--white);border:1px solid var(--ivory-300);border-radius:var(--radius-lg);padding:34px;text-align:center;box-shadow:var(--shadow-card)}
-    table.adm-table{width:100%;border-collapse:collapse;font-size:.85rem}table.adm-table th{text-align:left;padding:10px;background:var(--navy-900);color:#fff}table.adm-table td{padding:9px;border-bottom:1px solid var(--ivory-200)}
-
-    /* MODAL & TOAST */
-    .modal-backdrop{position:fixed;inset:0;background:rgba(8,18,32,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:300}.modal-backdrop.open{display:flex}
-    .modal-card{background:var(--ivory-50);border:1px solid var(--gold-500);border-radius:var(--radius-lg);max-width:500px;width:100%;padding:26px;max-height:92vh;overflow-y:auto}
-    .format-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
-    .format-opt{border:1px solid var(--ivory-300);background:#fff;border-radius:8px;padding:10px 8px;text-align:center;font-size:.8rem}.format-opt.selected{border-color:var(--gold-500);background:var(--gold-100);font-weight:700}
-    .checkout-summary{background:var(--ivory-200);border-radius:8px;padding:12px;margin:12px 0;font-size:.88rem}.checkout-summary div{display:flex;justify-content:space-between;margin-bottom:4px}.total-row{font-weight:700;border-top:1px solid var(--ivory-300);padding-top:6px;margin-top:6px}
-    .toast-container{position:fixed;bottom:22px;right:22px;z-index:500;display:flex;flex-direction:column;gap:8px}.toast{background:var(--navy-900);color:#fff;border:1px solid var(--gold-500);border-radius:8px;padding:12px 16px;font-size:.86rem}
-
-    .site-footer{background:var(--ivory-200);border-top:1px solid var(--ivory-300);text-align:center;padding:24px 20px;margin-top:auto}
-    .site-footer p{font-size:.88rem;color:var(--navy-900);font-weight:500}
-    .footer-ornament{color:var(--gold-500);font-size:1.05rem;margin-top:6px;letter-spacing:4px}
-
-    @media(max-width:1060px){.catalog-shell{grid-template-columns:68px 1fr}.catalog-right{position:static;height:auto;border-left:none;border-top:1px solid var(--line)}.hero-banner,.collections-row,.admin-layout,.auth-grid{grid-template-columns:1fr}}
-    @media(max-width:740px){.nav-links{display:none}.catalog-shell{grid-template-columns:1fr}.side-rail{flex-direction:row;height:auto;position:static;border-right:none;border-bottom:1px solid var(--line);padding:12px 16px}.catalog-hero,.catalog-grid,.catalog-search-row,.format-options{grid-template-columns:1fr}.hero-books .hero-book{width:74px}}
+    .footer{background:var(--ivory-200);border-top:1px solid var(--ivory-300);text-align:center;padding:22px 18px;margin-top:auto}
+    @media(max-width:860px){.hero-banner,.collections-row,.auth-grid,.toolbar{grid-template-columns:1fr}.nav-links{display:none}.mobile-nav{display:flex}body{padding-bottom:64px}.hero-book{width:76px}}
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#inicio" class="brand" onclick="showView('home');return false;">
-        <span class="brand-monogram">SS</span>
-        <div class="brand-text"><strong>SILVIO SIQUEIRA</strong><span>OBRAS &amp; CONSCIÊNCIA</span></div>
-      </a>
-      <nav class="nav-links" aria-label="Navegação">
-        <button class="nav-link active" data-view="home" onclick="showView('home')">Obras</button>
-        <button class="nav-link" data-view="explorar" onclick="filtrarPorColecao('TODAS')">Evangelho no Lar</button>
-        <button class="nav-link" data-view="explorar" onclick="filtrarPorColecao('Saúde & Consciência')">Saúde &amp; Consciência</button>
-        <button class="nav-link" data-view="explorar" onclick="showView('explorar')">Comprar</button>
+      <button class="brand" onclick="showView('home')">
+        <span class="brand-mono">SS</span>
+        <div class="brand"><strong>SILVIO SIQUEIRA</strong><span>Obras &amp; Consciência</span></div>
+      </button>
+      <nav class="nav-links">
+        <button class="nav-link active" data-v="home" onclick="showView('home')">Obras</button>
+        <button class="nav-link" data-v="explorar" onclick="showView('explorar')">Catálogo</button>
+        <button class="nav-link" data-v="area" onclick="showView('area')">Minha Área</button>
       </nav>
-      <div class="nav-actions">
-        <button class="icon-btn" title="Buscar obras" aria-label="Buscar obras" onclick="showView('explorar')">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-        <button class="icon-btn" title="Minha Área" aria-label="Minha Área" onclick="showView('area')">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        </button>
-        <button class="icon-btn" title="Acesso restrito" aria-label="Acesso restrito" onclick="showView('admin')">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </button>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" title="Minha Área" onclick="showView('area')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></button>
+        <button class="icon-btn" title="Acesso restrito" onclick="showView('admin')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
       </div>
     </div>
   </header>
 
-  <!-- INÍCIO (VITRINE ORIGINAL) -->
-  <main id="view-home" class="view-section active">
+  <main id="view-home" class="view active">
     <div class="home-wrap">
       <section class="hero-banner">
         <div class="hero-copy">
           <span class="hero-eyebrow">LIVROS E ENSINAMENTOS</span>
           <h1 class="hero-title">Silvio Siqueira — Obras de Luz, Consciência e Saúde</h1>
-          <p class="hero-desc">Descubra ensinamentos que unem espiritualidade, saúde integral e expansão da consciência para uma vida plena e longeva.</p>
-          <div class="hero-cta">
+          <p class="hero-desc">Edições físicas definitivas e leitura digital por prazo definido em benefício do Lar Espírita Frei Betto de Cristo.</p>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
             <button class="btn-gold" onclick="showView('explorar')">Explorar Catálogo →</button>
-            <button class="btn-ghost-light" onclick="showView('area')">Acessar Meus Livros</button>
+            <button style="color:var(--ivory-50);font-weight:500" onclick="showView('area')">Minha Área</button>
           </div>
         </div>
         <div class="hero-stage">
@@ -206,194 +136,123 @@
     </div>
   </main>
 
-  <!-- CATÁLOGO (LAYOUT CLARO DA IMAGEM) -->
-  <section id="view-explorar" class="view-section">
-    <div class="catalog-shell">
-      <aside class="side-rail" aria-label="Atalhos do catálogo">
-        <button class="rail-btn" title="Início" onclick="showView('home')"><svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
-        <button class="rail-btn active" title="Catálogo" onclick="showView('explorar')"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
-        <button class="rail-btn" title="Minha Área" onclick="showView('area')"><svg class="ico" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
-        <button class="rail-btn" title="Acesso restrito" onclick="showView('admin')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
-      </aside>
-
-      <div class="catalog-center">
-        <div class="catalog-search-row">
-          <div class="catalog-search">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="input-busca" type="search" placeholder="Buscar obra, autor, coleção..." />
-          </div>
-          <select id="select-colecao" class="catalog-select" onchange="definirColecao(this.value)">
-            <option value="TODAS">Todas as coleções</option>
-          </select>
+  <section id="view-explorar" class="view">
+    <div class="page-wrap">
+      <div class="toolbar">
+        <div class="search-box"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca" type="search" placeholder="Buscar obra ou coleção..." /></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="pill active" onclick="setFiltro('TODOS',this)">Todos</button>
+          <button class="pill" onclick="setFiltro('FISICO',this)">Físico</button>
+          <button class="pill" onclick="setFiltro('PDF',this)">PDF</button>
+          <button class="pill" onclick="setFiltro('COMBO',this)">Combo</button>
         </div>
-
-        <div class="catalog-hero">
-          <div>
-            <h2 id="cat-saudacao">Boa leitura,<br>Leitor</h2>
-            <p id="cat-sub">Escolha uma obra para ver o prazo de leitura digital ou adquirir a edição física definitiva.</p>
-            <button class="btn-dark" onclick="abrirCheckoutDestaque()">Começar leitura ↗</button>
-          </div>
-          <div class="open-book-frame">
-            <div class="open-book">
-              <div class="open-page-l" id="pagina-esq">Estudos, saúde integral e consciência aplicados ao cotidiano.</div>
-              <div class="open-page-r">
-                <strong id="pagina-dir">Obra em destaque</strong>
-                <span style="font-size:.75rem;color:var(--muted)">Silvio Siqueira</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="catalog-head">
-          <h3>Em Alta Agora</h3>
-          <div class="filter-pills">
-            <button class="pill active" onclick="definirFiltro('TODOS',this)">Todos</button>
-            <button class="pill" onclick="definirFiltro('FISICO',this)">Físico</button>
-            <button class="pill" onclick="definirFiltro('PDF',this)">PDF</button>
-            <button class="pill" onclick="definirFiltro('COMBO',this)">Combo</button>
-          </div>
-        </div>
-        <div id="grid-catalogo" class="catalog-grid"></div>
-
-        <div class="catalog-head"><h3>Nova Coleção em Série</h3></div>
-        <div id="bloco-serie"></div>
       </div>
-
-      <aside class="catalog-right">
-        <div class="reader-top">
-          <span id="perfil-nome">Leitor</span>
-          <div class="avatar" id="perfil-avatar">L</div>
-        </div>
-        <div class="preview-box">
-          <h3 id="aside-titulo">Selecione uma obra</h3>
-          <div id="aside-pages" class="preview-pages">0 / 300 pág.</div>
-          <p id="aside-sub">Passe o cursor ou clique em uma capa para escolher o formato.</p>
-          <button class="btn-gold" style="width:100%" onclick="abrirCheckoutDestaque()">Escolher Formato</button>
-        </div>
-        <div>
-          <div class="cal-head">
-            <h4>Calendário de Leitura</h4>
-            <div style="display:flex;gap:8px">
-              <button onclick="mudarSemana(-7)" aria-label="Semana anterior">‹</button>
-              <button onclick="mudarSemana(7)" aria-label="Próxima semana">›</button>
-            </div>
-          </div>
-          <div id="week-strip" class="cal-grid"></div>
-        </div>
-        <div>
-          <div class="cal-head"><h4>Notas de Leitores</h4></div>
-          <div id="lista-notas" class="note-item"><div><strong>Comunidade</strong><p id="reflexao-texto">Leituras que acompanham o estudo diário e a serenidade.</p></div></div>
-        </div>
-      </aside>
+      <div id="grid-catalogo" class="catalog-grid"></div>
     </div>
   </section>
 
-  <!-- MINHA ÁREA -->
-  <section id="view-area" class="view-section">
+  <section id="view-area" class="view">
     <div class="page-wrap">
-      <div class="catalog-head">
-        <div><h2 id="leitor-nome">Minha Área</h2><p id="leitor-status" style="color:var(--muted)">Entre ou crie sua conta para acessar suas obras e lançamentos.</p></div>
-        <button id="btn-sair-conta" class="pill" style="display:none" onclick="sairContaLeitor()">Sair da conta</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+        <h2 id="leitor-nome" style="font-family:var(--serif);font-size:2rem">Minha Área</h2>
+        <button id="btn-sair-leitor" class="pill" style="display:none" onclick="sairLeitor()">Sair</button>
       </div>
-      <div id="auth-panels" class="auth-grid">
+      <div id="painel-auth" class="auth-grid">
         <div class="card-box">
-          <h4 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Entrar na conta</h4>
+          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Entrar</h3>
           <div class="form-group"><label>E-mail</label><input id="login-email" type="email" /></div>
           <div class="form-group"><label>Senha</label><input id="login-senha" type="password" /></div>
-          <button class="btn-dark" style="width:100%" onclick="loginContaLeitor()">Entrar</button>
+          <button class="btn-dark" style="width:100%" onclick="loginLeitor()">Entrar</button>
         </div>
         <div class="card-box">
-          <h4 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Criar conta</h4>
-          <div class="form-group"><label>Nome completo</label><input id="cad-nome" type="text" /></div>
+          <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Criar conta</h3>
+          <div class="form-group"><label>Nome</label><input id="cad-nome" type="text" /></div>
           <div class="form-group"><label>E-mail</label><input id="cad-email" type="email" /></div>
           <div class="form-group"><label>Senha (mín. 6)</label><input id="cad-senha" type="password" /></div>
-          <label class="check-row"><input id="cad-promo" type="checkbox" checked /> Receber avisos de lançamentos e promoções</label>
-          <button class="btn-gold" style="width:100%" onclick="registrarContaLeitor()">Cadastrar e entrar</button>
+          <label style="display:flex;gap:8px;font-size:.82rem;margin-bottom:12px"><input id="cad-promo" type="checkbox" checked /> Receber lançamentos e promoções</label>
+          <button class="btn-gold" style="width:100%" onclick="registrarLeitor()">Cadastrar e entrar</button>
         </div>
       </div>
-      <div id="promo-pref-bar" class="card-box" style="display:none;margin-bottom:18px">
-        <label class="check-row" style="margin:0"><input id="pref-promo" type="checkbox" onchange="salvarPreferenciaPromo(this.checked)" /> Receber novidades, lançamentos e promoções nos canais oficiais</label>
+      <div id="bar-promo" class="card-box" style="display:none;margin-bottom:18px">
+        <label style="display:flex;gap:8px;font-size:.86rem"><input id="pref-promo" type="checkbox" onchange="salvarPromo(this.checked)" /> Receber novidades e promoções nos canais oficiais</label>
       </div>
       <div id="grid-estante" class="catalog-grid"></div>
-    </div>
-  </section>
 
-  <!-- ACESSO RESTRITO -->
-  <section id="view-admin" class="view-section">
-    <div class="page-wrap">
-      <div id="admin-login-panel" class="admin-login-box">
-        <h2 style="font-family:var(--font-serif);font-size:2rem;margin-bottom:6px">Acesso Restrito</h2>
-        <p style="color:var(--muted);margin-bottom:18px">Gestão de obras e valores.</p>
-        <div class="form-group"><label>Senha</label><input id="input-senha-admin" type="password" /></div>
-        <button id="btn-login-admin" class="btn-gold" style="width:100%" onclick="fazerLoginAdmin()">Entrar</button>
-      </div>
-      <div id="admin-dashboard" style="display:none">
-        <div class="catalog-head">
-          <h3>Catálogo &amp; Valores</h3>
-          <div class="filter-pills"><button class="pill" onclick="limparFormLivro()">Nova obra</button><button class="pill" onclick="carregarLivrosAdmin()">Atualizar</button><button class="pill" onclick="sairAdmin()">Sair</button></div>
-        </div>
-        <div class="admin-layout">
-          <div class="card-box">
-            <h4 id="adm-form-titulo" style="font-family:var(--font-serif);font-size:1.45rem;margin-bottom:12px">Nova obra</h4>
-            <input type="hidden" id="adm-id" />
-            <div class="form-group"><label>Título *</label><input id="adm-titulo" type="text" /></div>
-            <div class="form-group"><label>Coleção</label><input id="adm-colecao" type="text" value="Obras Mediúnicas" /></div>
-            <div class="form-group"><label>Formato</label><select id="adm-formato"><option value="AMBOS">Físico e PDF</option><option value="FISICO">Apenas Físico</option><option value="PDF">Apenas PDF</option></select></div>
-            <div class="form-group"><label>Preços (Físico / PDF / Combo)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="adm-p-fisico" type="number" step="0.01" placeholder="Físico" /><input id="adm-p-pdf" type="number" step="0.01" placeholder="PDF" /><input id="adm-p-combo" type="number" step="0.01" placeholder="Combo" /></div></div>
-            <div class="form-group"><label>Dias acesso PDF (0 = livre)</label><input id="adm-dias-pdf" type="number" min="0" value="0" /></div>
-            <div class="form-group"><label>Total de páginas</label><input id="adm-pags" type="number" min="1" value="300" /></div>
-            <div class="form-group"><label>Capa (URL/caminho)</label><input id="adm-capa" type="text" /></div>
-            <div class="form-group"><label>Destaque / Visível</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select id="adm-destaque"><option value="NAO">Destaque: Não</option><option value="SIM">Destaque: Sim</option></select><select id="adm-ativo"><option value="SIM">Visível: Sim</option><option value="NAO">Visível: Não</option></select></div></div>
-            <button id="btn-salvar-livro" class="btn-gold" style="width:100%" onclick="salvarLivroAdmin()">Salvar alterações</button>
+      <!-- LEITOR INTERNO -->
+      <div id="leitor-box" class="reader-shell" style="display:none">
+        <div class="reader-bar">
+          <strong id="leitor-livro-titulo">Leitura</strong>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input id="leitor-pag" type="number" min="0" placeholder="Pág." style="width:78px;padding:6px 8px;border-radius:6px;border:none" />
+            <button class="btn-gold" onclick="salvarLeituraAtual()">Salvar progresso</button>
+            <button class="pill" onclick="fecharLeitor()">Fechar</button>
           </div>
-          <div class="card-box" style="overflow-x:auto"><div id="adm-lista-livros"></div></div>
         </div>
+        <iframe id="leitor-frame" class="reader-frame" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- MODAL CHECKOUT -->
-  <div id="modal-checkout" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="catalog-head"><h3 id="ck-titulo">Finalizar pedido</h3><button class="icon-btn" onclick="fecharCheckout()">✕</button></div>
-      <div id="ck-formatos" class="format-options"></div>
-      <div class="form-group"><label>Nome completo *</label><input id="ck-nome" type="text" /></div>
-      <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
-      <div id="ck-endereco-box" class="form-group"><label>Endereço completo *</label><input id="ck-endereco" type="text" /></div>
-      <label class="check-row"><input id="ck-promo" type="checkbox" checked /> Receber lançamentos e promoções</label>
-      <div class="checkout-summary">
-        <div><span>Edição</span><span id="ck-resumo-fmt">—</span></div>
-        <div><span>Frete (planilha)</span><span id="ck-resumo-frete">R$ 0,00</span></div>
-        <div class="total-row"><span>Total</span><span id="ck-resumo-total">R$ 0,00</span></div>
+  <section id="view-admin" class="view">
+    <div class="page-wrap" style="max-width:520px">
+      <div id="adm-login" class="card-box">
+        <h2 style="font-family:var(--serif);font-size:1.9rem;margin-bottom:10px">Acesso Restrito</h2>
+        <div class="form-group"><label>Senha</label><input id="adm-senha" type="password" /></div>
+        <button class="btn-gold" style="width:100%" onclick="loginAdmin()">Entrar</button>
       </div>
-      <button id="btn-confirmar-pedido" class="btn-gold" style="width:100%" onclick="enviarPedidoCheckout()">Confirmar pedido</button>
+      <div id="adm-painel" class="card-box" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="font-family:var(--serif);font-size:1.5rem">Cadastrar / Editar Obra</h3>
+          <button class="pill" onclick="sairAdmin()">Sair</button>
+        </div>
+        <input type="hidden" id="f-id" />
+        <div class="form-group"><label>Título *</label><input id="f-titulo" type="text" /></div>
+        <div class="form-group"><label>Coleção</label><input id="f-colecao" type="text" value="Obras Mediúnicas" /></div>
+        <div class="form-group"><label>Formato</label><select id="f-formato"><option value="AMBOS">Físico e PDF</option><option value="FISICO">Físico</option><option value="PDF">PDF</option></select></div>
+        <div class="form-group"><label>Preços (Físico / PDF / Combo)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="f-pf" type="number" step="0.01" placeholder="Físico" /><input id="f-pp" type="number" step="0.01" placeholder="PDF" /><input id="f-pc" type="number" step="0.01" placeholder="Combo" /></div></div>
+        <div class="form-group"><label>Dias acesso PDF (0 = livre)</label><input id="f-dias" type="number" min="0" value="0" /></div>
+        <div class="form-group"><label>Capa URL</label><input id="f-capa" type="text" /></div>
+        <button class="btn-gold" style="width:100%" onclick="salvarObra()">Salvar obra</button>
+        <div id="adm-lista" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-ck" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="ck-titulo" style="font-family:var(--serif);font-size:1.6rem">Pedido</h3><button onclick="fecharModal()">✕</button></div>
+      <div id="ck-formatos" class="fmt-grid"></div>
+      <div class="form-group"><label>Nome *</label><input id="ck-nome" type="text" /></div>
+      <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
+      <div id="ck-end" class="form-group"><label>Endereço *</label><input id="ck-endereco" type="text" /></div>
+      <div id="ck-resumo" style="font-size:.88rem;font-weight:700;margin-bottom:12px"></div>
+      <button class="btn-gold" style="width:100%" onclick="confirmarPedido()">Confirmar pedido</button>
     </div>
   </div>
 
-  <div id="toast-container" class="toast-container"></div>
-  <footer class="site-footer">
+  <nav class="mobile-nav">
+    <button class="active" data-v="home" onclick="showView('home')">Início</button>
+    <button data-v="explorar" onclick="showView('explorar')">Catálogo</button>
+    <button data-v="area" onclick="showView('area')">Minha Área</button>
+    <button data-v="admin" onclick="showView('admin')">Admin</button>
+  </nav>
+
+  <footer class="footer">
     <p id="footer-texto">Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo</p>
-    <div class="footer-ornament">❖ &bull; ❖</div>
   </footer>
+  <div id="toast-wrap" class="toast-wrap"></div>
 
   <script>
     const CATALOGO_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRijG9sDMVgA1MqE-zGL_5qZJ1G7VdYu3H_4WAQwlnra0KJwZHO3rKb4VunPCDay2lWr4PN4Qy35b6h/pub?gid=0&single=true&output=csv';
     const API_URL = 'https://script.google.com/macros/s/AKfycbwLHL-70q4vUneJpk0fz75I1cMzB-UHfOQ5xPt1uUI6yqbG2USbRydcsJ9R5ywKfqNx/exec';
 
-    const estado = {
-      livros: [], config: {}, reflexoes: [], filtroFormato: 'TODOS', filtroColecao: 'TODAS',
-      busca: '', offsetDias: 0, asideLivroId: null, checkoutLivro: null, checkoutFormato: 'PDF',
-      adminToken: sessionStorage.getItem('ss_admin_token') || '',
-      userToken: sessionStorage.getItem('ss_user_token') || ''
-    };
-
-    const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const st = { livros:[], config:{}, filtro:'TODOS', busca:'', ckLivro:null, ckFmt:'PDF', leituraAtual:null, admToken:sessionStorage.getItem('ss_adm')||'', usrToken:sessionStorage.getItem('ss_usr')||'' };
+    const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const num = v => { const n = Number(String(v??'0').replace(/R\$/gi,'').replace(/\s+/g,'').replace(/\.(?=\d{3}(,|$))/g,'').replace(',','.')); return Number.isFinite(n)?n:0; };
     const moeda = v => 'R$ ' + num(v).toFixed(2).replace('.',',');
     const safeUrl = u => { try { const p = new URL(u, location.origin); return p.protocol==='https:'||p.protocol==='http:'; } catch { return false; } };
-
-    function showToast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.getElementById('toast-container').appendChild(el);setTimeout(()=>el.remove(),3200)}
-    async function apiPost(payload){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return JSON.parse(await r.text())}
+    function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;document.getElementById('toast-wrap').appendChild(el);setTimeout(()=>el.remove(),3200)}
+    async function post(p){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return JSON.parse(await r.text())}
 
     function parseCSV(txt){
       const rows=[];let cur='',line=[],q=false;
@@ -404,18 +263,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      renderCalendario();
-      document.getElementById('input-busca').addEventListener('input', e => { estado.busca = e.target.value.trim().toLowerCase(); renderCatalogo(); });
-      document.getElementById('modal-checkout').addEventListener('click', e => { if (e.target.id==='modal-checkout') fecharCheckout(); });
+      document.getElementById('busca').addEventListener('input', e => { st.busca = e.target.value.trim().toLowerCase(); renderCatalogo(); });
+      document.getElementById('modal-ck').addEventListener('click', e => { if (e.target.id==='modal-ck') fecharModal(); });
       await carregarVitrine();
-      if (estado.userToken) carregarBibliotecaAutenticada();
+      if (st.usrToken) carregarBiblioteca();
     });
 
     function showView(v){
-      document.querySelectorAll('.view-section').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
       document.getElementById('view-'+v).classList.add('active');
-      document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-      if (v==='admin' && estado.adminToken) carregarLivrosAdmin();
+      document.querySelectorAll('.nav-link,.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+      if (v==='admin' && st.admToken) listarAdmin();
       window.scrollTo({top:0,behavior:'smooth'});
     }
 
@@ -424,123 +282,76 @@
         fetch(CATALOGO_CSV_URL,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(parseCSV),
         fetch(`${API_URL}?acao=vitrine`).then(r=>r.ok?r.json():Promise.reject())
       ]);
-      if (apiR.status==='fulfilled' && apiR.value?.ok){ estado.config = apiR.value.config||{}; estado.reflexoes = apiR.value.reflexoes||[]; }
-      if (csvR.status==='fulfilled' && csvR.value.length) estado.livros = csvR.value.filter(l=>String(l.Ativo||'SIM').toUpperCase()==='SIM'&&l.Titulo);
-      else if (apiR.status==='fulfilled' && apiR.value?.livros?.length) estado.livros = apiR.value.livros;
-      if (estado.config.TEXTO_RODAPE) document.getElementById('footer-texto').textContent = estado.config.TEXTO_RODAPE;
-      if (estado.reflexoes.length) document.getElementById('reflexao-texto').textContent = estado.reflexoes[0].Reflexao_Texto;
-      povoarColecoes(); renderHome(); renderCatalogo();
-    }
-
-    function povoarColecoes(){
-      const cols = [...new Set(estado.livros.map(l=>l.Colecao).filter(Boolean))];
-      const sel = document.getElementById('select-colecao');
-      sel.innerHTML = '<option value="TODAS">Todas as coleções</option>' + cols.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      sel.value = estado.filtroColecao;
+      if (apiR.status==='fulfilled' && apiR.value?.ok) st.config = apiR.value.config||{};
+      if (csvR.status==='fulfilled' && csvR.value.length) st.livros = csvR.value.filter(l=>String(l.Ativo||'SIM').toUpperCase()==='SIM'&&l.Titulo);
+      else if (apiR.status==='fulfilled' && apiR.value?.livros?.length) st.livros = apiR.value.livros;
+      if (st.config.TEXTO_RODAPE) document.getElementById('footer-texto').textContent = st.config.TEXTO_RODAPE;
+      renderHome(); renderCatalogo();
     }
 
     function renderHome(){
-      const destaques = estado.livros.filter(l=>String(l.Destaque_Home||'NAO').toUpperCase()==='SIM').slice(0,4);
-      const shelf = destaques.length ? destaques : estado.livros.slice(0,4);
-      document.getElementById('home-shelf').innerHTML = shelf.map(l=>`
-        <div class="hero-book" onclick="abrirCheckout('${esc(l.ID_Livro)}')">
-          ${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}
-          <div class="hero-book-fallback"><small>Silvio Siqueira</small><strong>${esc(l.Titulo)}</strong><span></span></div>
-        </div>`).join('');
-
-      const cols = [...new Set(estado.livros.map(l=>l.Colecao).filter(Boolean))].slice(0,2);
-      document.getElementById('home-collections').innerHTML = cols.map(c=>{
-        const ex = estado.livros.filter(l=>l.Colecao===c).slice(0,2);
-        return `<article class="col-card" onclick="filtrarPorColecao('${esc(c)}')">
-          <div class="col-thumbs">${ex.map(b=>`<div class="col-thumb">${safeUrl(b.Capa_URL)?`<img src="${esc(b.Capa_URL)}" alt="${esc(b.Titulo)}" onerror="this.remove()">`:''}</div>`).join('')}</div>
-          <div><h3>${esc(c)}</h3><p>Edições físicas definitivas e versões digitais para estudo.</p><span class="col-link">Ver coleção →</span></div>
-        </article>`;
-      }).join('');
+      const shelf = st.livros.slice(0,4);
+      document.getElementById('home-shelf').innerHTML = shelf.map(l=>`<div class="hero-book" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}</div>`).join('');
+      const cols = [...new Set(st.livros.map(l=>l.Colecao).filter(Boolean))].slice(0,2);
+      document.getElementById('home-collections').innerHTML = cols.map(c=>`<article class="col-card" onclick="st.busca='${esc(c.toLowerCase())}';renderCatalogo();showView('explorar')"><div><h3>${esc(c)}</h3><p>Edições físicas definitivas e digitais.</p></div></article>`).join('');
     }
 
-    function filtrarPorColecao(c){estado.filtroColecao=c;povoarColecoes();renderCatalogo();showView('explorar')}
-    function definirColecao(c){estado.filtroColecao=c;renderCatalogo()}
-    function definirFiltro(f,btn){estado.filtroFormato=f;document.querySelectorAll('.filter-pills .pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');renderCatalogo()}
-
-    function atualizarPrevia(id){
-      const l = estado.livros.find(x=>x.ID_Livro===id); if(!l)return;
-      estado.asideLivroId = l.ID_Livro;
-      document.getElementById('pagina-dir').textContent = l.Titulo;
-      document.getElementById('aside-titulo').textContent = l.Titulo;
-      document.getElementById('aside-pages').textContent = `0 / ${num(l.Total_Paginas)||300} pág.`;
-      document.getElementById('aside-sub').textContent = l.Subtitulo || l.Colecao || 'Edição disponível';
-    }
-
+    function setFiltro(f,btn){st.filtro=f;document.querySelectorAll('.toolbar .pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');renderCatalogo()}
     function renderCatalogo(){
-      const lista = estado.livros.filter(l =>
-        (!estado.busca || l.Titulo.toLowerCase().includes(estado.busca) || (l.Colecao||'').toLowerCase().includes(estado.busca)) &&
-        (estado.filtroColecao==='TODAS' || l.Colecao===estado.filtroColecao) &&
-        (estado.filtroFormato==='TODOS' || (estado.filtroFormato==='COMBO'?String(l.Formato_Venda).toUpperCase()==='AMBOS':(String(l.Formato_Venda).toUpperCase()===estado.filtroFormato||String(l.Formato_Venda).toUpperCase()==='AMBOS')))
-      );
-      document.getElementById('grid-catalogo').innerHTML = lista.map(l=>`
-        <article class="cat-card" onclick="abrirCheckout('${esc(l.ID_Livro)}')" onmouseenter="atualizarPrevia('${esc(l.ID_Livro)}')">
-          <div class="cat-cover">${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}<span class="cat-sub">Silvio Siqueira</span><span class="cat-title">${esc(l.Titulo)}</span></div>
-          <h4>${esc(l.Titulo)}</h4><div class="cat-meta">${esc(l.Colecao||'Obra')} · ${moeda(Math.min(num(l.Preco_PDF)||num(l.Preco_Fisico),num(l.Preco_Fisico)||num(l.Preco_PDF)))}</div>
-        </article>`).join('');
-
-      const serie = estado.livros.find(l=>l.Serie_Vol) || estado.livros[0];
-      document.getElementById('bloco-serie').innerHTML = serie ? `<div class="series-box"><div><h4>${esc(serie.Titulo)}</h4><p>${esc(serie.Subtitulo||serie.Colecao||'Coleção em série')}</p></div><button class="btn-dark" onclick="abrirCheckout('${esc(serie.ID_Livro)}')">Escolher edição</button></div>` : '';
-
-      const dest = estado.livros.find(l=>l.ID_Livro===estado.config.LIVRO_DESTAQUE_ID) || estado.livros[0];
-      if (dest) atualizarPrevia(dest.ID_Livro);
+      const lista = st.livros.filter(l=>(!st.busca||l.Titulo.toLowerCase().includes(st.busca)||(l.Colecao||'').toLowerCase().includes(st.busca))&&(st.filtro==='TODOS'||String(l.Formato_Venda).toUpperCase()===st.filtro||String(l.Formato_Venda).toUpperCase()==='AMBOS'));
+      document.getElementById('grid-catalogo').innerHTML = lista.map(l=>`<article class="book-card"><div class="book-cover" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL)?`<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">`:''}</div><h4>${esc(l.Titulo)}</h4><div class="book-price">PDF ${moeda(l.Preco_PDF)} · Físico ${moeda(l.Preco_Fisico)}</div><button class="btn-dark" style="width:100%" onclick="abrirCheckout('${esc(l.ID_Livro)}')">Escolher</button></article>`).join('');
     }
 
-    function mudarSemana(d){estado.offsetDias+=d;renderCalendario()}
-    function renderCalendario(){
-      const dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], hoje=new Date(), base=new Date(hoje);
-      base.setDate(hoje.getDate()-hoje.getDay()+estado.offsetDias);
-      document.getElementById('week-strip').innerHTML = Array.from({length:7},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return `<div class="cal-day ${d.toDateString()===hoje.toDateString()?'today':''}">${dias[i]}<strong>${d.getDate()}</strong></div>`}).join('');
-    }
-
-    function abrirCheckoutDestaque(){if(estado.asideLivroId)abrirCheckout(estado.asideLivroId)}
     function abrirCheckout(id){
-      const l=estado.livros.find(x=>x.ID_Livro===id); if(!l)return; estado.checkoutLivro=l;
-      const fmt=String(l.Formato_Venda||'AMBOS').toUpperCase(), ops=[];
-      if(fmt!=='FISICO')ops.push({id:'PDF',label:'PDF',preco:num(l.Preco_PDF)});
-      if(fmt!=='PDF')ops.push({id:'FISICO',label:'Físico',preco:num(l.Preco_Fisico)});
-      if(fmt==='AMBOS')ops.push({id:'COMBO',label:'Combo',preco:num(l.Preco_Combo)});
-      estado.checkoutFormato = ops[0]?.id || 'PDF';
-      document.getElementById('ck-titulo').textContent = l.Titulo;
-      document.getElementById('ck-formatos').innerHTML = ops.map(o=>`<button type="button" class="format-opt ${o.id===estado.checkoutFormato?'selected':''}" onclick="selecionarFmt('${o.id}',this)">${esc(o.label)}<br>${moeda(o.preco)}</button>`).join('');
-      atualizarResumo(); document.getElementById('modal-checkout').classList.add('open');
+      const l=st.livros.find(x=>x.ID_Livro===id);if(!l)return;st.ckLivro=l;
+      const fmt=String(l.Formato_Venda||'AMBOS').toUpperCase(),ops=[];
+      if(fmt!=='FISICO')ops.push({id:'PDF',label:'PDF',p:num(l.Preco_PDF)});
+      if(fmt!=='PDF')ops.push({id:'FISICO',label:'Físico',p:num(l.Preco_Fisico)});
+      if(fmt==='AMBOS')ops.push({id:'COMBO',label:'Combo',p:num(l.Preco_Combo)});
+      st.ckFmt=ops[0]?.id||'PDF';
+      document.getElementById('ck-titulo').textContent=l.Titulo;
+      document.getElementById('ck-formatos').innerHTML=ops.map(o=>`<button type="button" class="fmt-btn ${o.id===st.ckFmt?'active':''}" onclick="st.ckFmt='${o.id}';atualizarCk()">${esc(o.label)}<br>${moeda(o.p)}</button>`).join('');
+      atualizarCk(); document.getElementById('modal-ck').classList.add('open');
     }
-    function selecionarFmt(f,b){estado.checkoutFormato=f;document.querySelectorAll('.format-opt').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');atualizarResumo()}
-    function atualizarResumo(){
-      const l=estado.checkoutLivro, pdf=estado.checkoutFormato==='PDF';
-      document.getElementById('ck-endereco-box').style.display = pdf?'none':'block';
-      const preco = estado.checkoutFormato==='FISICO'?num(l.Preco_Fisico):estado.checkoutFormato==='COMBO'?num(l.Preco_Combo):num(l.Preco_PDF);
-      const frete = pdf?0:(num(estado.config.FRETE_FIXO_FALLBACK)||18);
-      document.getElementById('ck-resumo-fmt').textContent = `${estado.checkoutFormato} · ${moeda(preco)}`;
-      document.getElementById('ck-resumo-frete').textContent = pdf?'Sem frete':moeda(frete);
-      document.getElementById('ck-resumo-total').textContent = moeda(preco+frete);
+    function atualizarCk(){
+      const l=st.ckLivro,pdf=st.ckFmt==='PDF';
+      document.getElementById('ck-end').style.display=pdf?'none':'block';
+      const p=st.ckFmt==='FISICO'?num(l.Preco_Fisico):st.ckFmt==='COMBO'?num(l.Preco_Combo):num(l.Preco_PDF);
+      const fr=pdf?0:(num(st.config.FRETE_FIXO_FALLBACK)||18);
+      document.getElementById('ck-resumo').textContent=`Total: ${moeda(p+fr)} (Frete: ${pdf?'Grátis':moeda(fr)})`;
     }
-    function fecharCheckout(){document.getElementById('modal-checkout').classList.remove('open')}
-
-    async function enviarPedidoCheckout(){
-      const nome=document.getElementById('ck-nome').value.trim(), email=document.getElementById('ck-email').value.trim();
-      if(!nome||!email)return showToast('Informe nome e e-mail.');
-      const res=await apiPost({acao:'criarPedido',idLivro:estado.checkoutLivro.ID_Livro,formato:estado.checkoutFormato,cliente:{nome,email,endereco:document.getElementById('ck-endereco').value.trim(),aceitaPromocoes:document.getElementById('ck-promo').checked}});
-      if(!res.ok)return showToast(res.erro||'Erro no pedido.');
-      showToast(`Pedido ${res.idPedido} registrado.`); fecharCheckout();
+    function fecharModal(){document.getElementById('modal-ck').classList.remove('open')}
+    async function confirmarPedido(){
+      const nome=document.getElementById('ck-nome').value.trim(),email=document.getElementById('ck-email').value.trim();
+      if(!nome||!email)return toast('Informe nome e e-mail.');
+      const r=await post({acao:'criarPedido',idLivro:st.ckLivro.ID_Livro,formato:st.ckFmt,cliente:{nome,email,endereco:document.getElementById('ck-endereco').value.trim(),aceitaPromocoes:true}});
+      if(!r.ok)return toast(r.erro); toast('Pedido '+r.idPedido); fecharModal();
     }
 
-    async function registrarContaLeitor(){const res=await apiPost({acao:'registrarConta',nome:document.getElementById('cad-nome').value.trim(),email:document.getElementById('cad-email').value.trim(),senha:document.getElementById('cad-senha').value,aceitaPromocoes:document.getElementById('cad-promo').checked});if(!res.ok)return showToast(res.erro);estado.userToken=res.userToken;sessionStorage.setItem('ss_user_token',res.userToken);carregarBibliotecaAutenticada()}
-    async function loginContaLeitor(){const res=await apiPost({acao:'loginConta',email:document.getElementById('login-email').value.trim(),senha:document.getElementById('login-senha').value});if(!res.ok)return showToast(res.erro);estado.userToken=res.userToken;sessionStorage.setItem('ss_user_token',res.userToken);carregarBibliotecaAutenticada()}
-    function sairContaLeitor(){estado.userToken='';sessionStorage.removeItem('ss_user_token');document.getElementById('auth-panels').style.display='grid';document.getElementById('promo-pref-bar').style.display='none';document.getElementById('btn-sair-conta').style.display='none';document.getElementById('grid-estante').innerHTML=''}
-    async function carregarBibliotecaAutenticada(){const res=await apiPost({acao:'minhaArea',userToken:estado.userToken});if(!res.ok){sairContaLeitor();return}document.getElementById('auth-panels').style.display='none';document.getElementById('promo-pref-bar').style.display='block';document.getElementById('btn-sair-conta').style.display='inline-flex';document.getElementById('pref-promo').checked=!!res.aceitaPromocoes;const nome=res.leitor||'Leitor';document.getElementById('leitor-nome').textContent=`Olá, ${nome.split(' ')[0]}`;document.getElementById('perfil-nome').textContent=nome;document.getElementById('perfil-avatar').textContent=nome[0].toUpperCase();document.getElementById('grid-estante').innerHTML=(res.estante||[]).map(i=>`<article class="cat-card"><div class="cat-cover"><span class="cat-sub">${esc(i.Status_Entrega)}</span><span class="cat-title">${esc(i.Titulo)}</span></div><h4>${esc(i.Titulo)}</h4><div class="cat-meta">${num(i.Pagina_Atual)} / ${num(i.Total_Paginas)||300} pág.</div>${safeUrl(i.Link_PDF)?`<button class="btn-dark" style="margin-top:8px" onclick="window.open('${esc(i.Link_PDF)}','_blank','noopener')">Abrir PDF</button>`:''}</article>`).join('')}
-    async function salvarPreferenciaPromo(v){const res=await apiPost({acao:'atualizarPromocoes',userToken:estado.userToken,aceitaPromocoes:v});if(res.ok)showToast('Preferência salva.')}
+    async function registrarLeitor(){const r=await post({acao:'registrarConta',nome:document.getElementById('cad-nome').value.trim(),email:document.getElementById('cad-email').value.trim(),senha:document.getElementById('cad-senha').value,aceitaPromocoes:document.getElementById('cad-promo').checked});if(!r.ok)return toast(r.erro);st.usrToken=r.userToken;sessionStorage.setItem('ss_usr',r.userToken);carregarBiblioteca()}
+    async function loginLeitor(){const r=await post({acao:'loginConta',email:document.getElementById('login-email').value.trim(),senha:document.getElementById('login-senha').value});if(!r.ok)return toast(r.erro);st.usrToken=r.userToken;sessionStorage.setItem('ss_usr',r.userToken);carregarBiblioteca()}
+    function sairLeitor(){st.usrToken='';sessionStorage.removeItem('ss_usr');document.getElementById('painel-auth').style.display='grid';document.getElementById('bar-promo').style.display='none';document.getElementById('btn-sair-leitor').style.display='none';document.getElementById('grid-estante').innerHTML='';fecharLeitor()}
+    async function carregarBiblioteca(){
+      const r=await post({acao:'minhaArea',userToken:st.usrToken});if(!r.ok){sairLeitor();return}
+      document.getElementById('painel-auth').style.display='none';document.getElementById('bar-promo').style.display='block';document.getElementById('btn-sair-leitor').style.display='inline-flex';
+      document.getElementById('pref-promo').checked=!!r.aceitaPromocoes;document.getElementById('leitor-nome').textContent='Olá, '+(r.leitor||'Leitor').split(' ')[0];
+      document.getElementById('grid-estante').innerHTML=(r.estante||[]).map(i=>`<article class="book-card"><div class="book-cover">${safeUrl(i.Capa_URL)?`<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">`:''}</div><h4>${esc(i.Titulo)}</h4><div class="book-price">${esc(i.Status_Entrega)} · ${num(i.Pagina_Atual)}/${num(i.Total_Paginas)||300} pág.</div>${safeUrl(i.Link_PDF)?`<button class="btn-dark" onclick='abrirLeitor(${JSON.stringify(i)})'>Ler no site</button>`:''}</article>`).join('');
+    }
+    function abrirLeitor(item){st.leituraAtual=item;document.getElementById('leitor-livro-titulo').textContent=item.Titulo;document.getElementById('leitor-pag').value=item.Pagina_Atual||0;document.getElementById('leitor-frame').src=item.Link_PDF;document.getElementById('leitor-box').style.display='block'}
+    function fecharLeitor(){document.getElementById('leitor-box').style.display='none';document.getElementById('leitor-frame').src=''}
+    async function salvarLeituraAtual(){
+      if(!st.leituraAtual)return;const pag=Math.max(0,num(document.getElementById('leitor-pag').value));const tot=Math.max(1,num(st.leituraAtual.Total_Paginas)||300);
+      const pct=Math.min(100,Math.round((pag/tot)*100));
+      const r=await post({acao:'atualizarProgresso',userToken:st.usrToken,idPedido:st.leituraAtual.ID_Pedido,idLivro:st.leituraAtual.ID_Livro,paginaAtual:pag,progresso:pct});
+      if(r.ok)toast('Progresso salvo ('+pct+'%).');
+    }
+    async function salvarPromo(v){const r=await post({acao:'atualizarPromocoes',userToken:st.usrToken,aceitaPromocoes:v});if(r.ok)toast('Preferência salva.')}
 
-    async function fazerLoginAdmin(){const senha=document.getElementById('input-senha-admin').value;if(!senha)return;const res=await apiPost({acao:'loginAdmin',senha});if(!res.ok)return showToast(res.erro||'Credenciais inválidas.');estado.adminToken=res.token;sessionStorage.setItem('ss_admin_token',res.token);document.getElementById('input-senha-admin').value='';document.getElementById('admin-login-panel').style.display='none';document.getElementById('admin-dashboard').style.display='block';carregarLivrosAdmin()}
-    function sairAdmin(){estado.adminToken='';sessionStorage.removeItem('ss_admin_token');document.getElementById('admin-dashboard').style.display='none';document.getElementById('admin-login-panel').style.display='block'}
-    async function carregarLivrosAdmin(){const res=await apiPost({acao:'adminListarLivros',token:estado.adminToken});if(!res.ok){sairAdmin();return}const livros=res.livros||[];document.getElementById('adm-lista-livros').innerHTML=`<table class="adm-table"><thead><tr><th>Obra</th><th>PDF</th><th>Dias</th><th></th></tr></thead><tbody>${livros.map(l=>`<tr><td><strong>${esc(l.Titulo)}</strong></td><td>${moeda(l.Preco_PDF)}</td><td>${num(l.Dias_Acesso_PDF)}</td><td><button class="pill" onclick='editarLivro(${JSON.stringify(l)})'>Editar</button></td></tr>`).join('')}</tbody></table>`}
-    function editarLivro(l){document.getElementById('adm-form-titulo').textContent='Editar: '+l.Titulo;document.getElementById('adm-id').value=l.ID_Livro;document.getElementById('adm-titulo').value=l.Titulo||'';document.getElementById('adm-colecao').value=l.Colecao||'';document.getElementById('adm-formato').value=l.Formato_Venda||'AMBOS';document.getElementById('adm-p-fisico').value=l.Preco_Fisico||0;document.getElementById('adm-p-pdf').value=l.Preco_PDF||0;document.getElementById('adm-p-combo').value=l.Preco_Combo||0;document.getElementById('adm-dias-pdf').value=l.Dias_Acesso_PDF||0;document.getElementById('adm-pags').value=l.Total_Paginas||300;document.getElementById('adm-capa').value=l.Capa_URL||'';document.getElementById('adm-destaque').value=l.Destaque_Home||'NAO';document.getElementById('adm-ativo').value=l.Ativo||'SIM'}
-    function limparFormLivro(){document.getElementById('adm-form-titulo').textContent='Nova obra';['adm-id','adm-titulo','adm-capa'].forEach(id=>document.getElementById(id).value='');document.getElementById('adm-dias-pdf').value=0;document.getElementById('adm-pags').value=300}
-    async function salvarLivroAdmin(){const res=await apiPost({acao:'adminSalvarLivro',token:estado.adminToken,livro:{ID_Livro:document.getElementById('adm-id').value,Titulo:document.getElementById('adm-titulo').value.trim(),Colecao:document.getElementById('adm-colecao').value,Formato_Venda:document.getElementById('adm-formato').value,Preco_Fisico:document.getElementById('adm-p-fisico').value,Preco_PDF:document.getElementById('adm-p-pdf').value,Preco_Combo:document.getElementById('adm-p-combo').value,Dias_Acesso_PDF:document.getElementById('adm-dias-pdf').value,Total_Paginas:document.getElementById('adm-pags').value,Capa_URL:document.getElementById('adm-capa').value.trim(),Destaque_Home:document.getElementById('adm-destaque').value,Ativo:document.getElementById('adm-ativo').value}});if(!res.ok)return showToast(res.erro);showToast('Alterações salvas.');limparFormLivro();carregarLivrosAdmin();carregarVitrine()}
+    async function loginAdmin(){const r=await post({acao:'loginAdmin',senha:document.getElementById('adm-senha').value});if(!r.ok)return toast(r.erro);st.admToken=r.token;sessionStorage.setItem('ss_adm',r.token);document.getElementById('adm-login').style.display='none';document.getElementById('adm-painel').style.display='block';listarAdmin()}
+    function sairAdmin(){st.admToken='';sessionStorage.removeItem('ss_adm');document.getElementById('adm-painel').style.display='none';document.getElementById('adm-login').style.display='block'}
+    async function listarAdmin(){const r=await post({acao:'adminListarLivros',token:st.admToken});if(!r.ok){sairAdmin();return}document.getElementById('adm-lista').innerHTML=(r.livros||[]).map(l=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(l.Titulo)} (${num(l.Dias_Acesso_PDF)}d)</span><button class="pill" onclick='editar(${JSON.stringify(l)})'>Editar</button></div>`).join('')}
+    function editar(l){document.getElementById('f-id').value=l.ID_Livro;document.getElementById('f-titulo').value=l.Titulo||'';document.getElementById('f-colecao').value=l.Colecao||'';document.getElementById('f-formato').value=l.Formato_Venda||'AMBOS';document.getElementById('f-pf').value=l.Preco_Fisico||0;document.getElementById('f-pp').value=l.Preco_PDF||0;document.getElementById('f-pc').value=l.Preco_Combo||0;document.getElementById('f-dias').value=l.Dias_Acesso_PDF||0;document.getElementById('f-capa').value=l.Capa_URL||''}
+    async function salvarObra(){const r=await post({acao:'adminSalvarLivro',token:st.admToken,livro:{ID_Livro:document.getElementById('f-id').value,Titulo:document.getElementById('f-titulo').value.trim(),Colecao:document.getElementById('f-colecao').value,Formato_Venda:document.getElementById('f-formato').value,Preco_Fisico:document.getElementById('f-pf').value,Preco_PDF:document.getElementById('f-pp').value,Preco_Combo:document.getElementById('f-pc').value,Dias_Acesso_PDF:document.getElementById('f-dias').value,Capa_URL:document.getElementById('f-capa').value.trim()}});if(!r.ok)return toast(r.erro);toast('Obra salva.');listarAdmin();carregarVitrine()}
   </script>
 </body>
 </html>
