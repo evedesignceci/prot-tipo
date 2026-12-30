@@ -176,7 +176,7 @@
     .toast-wrap { position: fixed; bottom: 24px; right: 20px; z-index: 400; display: flex; flex-direction: column; gap: 8px; }
     .toast { background: var(--navy-900); color: var(--white); border: 1px solid var(--gold-500); padding: 11px 16px; border-radius: 8px; font-size: 0.85rem; }
 
-    /* BARRA INFERIOR MOBILE EM CÁPSULA FLUTUANTE (ESTILO GLASS) */
+    /* BARRA INFERIOR MOBILE EM CÁPSULA FLUTUANTE */
     .mobile-nav {
       display: none;
       position: fixed;
@@ -185,7 +185,7 @@
       bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       padding: 6px 8px;
       border-radius: 999px;
-      background: rgba(15, 29, 49, 0.84);
+      background: rgba(15, 29, 49, 0.86);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid rgba(226, 190, 106, 0.34);
@@ -209,19 +209,13 @@
       color: rgba(252, 249, 242, 0.78);
       transition: background var(--transition), color var(--transition), transform var(--transition);
     }
-    .mobile-nav button .ico {
-      width: 20px;
-      height: 20px;
-      stroke-width: 1.9;
-    }
+    .mobile-nav button .ico { width: 20px; height: 20px; stroke-width: 1.9; }
     .mobile-nav button.active {
       background: rgba(226, 190, 106, 0.24);
       color: var(--gold-400);
       box-shadow: inset 0 0 0 1px rgba(226, 190, 106, 0.35);
     }
-    .mobile-nav button:active {
-      transform: scale(0.95);
-    }
+    .mobile-nav button:active { transform: scale(0.95); }
 
     .footer { background: var(--ivory-200); border-top: 1px solid var(--ivory-300); text-align: center; padding: 24px 18px; margin-top: auto; }
     .footer-ornament { color: var(--gold-500); margin-top: 4px; letter-spacing: 4px; }
@@ -502,7 +496,6 @@
     </div>
   </div>
 
-  <!-- BARRA INFERIOR MOBILE EM CÁPSULA FLUTUANTE -->
   <nav class="mobile-nav" aria-label="Navegação principal">
     <button class="active" data-v="home" onclick="showView('home')">
       <svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -600,10 +593,34 @@
       }
     }
 
+    function showView(v) {
+      const alvo = document.getElementById('view-' + v) || document.getElementById('view-home');
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      alvo.classList.add('active');
+
+      const viewId = alvo.id.replace('view-', '');
+      document.querySelectorAll('.nav-link, .mobile-nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.v === viewId);
+      });
+      try { history.replaceState(null, '', '#' + viewId); } catch (_) {}
+
+      if (viewId === 'admin' && st.admToken) listarAdmin();
+      if (viewId === 'area' && st.usrToken) carregarBiblioteca();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = location.hash.replace('#', '');
+      if (h) showView(h);
+    });
+
     document.addEventListener('DOMContentLoaded', async () => {
       renderCalendario();
       document.getElementById('busca').addEventListener('input', e => { st.busca = e.target.value.trim().toLowerCase(); renderCatalogo(); });
       document.getElementById('modal-ck').addEventListener('click', e => { if (e.target.id === 'modal-ck') fecharModal(); });
+
+      const inicial = location.hash.replace('#', '');
+      if (inicial && document.getElementById('view-' + inicial)) showView(inicial);
 
       await carregarVitrine();
       if (st.admToken) {
@@ -618,15 +635,6 @@
       }
       if (st.usrToken) carregarBiblioteca();
     });
-
-    function showView(v) {
-      document.querySelectorAll('.view-section').forEach(x => x.classList.remove('active'));
-      document.getElementById('view-' + v).classList.add('active');
-      document.querySelectorAll('.nav-link,.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
-      if (v === 'admin' && st.admToken) listarAdmin();
-      if (v === 'area' && st.usrToken) carregarBiblioteca();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
     function filtrarTema(col) { st.colecao = col; povoarColecoes(); renderCatalogo(); showView('explorar'); }
     function setFiltro(f, btn) { st.filtro = f; document.querySelectorAll('.catalog-head .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); renderCatalogo(); }
@@ -663,257 +671,4 @@
 
     function renderHome() {
       const shelf = st.livros.slice(0, 4);
-      document.getElementById('home-shelf').innerHTML = shelf.map(l => `<div class="hero-book" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">` : ''}</div>`).join('');
-      const cols = [...new Set(st.livros.map(l => String(l.Colecao || '').trim()).filter(Boolean))].slice(0, 2);
-      document.getElementById('home-collections').innerHTML = cols.map(c => {
-        const ex = st.livros.filter(l => l.Colecao === c).slice(0, 2);
-        const desc = c.toLowerCase().includes('saúde')
-          ? 'Ciência, autocuidado e espiritualidade integrados para o bem-estar do corpo e da mente.'
-          : 'Estudos, romances e mensagens de iluminação espiritual e sabedoria para o cotidiano.';
-        return `<article class="col-card" onclick="filtrarTema('${esc(c)}')">
-          <div class="col-thumbs">${ex.map(b => `<div class="col-thumb">${safeUrl(b.Capa_URL) ? `<img src="${esc(b.Capa_URL)}" alt="${esc(b.Titulo)}" onerror="this.remove()">` : ''}</div>`).join('')}</div>
-          <div><h3>${esc(c)}</h3><p>${desc}</p><span class="col-link">Ver Coleção →</span></div>
-        </article>`;
-      }).join('');
-    }
-
-    function selecionarObraCatalogo(id) {
-      const l = st.livros.find(x => x.ID_Livro === id);
-      if (!l) return;
-      st.asideId = l.ID_Livro;
-      document.querySelectorAll('#grid-catalogo .cat-card').forEach(card => {
-        card.classList.toggle('selected', card.dataset.id === id);
-      });
-      document.getElementById('pagina-dir').textContent = l.Titulo;
-      document.getElementById('aside-titulo').textContent = l.Titulo;
-      document.getElementById('aside-pages').textContent = `0 / ${num(l.Total_Paginas) || 300} pág.`;
-      document.getElementById('aside-sub').textContent = l.Sinopse || l.Subtitulo || l.Colecao || 'Edição disponível';
-    }
-
-    function renderCatalogo() {
-      const lista = st.livros.filter(l =>
-        (!st.busca || String(l.Titulo).toLowerCase().includes(st.busca) || String(l.Colecao || '').toLowerCase().includes(st.busca)) &&
-        (st.colecao === 'TODAS' || String(l.Colecao || '').toLowerCase() === st.colecao.toLowerCase()) &&
-        (st.filtro === 'TODOS' || String(l.Formato_Venda || '').toUpperCase() === st.filtro || String(l.Formato_Venda || '').toUpperCase() === 'AMBOS')
-      );
-      const grid = document.getElementById('grid-catalogo');
-      if (!lista.length) {
-        grid.innerHTML = '<div class="empty-state">Nenhuma obra encontrada com esse filtro.</div>';
-        return;
-      }
-      grid.innerHTML = lista.map(l => {
-        const precoRef = num(l.Preco_PDF) || num(l.Preco_Fisico) || num(l.Preco_Combo);
-        return `<article class="cat-card ${l.ID_Livro === st.asideId ? 'selected' : ''}" data-id="${esc(l.ID_Livro)}" onclick="selecionarObraCatalogo('${esc(l.ID_Livro)}')">
-          <div class="cat-cover">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">` : ''}</div>
-          <h4>${esc(l.Titulo)}</h4>
-          <div class="cat-meta">${esc(l.Colecao || 'Obra')}</div>
-          <div class="cat-price">A partir de ${moeda(precoRef)}</div>
-          <div class="cat-actions">
-            <button type="button" class="btn-mini" onclick="event.stopPropagation();abrirCheckout('${esc(l.ID_Livro)}')">Comprar</button>
-            <button type="button" class="btn-mini alt" onclick="event.stopPropagation();selecionarObraCatalogo('${esc(l.ID_Livro)}')">Detalhes</button>
-          </div>
-        </article>`;
-      }).join('');
-
-      const serie = st.livros.find(l => l.Serie_Vol) || st.livros[0];
-      document.getElementById('bloco-serie').innerHTML = serie
-        ? `<div class="series-box"><div><h4>${esc(serie.Titulo)}</h4><p style="font-size:.84rem;color:var(--muted)">${esc(serie.Subtitulo || serie.Colecao || 'Coleção em série')}</p></div><button class="btn-dark" onclick="abrirCheckout('${esc(serie.ID_Livro)}')">Escolher edição</button></div>`
-        : '';
-
-      const dest = st.livros.find(l => l.ID_Livro === (st.asideId || st.config.LIVRO_DESTAQUE_ID)) || lista[0];
-      if (dest) selecionarObraCatalogo(dest.ID_Livro);
-    }
-
-    function mudarSemana(d) { st.offsetDias += d; renderCalendario(); }
-    function renderCalendario() {
-      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      const hoje = new Date();
-      const base = new Date(hoje);
-      base.setDate(hoje.getDate() - hoje.getDay() + st.offsetDias);
-      document.getElementById('week-strip').innerHTML = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(base);
-        d.setDate(base.getDate() + i);
-        return `<div class="cal-day ${d.toDateString() === hoje.toDateString() ? 'today' : ''}">${dias[i]}<strong>${d.getDate()}</strong></div>`;
-      }).join('');
-    }
-
-    function renderAutor() {
-      const cfg = st.config || {};
-      if (cfg.BIO_AUTOR) document.getElementById('bio-autor').textContent = cfg.BIO_AUTOR;
-      const redes = [['Instagram', cfg.REDE_INSTAGRAM], ['YouTube', cfg.REDE_YOUTUBE], ['Site', cfg.REDE_SITE], ['E-mail', cfg.REDE_EMAIL ? 'mailto:' + cfg.REDE_EMAIL : '']].filter(([, u]) => u && (u.startsWith('mailto:') || safeUrl(u)));
-      document.getElementById('redes-sociais').innerHTML = redes.length ? redes.map(([n, u]) => `<a class="pill" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('') : '<span style="color:var(--muted);font-size:.86rem">Canais em atualização na planilha.</span>';
-      document.getElementById('lista-novidades').innerHTML = st.novidades.length ? st.novidades.map(n => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(n.Titulo)}</strong><p style="font-size:.84rem;color:var(--muted)">${esc(n.Resumo || '')}</p></div>`).join('') : '<p style="color:var(--muted);font-size:.86rem">Nenhuma novidade publicada.</p>';
-      document.getElementById('lista-eventos').innerHTML = st.eventos.length ? st.eventos.map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(e.Titulo)}</strong><p style="font-size:.84rem;color:var(--muted)">${esc(e.Data_Evento || '')} ${e.Local_ou_Link ? '· ' + esc(e.Local_ou_Link) : ''}</p></div>`).join('') : '<p style="color:var(--muted);font-size:.86rem">Nenhum evento agendado.</p>';
-    }
-
-    function renderAvaliacoes() {
-      document.getElementById('lista-avaliacoes').innerHTML = st.avaliacoes.length
-        ? st.avaliacoes.map(a => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(a.Nome_Leitor)}</strong> · ${Number(a.Nota_Estrelas) || 5}/5<p style="font-size:.84rem;color:var(--muted)">${esc(a.Comentario || '')}</p></div>`).join('')
-        : '<p style="color:var(--muted);font-size:.86rem">Ainda não há avaliações aprovadas.</p>';
-    }
-
-    async function enviarAvaliacao(btn) {
-      await comEstadoBotao(btn, 'Enviando...', async () => {
-        const nome = document.getElementById('av-nome').value.trim();
-        const comentario = document.getElementById('av-texto').value.trim();
-        if (!nome || !comentario) return toast('Preencha nome e comentário.');
-        const r = await post({ acao: 'enviarAvaliacao', idLivro: st.asideId || '', nome, nota: Number(document.getElementById('av-nota').value) || 5, comentario });
-        if (!r.ok) return toast(r.erro);
-        document.getElementById('av-nome').value = '';
-        document.getElementById('av-texto').value = '';
-        toast('Avaliação enviada para aprovação na planilha.');
-      });
-    }
-
-    function abrirCheckoutDestaque() { if (st.asideId) abrirCheckout(st.asideId); }
-    function abrirCheckout(id) {
-      const l = st.livros.find(x => x.ID_Livro === id);
-      if (!l) return;
-      st.ckLivro = l;
-      const fmt = String(l.Formato_Venda || 'AMBOS').toUpperCase();
-      const ops = [];
-      if (fmt !== 'FISICO') ops.push({ id: 'PDF', label: 'PDF', p: num(l.Preco_PDF) });
-      if (fmt !== 'PDF') ops.push({ id: 'FISICO', label: 'Físico', p: num(l.Preco_Fisico) });
-      if (fmt === 'AMBOS') ops.push({ id: 'COMBO', label: 'Combo', p: num(l.Preco_Combo) });
-      st.ckFmt = ops[0]?.id || 'PDF';
-      document.getElementById('ck-titulo').textContent = l.Titulo;
-      document.getElementById('ck-formatos').innerHTML = ops.map(o => `<button type="button" class="fmt-btn ${o.id === st.ckFmt ? 'active' : ''}" onclick="st.ckFmt='${o.id}';atualizarCk()">${esc(o.label)}<br>${moeda(o.p)}</button>`).join('');
-
-      if (st.perfilUsuario) {
-        if (st.perfilUsuario.nome) document.getElementById('ck-nome').value = st.perfilUsuario.nome;
-        if (st.perfilUsuario.email) document.getElementById('ck-email').value = st.perfilUsuario.email;
-        const endCompleto = [st.perfilUsuario.endereco, st.perfilUsuario.cidadeUf, st.perfilUsuario.cep ? 'CEP ' + st.perfilUsuario.cep : ''].filter(Boolean).join(' - ');
-        if (endCompleto) document.getElementById('ck-endereco').value = endCompleto;
-      }
-
-      atualizarCk();
-      document.getElementById('modal-ck').classList.add('open');
-    }
-    function atualizarCk() {
-      const l = st.ckLivro, pdf = st.ckFmt === 'PDF';
-      document.getElementById('ck-end').style.display = pdf ? 'none' : 'block';
-      const p = st.ckFmt === 'FISICO' ? num(l.Preco_Fisico) : st.ckFmt === 'COMBO' ? num(l.Preco_Combo) : num(l.Preco_PDF);
-      const fr = pdf ? 0 : (num(st.config.FRETE_FIXO_FALLBACK) || 18);
-      document.getElementById('ck-resumo').textContent = `Total: ${moeda(p + fr)} (Frete: ${pdf ? 'Grátis' : moeda(fr)})`;
-    }
-    function fecharModal() { document.getElementById('modal-ck').classList.remove('open'); }
-    async function confirmarPedido(btn) {
-      await comEstadoBotao(btn, 'Enviando...', async () => {
-        const nome = document.getElementById('ck-nome').value.trim();
-        const email = document.getElementById('ck-email').value.trim();
-        if (!nome || !email) return toast('Informe nome e e-mail.');
-        const r = await post({ acao: 'criarPedido', idLivro: st.ckLivro.ID_Livro, formato: st.ckFmt, cliente: { nome, email, endereco: document.getElementById('ck-endereco').value.trim(), aceitaPromocoes: true } });
-        if (!r.ok) return toast(r.erro);
-        toast('Pedido ' + r.idPedido);
-        fecharModal();
-        if (st.usrToken) carregarBiblioteca();
-      });
-    }
-
-    async function solicitarCodigo(btn) {
-      await comEstadoBotao(btn, 'Enviando...', async () => {
-        const email = document.getElementById('cad-email').value.trim();
-        if (!email) return toast('Informe o e-mail primeiro.');
-        const r = await post({ acao: 'solicitarCodigoConta', email });
-        if (!r.ok) return toast(r.erro);
-        toast(r.mensagem || 'Código enviado.');
-      });
-    }
-
-    async function registrarLeitor(btn) {
-      await comEstadoBotao(btn, 'Criando...', async () => {
-        const r = await post({
-          acao: 'registrarConta',
-          nome: document.getElementById('cad-nome').value.trim(),
-          email: document.getElementById('cad-email').value.trim(),
-          codigo: document.getElementById('cad-codigo').value.trim(),
-          senha: document.getElementById('cad-senha').value,
-          aceitaPromocoes: document.getElementById('cad-promo').checked
-        });
-        if (!r.ok) return toast(r.erro);
-        st.usrToken = r.userToken;
-        sessionStorage.setItem('ss_usr', r.userToken);
-        carregarBiblioteca();
-      });
-    }
-
-    async function loginLeitor(btn) {
-      await comEstadoBotao(btn, 'Entrando...', async () => {
-        const r = await post({ acao: 'loginConta', email: document.getElementById('login-email').value.trim(), senha: document.getElementById('login-senha').value });
-        if (!r.ok) return toast(r.erro);
-        st.usrToken = r.userToken;
-        sessionStorage.setItem('ss_usr', r.userToken);
-        carregarBiblioteca();
-      });
-    }
-
-    function sairLeitor() {
-      st.usrToken = '';
-      st.perfilUsuario = null;
-      sessionStorage.removeItem('ss_usr');
-      document.getElementById('painel-auth').style.display = 'grid';
-      document.getElementById('painel-logado').style.display = 'none';
-      document.getElementById('btn-sair-leitor').style.display = 'none';
-      document.getElementById('grid-estante').innerHTML = '';
-      fecharLeitor();
-    }
-
-    function trocarAbaUsuario(tab, btn) {
-      document.querySelectorAll('.user-tabs .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      ['estante', 'pedidos', 'dados'].forEach(t => {
-        document.getElementById('utab-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-    }
-
-    async function carregarBiblioteca() {
-      const r = await post({ acao: 'minhaArea', userToken: st.usrToken });
-      if (!r.ok) { sairLeitor(); return; }
-      document.getElementById('painel-auth').style.display = 'none';
-      document.getElementById('painel-logado').style.display = 'block';
-      document.getElementById('btn-sair-leitor').style.display = 'inline-flex';
-      document.getElementById('leitor-nome').textContent = 'Olá, ' + (r.leitor || 'Leitor').split(' ')[0];
-
-      st.perfilUsuario = r.perfil || {};
-      document.getElementById('usr-nome').value = st.perfilUsuario.nome || r.leitor || '';
-      document.getElementById('usr-email').value = st.perfilUsuario.email || '';
-      document.getElementById('usr-tel').value = st.perfilUsuario.telefone || '';
-      document.getElementById('usr-cep').value = st.perfilUsuario.cep || '';
-      document.getElementById('usr-cidade').value = st.perfilUsuario.cidadeUf || '';
-      document.getElementById('usr-endereco').value = st.perfilUsuario.endereco || '';
-      document.getElementById('pref-promo').checked = !!r.aceitaPromocoes;
-
-      st.estanteTemp = r.estante || [];
-      const gridEstante = document.getElementById('grid-estante');
-      if (!st.estanteTemp.length) {
-        gridEstante.innerHTML = '<div class="empty-state">Você ainda não possui livros pagos liberados na sua estante.</div>';
-      } else {
-        gridEstante.innerHTML = st.estanteTemp.map((i, idx) => {
-          const tot = Math.max(1, num(i.Total_Paginas) || 300);
-          const pct = Math.min(100, Math.round((num(i.Pagina_Atual) / tot) * 100));
-          const infoPrazo = i.Data_Expiracao_PDF ? ` · Válido até ${esc(i.Data_Expiracao_PDF)}` : '';
-          return `<article class="cat-card">
-            <div class="cat-cover">${safeUrl(i.Capa_URL) ? `<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">` : ''}</div>
-            <h4>${esc(i.Titulo)}</h4>
-            <div class="cat-meta">${esc(i.Formato)} · ${esc(i.Status_Entrega)}${infoPrazo}</div>
-            <div class="cat-meta">${num(i.Pagina_Atual)}/${tot} pág. (${pct}%)</div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <button class="btn-dark" style="margin-top:8px" onclick="abrirLeitor(${idx})">Acompanhar leitura</button>
-          </article>`;
-        }).join('');
-      }
-
-      const pedidos = r.pedidos || [];
-      document.getElementById('lista-pedidos-usuario').innerHTML = pedidos.length
-        ? pedidos.map(p => `<div class="pedido-row">
-            <div>
-              <strong>${esc(p.Titulo)}</strong>
-              <div class="cat-meta">Pedido ${esc(p.ID_Pedido)} · ${esc(p.Data_Hora)} · Formato: ${esc(p.Formato)}</div>
-              ${p.Codigo_Rastreio ? `<div class="cat-meta">Rastreio: <strong>${esc(p.Codigo_Rastreio)}</strong></div>` : ''}
-            </div>
-            <div style="text-align:right">
-              <div style="font-weight:700">${moeda(p.Valor_Total)}</div>
-              <span class="badge-status">${esc(p.Status_Pagamento)} · ${esc(p.Status_Entrega)}</span>
-            </div>
-          </div>`).join('')
-        : '<p
+      document.getElementById('home-shelf').innerHTML = shelf.map(l => `<div class="hero-book" onclick="abrirCheckout('${esc(l.ID_Livro)}')">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror
