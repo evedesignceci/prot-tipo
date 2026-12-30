@@ -75,6 +75,7 @@
     .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
     .pill.active, .pill:hover { background: var(--navy-900); color: var(--gold-400); border-color: var(--navy-900); }
 
+    /* HOME (EXATAMENTE COMO A PRIMEIRA IMAGEM) */
     .home-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 36px; width: 100%; }
     .hero-banner { position: relative; border-radius: var(--radius-md); overflow: hidden; min-height: 430px; display: grid; grid-template-columns: 1.06fr 0.94fr; background: radial-gradient(circle at 6% 96%, rgba(201, 162, 75, 0.28), transparent 36%), radial-gradient(circle at 86% 12%, rgba(226, 190, 106, 0.26), transparent 42%), linear-gradient(135deg, #0B1A2E 0%, #122844 55%, #0A1626 100%); box-shadow: var(--shadow-card); }
     .hero-copy { padding: 52px 44px; display: flex; flex-direction: column; justify-content: center; color: var(--white); z-index: 2; }
@@ -98,23 +99,47 @@
     .col-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
     .col-link { font-size: 0.86rem; font-weight: 700; color: var(--navy-900); }
 
-    .catalog-shell { display: grid; grid-template-columns: 72px minmax(0, 1fr) 325px; min-height: calc(100vh - 66px); background: var(--ivory-50); }
+    /* CATÁLOGO (EXATAMENTE COMO A SEGUNDA IMAGEM) */
+    .catalog-shell { display: grid; grid-template-columns: 72px minmax(0, 1fr) 330px; min-height: calc(100vh - 66px); background: var(--ivory-50); }
     .side-rail { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 16px; position: sticky; top: 66px; height: calc(100vh - 66px); }
     .rail-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
-    .rail-btn.active { background: var(--accent); color: var(--white); }
+    .rail-btn.active { background: var(--accent); color: var(--white); box-shadow: 0 8px 18px rgba(200, 90, 75, 0.28); }
     .catalog-center { padding: 26px 32px 52px; max-width: 980px; width: 100%; margin: 0 auto; }
     .catalog-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 24px; }
     .catalog-search { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; color: var(--muted); }
     .catalog-search input { width: 100%; border: none; background: transparent; outline: none; color: var(--ink); }
     .catalog-select { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-size: 0.84rem; font-weight: 600; }
-    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-bottom: 28px; }
+
+    .catalog-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; margin-bottom: 30px; }
+    .catalog-hero h2 { font-family: var(--font-serif); font-size: clamp(2.1rem, 3.4vw, 3rem); line-height: 1.04; font-weight: 600; margin-bottom: 12px; }
+    .catalog-hero p { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+    .open-book-frame { background: linear-gradient(145deg, #EFE8DA, #E3D8C3); border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 16px 30px rgba(29, 41, 57, 0.1); }
+    .open-book { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 4 / 3; background: var(--white); border-radius: 8px; overflow: hidden; }
+    .open-page-l { padding: 14px; border-right: 1px solid var(--line); background: #FCFBF7; font-family: var(--font-serif); font-size: 0.88rem; color: var(--ink); }
+    .open-page-r { padding: 14px; background: radial-gradient(circle at 70% 35%, var(--gold-100), #FFFDF9 72%); display: flex; flex-direction: column; justify-content: space-between; }
+
+    .catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .catalog-head h3 { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
     .cat-card { cursor: pointer; }
-    .cat-cover { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--navy-900); position: relative; box-shadow: 0 12px 22px rgba(29, 41, 57, 0.14); }
+    .cat-cover { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--navy-900); position: relative; box-shadow: 0 12px 22px rgba(29, 41, 57, 0.14); transition: transform var(--transition); }
+    .cat-card:hover .cat-cover { transform: translateY(-5px); }
     .cat-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cat-card h4 { font-size: 0.88rem; font-weight: 600; margin-top: 8px; }
     .cat-meta { font-size: 0.76rem; color: var(--muted); }
-    .catalog-right { border-left: 1px solid var(--line); background: var(--ivory-200); padding: 24px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 66px; height: calc(100vh - 66px); overflow-y: auto; }
+    .series-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .series-box h4 { font-family: var(--font-serif); font-size: 1.35rem; }
 
+    .catalog-right { border-left: 1px solid var(--line); background: var(--ivory-200); padding: 24px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 66px; height: calc(100vh - 66px); overflow-y: auto; }
+    .preview-pages { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin: 6px 0 8px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-head h4 { font-family: var(--font-serif); font-size: 1.25rem; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-day { padding: 7px 2px; border-radius: 10px; font-size: 0.72rem; color: var(--muted); }
+    .cal-day strong { display: block; font-size: 0.86rem; color: var(--ink); }
+    .cal-day.today { background: var(--gold-100); border: 1px solid var(--gold-500); color: var(--ink); }
+
+    /* AUTOR, MINHA ÁREA E ADMIN */
     .page-wrap { max-width: 1180px; margin: 26px auto 52px; padding: 0 24px; width: 100%; }
     .auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
     .admin-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; align-items: start; }
@@ -147,7 +172,7 @@
     @media (max-width: 1060px) {
       .catalog-shell { grid-template-columns: 1fr; }
       .side-rail, .catalog-right { display: none; }
-      .hero-banner, .collections-row, .auth-grid, .admin-grid, .catalog-search-row { grid-template-columns: 1fr; }
+      .hero-banner, .collections-row, .auth-grid, .admin-grid, .catalog-search-row, .catalog-hero { grid-template-columns: 1fr; }
     }
     @media (max-width: 780px) {
       .nav-links { display: none; }
@@ -217,7 +242,35 @@
           <div class="catalog-search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca" type="search" placeholder="Buscar obra, tema ou coleção..." /></div>
           <select id="select-colecao" class="catalog-select" onchange="st.colecao=this.value;renderCatalogo()"><option value="TODAS">Todas as coleções</option></select>
         </div>
+
+        <div class="catalog-hero">
+          <div>
+            <h2>Boa leitura,<br>Leitor</h2>
+            <p>Escolha uma obra para ver o prazo de leitura digital ou adquirir a edição física definitiva.</p>
+            <button class="btn-dark" onclick="abrirCheckoutDestaque()">Começar leitura ↗</button>
+          </div>
+          <div class="open-book-frame">
+            <div class="open-book">
+              <div class="open-page-l">Estudos, saúde integral e consciência aplicados ao cotidiano.</div>
+              <div class="open-page-r"><strong id="pagina-dir">Obra em destaque</strong><span style="font-size:.75rem;color:var(--muted)">Silvio Siqueira</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-head">
+          <h3>Em Alta Agora</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pill active" onclick="setFiltro('TODOS',this)">Todos</button>
+            <button class="pill" onclick="setFiltro('FISICO',this)">Físico</button>
+            <button class="pill" onclick="setFiltro('PDF',this)">PDF</button>
+            <button class="pill" onclick="setFiltro('COMBO',this)">Combo</button>
+          </div>
+        </div>
         <div id="grid-catalogo" class="catalog-grid"></div>
+
+        <div class="catalog-head"><h3>Nova Coleção em Série</h3></div>
+        <div id="bloco-serie"></div>
+
         <div class="card-box">
           <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:10px">Avaliações Aprovadas</h3>
           <div id="lista-avaliacoes" style="margin-bottom:14px"></div>
@@ -229,9 +282,18 @@
           <button class="btn-dark" onclick="enviarAvaliacao()">Enviar avaliação</button>
         </div>
       </div>
+
       <aside class="catalog-right">
-        <div><h3 id="aside-titulo" style="font-family:var(--font-serif);font-size:1.7rem">Selecione uma obra</h3><p id="aside-sub" style="color:var(--muted);font-size:.86rem">Clique em uma capa para escolher formato.</p></div>
-        <button class="btn-gold" onclick="abrirCheckoutDestaque()">Escolher Formato</button>
+        <div>
+          <h3 id="aside-titulo" style="font-family:var(--font-serif);font-size:1.8rem;line-height:1.06">Selecione uma obra</h3>
+          <div id="aside-pages" class="preview-pages">0 / 300 pág.</div>
+          <p id="aside-sub" style="color:var(--muted);font-size:.86rem;margin-bottom:14px">Clique em uma capa para escolher formato.</p>
+          <button class="btn-gold" style="width:100%" onclick="abrirCheckoutDestaque()">Escolher Formato</button>
+        </div>
+        <div>
+          <div class="cal-head"><h4>Calendário de Leitura</h4><div style="display:flex;gap:8px"><button onclick="mudarSemana(-7)">‹</button><button onclick="mudarSemana(7)">›</button></div></div>
+          <div id="week-strip" class="cal-grid"></div>
+        </div>
       </aside>
     </div>
   </section>
@@ -372,8 +434,10 @@
       eventos: [],
       avaliacoes: [],
       config: {},
+      filtro: 'TODOS',
       colecao: 'TODAS',
       busca: '',
+      offsetDias: 0,
       asideId: null,
       ckLivro: null,
       ckFmt: 'PDF',
@@ -412,6 +476,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      renderCalendario();
       document.getElementById('busca').addEventListener('input', e => { st.busca = e.target.value.trim().toLowerCase(); renderCatalogo(); });
       document.getElementById('modal-ck').addEventListener('click', e => { if (e.target.id === 'modal-ck') fecharModal(); });
 
@@ -438,6 +503,7 @@
     }
 
     function filtrarTema(col) { st.colecao = col; povoarColecoes(); renderCatalogo(); showView('explorar'); }
+    function setFiltro(f, btn) { st.filtro = f; document.querySelectorAll('.catalog-head .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); renderCatalogo(); }
 
     async function carregarVitrine() {
       try {
@@ -485,20 +551,47 @@
       }).join('');
     }
 
+    function atualizarPrevia(id) {
+      const l = st.livros.find(x => x.ID_Livro === id);
+      if (!l) return;
+      st.asideId = l.ID_Livro;
+      document.getElementById('pagina-dir').textContent = l.Titulo;
+      document.getElementById('aside-titulo').textContent = l.Titulo;
+      document.getElementById('aside-pages').textContent = `0 / ${num(l.Total_Paginas) || 300} pág.`;
+      document.getElementById('aside-sub').textContent = l.Subtitulo || l.Colecao || 'Edição disponível';
+    }
+
     function renderCatalogo() {
       const lista = st.livros.filter(l =>
         (!st.busca || String(l.Titulo).toLowerCase().includes(st.busca) || String(l.Colecao || '').toLowerCase().includes(st.busca)) &&
-        (st.colecao === 'TODAS' || String(l.Colecao || '').toLowerCase() === st.colecao.toLowerCase())
+        (st.colecao === 'TODAS' || String(l.Colecao || '').toLowerCase() === st.colecao.toLowerCase()) &&
+        (st.filtro === 'TODOS' || String(l.Formato_Venda || '').toUpperCase() === st.filtro || String(l.Formato_Venda || '').toUpperCase() === 'AMBOS')
       );
-      document.getElementById('grid-catalogo').innerHTML = lista.map(l => `<article class="cat-card" onclick="abrirCheckout('${esc(l.ID_Livro)}')" onmouseenter="st.asideId='${esc(l.ID_Livro)}';document.getElementById('aside-titulo').textContent='${esc(l.Titulo)}';document.getElementById('aside-sub').textContent='${esc(l.Subtitulo || l.Colecao || '')}'">
+      document.getElementById('grid-catalogo').innerHTML = lista.map(l => `<article class="cat-card" onclick="abrirCheckout('${esc(l.ID_Livro)}')" onmouseenter="atualizarPrevia('${esc(l.ID_Livro)}')">
         <div class="cat-cover">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">` : ''}</div>
         <h4>${esc(l.Titulo)}</h4><div class="cat-meta">${esc(l.Colecao || 'Obra')} · PDF ${moeda(l.Preco_PDF)}</div>
       </article>`).join('');
-      if (lista[0]) {
-        st.asideId = lista[0].ID_Livro;
-        document.getElementById('aside-titulo').textContent = lista[0].Titulo;
-        document.getElementById('aside-sub').textContent = lista[0].Subtitulo || lista[0].Colecao || '';
-      }
+
+      const serie = st.livros.find(l => l.Serie_Vol) || st.livros[0];
+      document.getElementById('bloco-serie').innerHTML = serie
+        ? `<div class="series-box"><div><h4>${esc(serie.Titulo)}</h4><p style="font-size:.84rem;color:var(--muted)">${esc(serie.Subtitulo || serie.Colecao || 'Coleção em série')}</p></div><button class="btn-dark" onclick="abrirCheckout('${esc(serie.ID_Livro)}')">Escolher edição</button></div>`
+        : '';
+
+      const dest = st.livros.find(l => l.ID_Livro === st.config.LIVRO_DESTAQUE_ID) || lista[0];
+      if (dest) atualizarPrevia(dest.ID_Livro);
+    }
+
+    function mudarSemana(d) { st.offsetDias += d; renderCalendario(); }
+    function renderCalendario() {
+      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const hoje = new Date();
+      const base = new Date(hoje);
+      base.setDate(hoje.getDate() - hoje.getDay() + st.offsetDias);
+      document.getElementById('week-strip').innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        return `<div class="cal-day ${d.toDateString() === hoje.toDateString() ? 'today' : ''}">${dias[i]}<strong>${d.getDate()}</strong></div>`;
+      }).join('');
     }
 
     function renderAutor() {
