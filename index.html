@@ -74,8 +74,9 @@
     .btn-ghost-light { color: var(--ivory-50); font-weight: 500; font-size: 0.92rem; border-bottom: 1px solid rgba(226, 190, 106, 0.5); padding-bottom: 2px; }
     .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 0.8rem; font-weight: 600; }
     .pill.active, .pill:hover { background: var(--navy-900); color: var(--gold-400); border-color: var(--navy-900); }
+    .is-loading { opacity: 0.65; pointer-events: none; }
 
-    /* HOME (EXATAMENTE COMO A PRIMEIRA IMAGEM) */
+    /* HOME */
     .home-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 36px; width: 100%; }
     .hero-banner { position: relative; border-radius: var(--radius-md); overflow: hidden; min-height: 430px; display: grid; grid-template-columns: 1.06fr 0.94fr; background: radial-gradient(circle at 6% 96%, rgba(201, 162, 75, 0.28), transparent 36%), radial-gradient(circle at 86% 12%, rgba(226, 190, 106, 0.26), transparent 42%), linear-gradient(135deg, #0B1A2E 0%, #122844 55%, #0A1626 100%); box-shadow: var(--shadow-card); }
     .hero-copy { padding: 52px 44px; display: flex; flex-direction: column; justify-content: center; color: var(--white); z-index: 2; }
@@ -99,7 +100,7 @@
     .col-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
     .col-link { font-size: 0.86rem; font-weight: 700; color: var(--navy-900); }
 
-    /* CATÁLOGO (EXATAMENTE COMO A SEGUNDA IMAGEM) */
+    /* CATÁLOGO */
     .catalog-shell { display: grid; grid-template-columns: 72px minmax(0, 1fr) 330px; min-height: calc(100vh - 66px); background: var(--ivory-50); }
     .side-rail { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 16px; position: sticky; top: 66px; height: calc(100vh - 66px); }
     .rail-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -121,12 +122,19 @@
     .catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
     .catalog-head h3 { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; }
     .catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
-    .cat-card { cursor: pointer; }
+    .cat-card { cursor: pointer; display: flex; flex-direction: column; }
     .cat-cover { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--navy-900); position: relative; box-shadow: 0 12px 22px rgba(29, 41, 57, 0.14); transition: transform var(--transition); }
     .cat-card:hover .cat-cover { transform: translateY(-5px); }
+    .cat-card.selected .cat-cover { outline: 2px solid var(--gold-500); outline-offset: 3px; }
     .cat-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cat-card h4 { font-size: 0.88rem; font-weight: 600; margin-top: 8px; }
     .cat-meta { font-size: 0.76rem; color: var(--muted); }
+    .cat-price { font-size: 0.8rem; font-weight: 700; color: var(--navy-900); margin-top: 2px; }
+    .cat-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-mini { flex: 1; padding: 7px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: var(--navy-900); color: var(--white); }
+    .btn-mini.alt { background: var(--ivory-200); color: var(--navy-900); border: 1px solid var(--line); }
+    .empty-state { grid-column: 1 / -1; background: var(--white); border: 1px dashed var(--ivory-300); border-radius: var(--radius-md); padding: 28px 18px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+
     .series-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
     .series-box h4 { font-family: var(--font-serif); font-size: 1.35rem; }
 
@@ -148,6 +156,12 @@
     .form-group label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.88rem; background: var(--white); }
 
+    .user-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pedido-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .badge-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--gold-100); color: var(--navy-900); }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: var(--ivory-200); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--gold-500); border-radius: 999px; }
+
     .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .admin-thumb { width: 44px; height: 64px; border-radius: 6px; object-fit: cover; background: var(--navy-900); flex-shrink: 0; }
     .capa-preview { width: 110px; height: 158px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--navy-900); margin-top: 8px; }
@@ -162,9 +176,52 @@
     .toast-wrap { position: fixed; bottom: 24px; right: 20px; z-index: 400; display: flex; flex-direction: column; gap: 8px; }
     .toast { background: var(--navy-900); color: var(--white); border: 1px solid var(--gold-500); padding: 11px 16px; border-radius: 8px; font-size: 0.85rem; }
 
-    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--ivory-50); border-top: 1px solid var(--line); padding: 8px 10px; justify-content: space-around; z-index: 130; }
-    .mobile-nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
-    .mobile-nav button.active { color: var(--gold-600); }
+    /* BARRA INFERIOR MOBILE EM CÁPSULA FLUTUANTE (ESTILO GLASS) */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 29, 49, 0.84);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(226, 190, 106, 0.34);
+      box-shadow: 0 14px 34px rgba(8, 18, 32, 0.36);
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      z-index: 160;
+    }
+    .mobile-nav button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: rgba(252, 249, 242, 0.78);
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+    .mobile-nav button .ico {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.9;
+    }
+    .mobile-nav button.active {
+      background: rgba(226, 190, 106, 0.24);
+      color: var(--gold-400);
+      box-shadow: inset 0 0 0 1px rgba(226, 190, 106, 0.35);
+    }
+    .mobile-nav button:active {
+      transform: scale(0.95);
+    }
 
     .footer { background: var(--ivory-200); border-top: 1px solid var(--ivory-300); text-align: center; padding: 24px 18px; margin-top: auto; }
     .footer-ornament { color: var(--gold-500); margin-top: 4px; letter-spacing: 4px; }
@@ -177,13 +234,14 @@
     @media (max-width: 780px) {
       .nav-links { display: none; }
       .mobile-nav { display: flex; }
-      body { padding-bottom: 72px; }
-      .toast-wrap { bottom: 82px; }
+      body { padding-bottom: 96px; }
+      .toast-wrap { bottom: 96px; left: 16px; right: 16px; }
       .hero-copy { padding: 32px 24px; }
       .hero-book { width: 70px; }
       .catalog-center { padding: 18px 16px 36px; }
       .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .fmt-grid { grid-template-columns: 1fr; }
+      .cat-actions { flex-direction: column; }
     }
   </style>
 </head>
@@ -279,7 +337,7 @@
             <div class="form-group"><label>Nota (1 a 5)</label><select id="av-nota"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
           </div>
           <div class="form-group"><label>Comentário *</label><textarea id="av-texto" rows="2"></textarea></div>
-          <button class="btn-dark" onclick="enviarAvaliacao()">Enviar avaliação</button>
+          <button class="btn-dark" onclick="enviarAvaliacao(this)">Enviar avaliação</button>
         </div>
       </div>
 
@@ -314,12 +372,13 @@
         <h2 id="leitor-nome" style="font-family:var(--font-serif);font-size:2rem">Minha Área</h2>
         <button id="btn-sair-leitor" class="pill" style="display:none" onclick="sairLeitor()">Sair</button>
       </div>
+
       <div id="painel-auth" class="auth-grid">
         <div class="card-box">
           <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Entrar</h3>
           <div class="form-group"><label>E-mail</label><input id="login-email" type="email" /></div>
           <div class="form-group"><label>Senha</label><input id="login-senha" type="password" /></div>
-          <button class="btn-dark" style="width:100%" onclick="loginLeitor()">Entrar</button>
+          <button class="btn-dark" style="width:100%" onclick="loginLeitor(this)">Entrar</button>
         </div>
         <div class="card-box">
           <h3 style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:10px">Criar conta (com código por e-mail)</h3>
@@ -327,27 +386,61 @@
           <div class="form-group"><label>E-mail</label><input id="cad-email" type="email" /></div>
           <div style="display:flex;gap:8px;margin-bottom:12px">
             <input id="cad-codigo" type="text" placeholder="Código de 6 dígitos" style="flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:8px" />
-            <button type="button" class="pill" onclick="solicitarCodigo()">Enviar código</button>
+            <button type="button" class="pill" onclick="solicitarCodigo(this)">Enviar código</button>
           </div>
           <div class="form-group"><label>Senha (mín. 6)</label><input id="cad-senha" type="password" /></div>
           <label style="display:flex;gap:8px;font-size:.82rem;margin-bottom:12px"><input id="cad-promo" type="checkbox" checked /> Receber lançamentos e promoções</label>
-          <button class="btn-gold" style="width:100%" onclick="registrarLeitor()">Cadastrar e entrar</button>
+          <button class="btn-gold" style="width:100%" onclick="registrarLeitor(this)">Cadastrar e entrar</button>
         </div>
       </div>
-      <div id="bar-promo" class="card-box" style="display:none;margin-bottom:18px">
-        <label style="display:flex;gap:8px;font-size:.86rem"><input id="pref-promo" type="checkbox" onchange="salvarPromo(this.checked)" /> Receber novidades e promoções nos canais oficiais</label>
-      </div>
-      <div id="grid-estante" class="catalog-grid"></div>
-      <div id="leitor-box" class="card-box" style="display:none;margin-top:20px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-          <strong id="leitor-livro-titulo">Leitura</strong>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <input id="leitor-pag" type="number" min="0" placeholder="Página atual" style="width:110px;padding:7px 10px;border:1px solid var(--line);border-radius:8px" />
-            <button class="btn-gold" onclick="salvarLeituraAtual()">Salvar progresso</button>
-            <button class="pill" onclick="fecharLeitor()">Fechar</button>
+
+      <div id="painel-logado" style="display:none">
+        <div class="user-tabs">
+          <button class="pill active" data-utab="estante" onclick="trocarAbaUsuario('estante',this)">Meus Livros</button>
+          <button class="pill" data-utab="pedidos" onclick="trocarAbaUsuario('pedidos',this)">Meus Pedidos</button>
+          <button class="pill" data-utab="dados" onclick="trocarAbaUsuario('dados',this)">Meus Dados &amp; Endereço</button>
+        </div>
+
+        <div id="utab-estante">
+          <div id="grid-estante" class="catalog-grid"></div>
+          <div id="leitor-box" class="card-box" style="display:none;margin-top:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+              <strong id="leitor-livro-titulo">Leitura</strong>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input id="leitor-pag" type="number" min="0" placeholder="Página atual" style="width:110px;padding:7px 10px;border:1px solid var(--line);border-radius:8px" />
+                <button class="btn-gold" onclick="salvarLeituraAtual(this)">Salvar progresso</button>
+                <button class="pill" onclick="fecharLeitor()">Fechar</button>
+              </div>
+            </div>
+            <p id="leitor-aviso" style="color:var(--muted);font-size:.9rem"></p>
           </div>
         </div>
-        <p id="leitor-aviso" style="color:var(--muted);font-size:.9rem"></p>
+
+        <div id="utab-pedidos" style="display:none">
+          <div class="card-box">
+            <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:10px">Histórico de Pedidos</h3>
+            <div id="lista-pedidos-usuario"></div>
+          </div>
+        </div>
+
+        <div id="utab-dados" style="display:none">
+          <div class="card-box" style="max-width:620px">
+            <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:12px">Dados Cadastrais &amp; Endereço de Entrega</h3>
+            <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">Salve seu endereço para preencher automaticamente suas próximas compras de livros físicos.</p>
+            <div class="form-group"><label>Nome completo</label><input id="usr-nome" type="text" /></div>
+            <div class="auth-grid" style="margin-bottom:0">
+              <div class="form-group"><label>E-mail</label><input id="usr-email" type="email" disabled style="background:var(--ivory-100);color:var(--muted)" /></div>
+              <div class="form-group"><label>Telefone</label><input id="usr-tel" type="tel" placeholder="(11) 99999-9999" /></div>
+            </div>
+            <div class="auth-grid" style="margin-bottom:0">
+              <div class="form-group"><label>CEP</label><input id="usr-cep" type="text" placeholder="00000-000" /></div>
+              <div class="form-group"><label>Cidade / UF</label><input id="usr-cidade" type="text" placeholder="São Paulo / SP" /></div>
+            </div>
+            <div class="form-group"><label>Endereço completo (Rua, número, complemento, bairro)</label><input id="usr-endereco" type="text" /></div>
+            <label style="display:flex;gap:8px;font-size:.84rem;margin-bottom:14px"><input id="pref-promo" type="checkbox" /> Receber novidades e promoções nos canais oficiais</label>
+            <button class="btn-gold" style="width:100%" onclick="salvarDadosUsuario(this)">Salvar dados e endereço</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -357,7 +450,7 @@
       <div id="adm-login" class="card-box" style="max-width:460px;margin:0 auto">
         <h2 style="font-family:var(--font-serif);font-size:1.9rem;margin-bottom:10px">Painel Admin — Livros</h2>
         <div class="form-group"><label>Senha</label><input id="adm-senha" type="password" /></div>
-        <button class="btn-gold" style="width:100%" onclick="loginAdmin()">Entrar</button>
+        <button class="btn-gold" style="width:100%" onclick="loginAdmin(this)">Entrar</button>
       </div>
       <div id="adm-painel" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
@@ -382,11 +475,11 @@
             <div class="form-group"><label>Sinopse</label><textarea id="f-sinopse" rows="2"></textarea></div>
             <div class="form-group"><label>Destaque Home</label><select id="f-destaque"><option value="NAO">NAO</option><option value="SIM">SIM</option></select></div>
             <div class="form-group">
-              <label>Capa (celular ou computador)</label>
+              <label>Capa (celular ou computador — reduzida automaticamente)</label>
               <input id="f-capa-arquivo" type="file" accept="image/*" onchange="prepararCapa(this)" />
               <img id="f-capa-preview" class="capa-preview" alt="Prévia da capa" />
             </div>
-            <button class="btn-gold" style="width:100%" onclick="salvarObra()">Salvar livro</button>
+            <button class="btn-gold" style="width:100%" onclick="salvarObra(this)">Salvar livro</button>
           </div>
           <div class="card-box">
             <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:12px">Todos os livros</h3>
@@ -403,18 +496,34 @@
       <div id="ck-formatos" class="fmt-grid"></div>
       <div class="form-group"><label>Nome *</label><input id="ck-nome" type="text" /></div>
       <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
-      <div id="ck-end" class="form-group"><label>Endereço *</label><input id="ck-endereco" type="text" /></div>
+      <div id="ck-end" class="form-group"><label>Endereço de entrega *</label><input id="ck-endereco" type="text" /></div>
       <div id="ck-resumo" style="font-size:.88rem;font-weight:700;margin-bottom:12px"></div>
-      <button class="btn-gold" style="width:100%" onclick="confirmarPedido()">Confirmar pedido</button>
+      <button class="btn-gold" style="width:100%" onclick="confirmarPedido(this)">Confirmar pedido</button>
     </div>
   </div>
 
-  <nav class="mobile-nav">
-    <button class="active" data-v="home" onclick="showView('home')">Início</button>
-    <button data-v="explorar" onclick="showView('explorar')">Catálogo</button>
-    <button data-v="autor" onclick="showView('autor')">Autor</button>
-    <button data-v="area" onclick="showView('area')">Área</button>
-    <button data-v="admin" onclick="showView('admin')">Admin</button>
+  <!-- BARRA INFERIOR MOBILE EM CÁPSULA FLUTUANTE -->
+  <nav class="mobile-nav" aria-label="Navegação principal">
+    <button class="active" data-v="home" onclick="showView('home')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Início</span>
+    </button>
+    <button data-v="explorar" onclick="showView('explorar')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Catálogo</span>
+    </button>
+    <button data-v="autor" onclick="showView('autor')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Autor</span>
+    </button>
+    <button data-v="area" onclick="showView('area')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <span>Área</span>
+    </button>
+    <button data-v="admin" onclick="showView('admin')">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Admin</span>
+    </button>
   </nav>
 
   <footer class="footer">
@@ -430,6 +539,7 @@
       livros: [],
       livrosAdmin: [],
       estanteTemp: [],
+      perfilUsuario: null,
       novidades: [],
       eventos: [],
       avaliacoes: [],
@@ -458,6 +568,21 @@
       el.textContent = m;
       document.getElementById('toast-wrap').appendChild(el);
       setTimeout(() => el.remove(), 3500);
+    }
+
+    async function comEstadoBotao(btn, textoCarregando, fn) {
+      if (!btn || btn.dataset.busy === '1') return;
+      const textoOriginal = btn.textContent;
+      btn.dataset.busy = '1';
+      btn.classList.add('is-loading');
+      btn.textContent = textoCarregando;
+      try {
+        return await fn();
+      } finally {
+        btn.dataset.busy = '0';
+        btn.classList.remove('is-loading');
+        btn.textContent = textoOriginal;
+      }
     }
 
     async function post(payload) {
@@ -499,6 +624,7 @@
       document.getElementById('view-' + v).classList.add('active');
       document.querySelectorAll('.nav-link,.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
       if (v === 'admin' && st.admToken) listarAdmin();
+      if (v === 'area' && st.usrToken) carregarBiblioteca();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -551,14 +677,17 @@
       }).join('');
     }
 
-    function atualizarPrevia(id) {
+    function selecionarObraCatalogo(id) {
       const l = st.livros.find(x => x.ID_Livro === id);
       if (!l) return;
       st.asideId = l.ID_Livro;
+      document.querySelectorAll('#grid-catalogo .cat-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.id === id);
+      });
       document.getElementById('pagina-dir').textContent = l.Titulo;
       document.getElementById('aside-titulo').textContent = l.Titulo;
       document.getElementById('aside-pages').textContent = `0 / ${num(l.Total_Paginas) || 300} pág.`;
-      document.getElementById('aside-sub').textContent = l.Subtitulo || l.Colecao || 'Edição disponível';
+      document.getElementById('aside-sub').textContent = l.Sinopse || l.Subtitulo || l.Colecao || 'Edição disponível';
     }
 
     function renderCatalogo() {
@@ -567,18 +696,32 @@
         (st.colecao === 'TODAS' || String(l.Colecao || '').toLowerCase() === st.colecao.toLowerCase()) &&
         (st.filtro === 'TODOS' || String(l.Formato_Venda || '').toUpperCase() === st.filtro || String(l.Formato_Venda || '').toUpperCase() === 'AMBOS')
       );
-      document.getElementById('grid-catalogo').innerHTML = lista.map(l => `<article class="cat-card" onclick="abrirCheckout('${esc(l.ID_Livro)}')" onmouseenter="atualizarPrevia('${esc(l.ID_Livro)}')">
-        <div class="cat-cover">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">` : ''}</div>
-        <h4>${esc(l.Titulo)}</h4><div class="cat-meta">${esc(l.Colecao || 'Obra')} · PDF ${moeda(l.Preco_PDF)}</div>
-      </article>`).join('');
+      const grid = document.getElementById('grid-catalogo');
+      if (!lista.length) {
+        grid.innerHTML = '<div class="empty-state">Nenhuma obra encontrada com esse filtro.</div>';
+        return;
+      }
+      grid.innerHTML = lista.map(l => {
+        const precoRef = num(l.Preco_PDF) || num(l.Preco_Fisico) || num(l.Preco_Combo);
+        return `<article class="cat-card ${l.ID_Livro === st.asideId ? 'selected' : ''}" data-id="${esc(l.ID_Livro)}" onclick="selecionarObraCatalogo('${esc(l.ID_Livro)}')">
+          <div class="cat-cover">${safeUrl(l.Capa_URL) ? `<img src="${esc(l.Capa_URL)}" alt="${esc(l.Titulo)}" onerror="this.remove()">` : ''}</div>
+          <h4>${esc(l.Titulo)}</h4>
+          <div class="cat-meta">${esc(l.Colecao || 'Obra')}</div>
+          <div class="cat-price">A partir de ${moeda(precoRef)}</div>
+          <div class="cat-actions">
+            <button type="button" class="btn-mini" onclick="event.stopPropagation();abrirCheckout('${esc(l.ID_Livro)}')">Comprar</button>
+            <button type="button" class="btn-mini alt" onclick="event.stopPropagation();selecionarObraCatalogo('${esc(l.ID_Livro)}')">Detalhes</button>
+          </div>
+        </article>`;
+      }).join('');
 
       const serie = st.livros.find(l => l.Serie_Vol) || st.livros[0];
       document.getElementById('bloco-serie').innerHTML = serie
         ? `<div class="series-box"><div><h4>${esc(serie.Titulo)}</h4><p style="font-size:.84rem;color:var(--muted)">${esc(serie.Subtitulo || serie.Colecao || 'Coleção em série')}</p></div><button class="btn-dark" onclick="abrirCheckout('${esc(serie.ID_Livro)}')">Escolher edição</button></div>`
         : '';
 
-      const dest = st.livros.find(l => l.ID_Livro === st.config.LIVRO_DESTAQUE_ID) || lista[0];
-      if (dest) atualizarPrevia(dest.ID_Livro);
+      const dest = st.livros.find(l => l.ID_Livro === (st.asideId || st.config.LIVRO_DESTAQUE_ID)) || lista[0];
+      if (dest) selecionarObraCatalogo(dest.ID_Livro);
     }
 
     function mudarSemana(d) { st.offsetDias += d; renderCalendario(); }
@@ -609,15 +752,17 @@
         : '<p style="color:var(--muted);font-size:.86rem">Ainda não há avaliações aprovadas.</p>';
     }
 
-    async function enviarAvaliacao() {
-      const nome = document.getElementById('av-nome').value.trim();
-      const comentario = document.getElementById('av-texto').value.trim();
-      if (!nome || !comentario) return toast('Preencha nome e comentário.');
-      const r = await post({ acao: 'enviarAvaliacao', idLivro: st.asideId || '', nome, nota: Number(document.getElementById('av-nota').value) || 5, comentario });
-      if (!r.ok) return toast(r.erro);
-      document.getElementById('av-nome').value = '';
-      document.getElementById('av-texto').value = '';
-      toast('Avaliação enviada para aprovação na planilha.');
+    async function enviarAvaliacao(btn) {
+      await comEstadoBotao(btn, 'Enviando...', async () => {
+        const nome = document.getElementById('av-nome').value.trim();
+        const comentario = document.getElementById('av-texto').value.trim();
+        if (!nome || !comentario) return toast('Preencha nome e comentário.');
+        const r = await post({ acao: 'enviarAvaliacao', idLivro: st.asideId || '', nome, nota: Number(document.getElementById('av-nota').value) || 5, comentario });
+        if (!r.ok) return toast(r.erro);
+        document.getElementById('av-nome').value = '';
+        document.getElementById('av-texto').value = '';
+        toast('Avaliação enviada para aprovação na planilha.');
+      });
     }
 
     function abrirCheckoutDestaque() { if (st.asideId) abrirCheckout(st.asideId); }
@@ -633,6 +778,14 @@
       st.ckFmt = ops[0]?.id || 'PDF';
       document.getElementById('ck-titulo').textContent = l.Titulo;
       document.getElementById('ck-formatos').innerHTML = ops.map(o => `<button type="button" class="fmt-btn ${o.id === st.ckFmt ? 'active' : ''}" onclick="st.ckFmt='${o.id}';atualizarCk()">${esc(o.label)}<br>${moeda(o.p)}</button>`).join('');
+
+      if (st.perfilUsuario) {
+        if (st.perfilUsuario.nome) document.getElementById('ck-nome').value = st.perfilUsuario.nome;
+        if (st.perfilUsuario.email) document.getElementById('ck-email').value = st.perfilUsuario.email;
+        const endCompleto = [st.perfilUsuario.endereco, st.perfilUsuario.cidadeUf, st.perfilUsuario.cep ? 'CEP ' + st.perfilUsuario.cep : ''].filter(Boolean).join(' - ');
+        if (endCompleto) document.getElementById('ck-endereco').value = endCompleto;
+      }
+
       atualizarCk();
       document.getElementById('modal-ck').classList.add('open');
     }
@@ -644,249 +797,123 @@
       document.getElementById('ck-resumo').textContent = `Total: ${moeda(p + fr)} (Frete: ${pdf ? 'Grátis' : moeda(fr)})`;
     }
     function fecharModal() { document.getElementById('modal-ck').classList.remove('open'); }
-    async function confirmarPedido() {
-      const nome = document.getElementById('ck-nome').value.trim();
-      const email = document.getElementById('ck-email').value.trim();
-      if (!nome || !email) return toast('Informe nome e e-mail.');
-      const r = await post({ acao: 'criarPedido', idLivro: st.ckLivro.ID_Livro, formato: st.ckFmt, cliente: { nome, email, endereco: document.getElementById('ck-endereco').value.trim(), aceitaPromocoes: true } });
-      if (!r.ok) return toast(r.erro);
-      toast('Pedido ' + r.idPedido);
-      fecharModal();
-    }
-
-    async function solicitarCodigo() {
-      const email = document.getElementById('cad-email').value.trim();
-      if (!email) return toast('Informe o e-mail primeiro.');
-      const r = await post({ acao: 'solicitarCodigoConta', email });
-      if (!r.ok) return toast(r.erro);
-      toast(r.mensagem || 'Código enviado.');
-    }
-
-    async function registrarLeitor() {
-      const r = await post({
-        acao: 'registrarConta',
-        nome: document.getElementById('cad-nome').value.trim(),
-        email: document.getElementById('cad-email').value.trim(),
-        codigo: document.getElementById('cad-codigo').value.trim(),
-        senha: document.getElementById('cad-senha').value,
-        aceitaPromocoes: document.getElementById('cad-promo').checked
+    async function confirmarPedido(btn) {
+      await comEstadoBotao(btn, 'Enviando...', async () => {
+        const nome = document.getElementById('ck-nome').value.trim();
+        const email = document.getElementById('ck-email').value.trim();
+        if (!nome || !email) return toast('Informe nome e e-mail.');
+        const r = await post({ acao: 'criarPedido', idLivro: st.ckLivro.ID_Livro, formato: st.ckFmt, cliente: { nome, email, endereco: document.getElementById('ck-endereco').value.trim(), aceitaPromocoes: true } });
+        if (!r.ok) return toast(r.erro);
+        toast('Pedido ' + r.idPedido);
+        fecharModal();
+        if (st.usrToken) carregarBiblioteca();
       });
-      if (!r.ok) return toast(r.erro);
-      st.usrToken = r.userToken;
-      sessionStorage.setItem('ss_usr', r.userToken);
-      carregarBiblioteca();
     }
 
-    async function loginLeitor() {
-      const r = await post({ acao: 'loginConta', email: document.getElementById('login-email').value.trim(), senha: document.getElementById('login-senha').value });
-      if (!r.ok) return toast(r.erro);
-      st.usrToken = r.userToken;
-      sessionStorage.setItem('ss_usr', r.userToken);
-      carregarBiblioteca();
+    async function solicitarCodigo(btn) {
+      await comEstadoBotao(btn, 'Enviando...', async () => {
+        const email = document.getElementById('cad-email').value.trim();
+        if (!email) return toast('Informe o e-mail primeiro.');
+        const r = await post({ acao: 'solicitarCodigoConta', email });
+        if (!r.ok) return toast(r.erro);
+        toast(r.mensagem || 'Código enviado.');
+      });
+    }
+
+    async function registrarLeitor(btn) {
+      await comEstadoBotao(btn, 'Criando...', async () => {
+        const r = await post({
+          acao: 'registrarConta',
+          nome: document.getElementById('cad-nome').value.trim(),
+          email: document.getElementById('cad-email').value.trim(),
+          codigo: document.getElementById('cad-codigo').value.trim(),
+          senha: document.getElementById('cad-senha').value,
+          aceitaPromocoes: document.getElementById('cad-promo').checked
+        });
+        if (!r.ok) return toast(r.erro);
+        st.usrToken = r.userToken;
+        sessionStorage.setItem('ss_usr', r.userToken);
+        carregarBiblioteca();
+      });
+    }
+
+    async function loginLeitor(btn) {
+      await comEstadoBotao(btn, 'Entrando...', async () => {
+        const r = await post({ acao: 'loginConta', email: document.getElementById('login-email').value.trim(), senha: document.getElementById('login-senha').value });
+        if (!r.ok) return toast(r.erro);
+        st.usrToken = r.userToken;
+        sessionStorage.setItem('ss_usr', r.userToken);
+        carregarBiblioteca();
+      });
     }
 
     function sairLeitor() {
       st.usrToken = '';
+      st.perfilUsuario = null;
       sessionStorage.removeItem('ss_usr');
       document.getElementById('painel-auth').style.display = 'grid';
-      document.getElementById('bar-promo').style.display = 'none';
+      document.getElementById('painel-logado').style.display = 'none';
       document.getElementById('btn-sair-leitor').style.display = 'none';
       document.getElementById('grid-estante').innerHTML = '';
       fecharLeitor();
+    }
+
+    function trocarAbaUsuario(tab, btn) {
+      document.querySelectorAll('.user-tabs .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      ['estante', 'pedidos', 'dados'].forEach(t => {
+        document.getElementById('utab-' + t).style.display = t === tab ? 'block' : 'none';
+      });
     }
 
     async function carregarBiblioteca() {
       const r = await post({ acao: 'minhaArea', userToken: st.usrToken });
       if (!r.ok) { sairLeitor(); return; }
       document.getElementById('painel-auth').style.display = 'none';
-      document.getElementById('bar-promo').style.display = 'block';
+      document.getElementById('painel-logado').style.display = 'block';
       document.getElementById('btn-sair-leitor').style.display = 'inline-flex';
-      document.getElementById('pref-promo').checked = !!r.aceitaPromocoes;
       document.getElementById('leitor-nome').textContent = 'Olá, ' + (r.leitor || 'Leitor').split(' ')[0];
+
+      st.perfilUsuario = r.perfil || {};
+      document.getElementById('usr-nome').value = st.perfilUsuario.nome || r.leitor || '';
+      document.getElementById('usr-email').value = st.perfilUsuario.email || '';
+      document.getElementById('usr-tel').value = st.perfilUsuario.telefone || '';
+      document.getElementById('usr-cep').value = st.perfilUsuario.cep || '';
+      document.getElementById('usr-cidade').value = st.perfilUsuario.cidadeUf || '';
+      document.getElementById('usr-endereco').value = st.perfilUsuario.endereco || '';
+      document.getElementById('pref-promo').checked = !!r.aceitaPromocoes;
+
       st.estanteTemp = r.estante || [];
-      document.getElementById('grid-estante').innerHTML = st.estanteTemp.map((i, idx) => {
-        const infoPrazo = i.Data_Expiracao_PDF ? ` · Válido até ${esc(i.Data_Expiracao_PDF)}` : '';
-        return `<article class="cat-card">
-          <div class="cat-cover">${safeUrl(i.Capa_URL) ? `<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">` : ''}</div>
-          <h4>${esc(i.Titulo)}</h4>
-          <div class="cat-meta">${esc(i.Status_Entrega)}${infoPrazo} · ${num(i.Pagina_Atual)}/${num(i.Total_Paginas) || 300} pág.</div>
-          <button class="btn-dark" style="margin-top:8px" onclick="abrirLeitor(${idx})">Acompanhar leitura</button>
-        </article>`;
-      }).join('');
-    }
-
-    function abrirLeitor(idx) {
-      const item = st.estanteTemp[idx];
-      if (!item) return;
-      st.leituraAtual = item;
-      document.getElementById('leitor-livro-titulo').textContent = item.Titulo;
-      document.getElementById('leitor-pag').value = item.Pagina_Atual || 0;
-      if (item.PDF_Expirado) {
-        document.getElementById('leitor-aviso').textContent = 'O prazo de acesso digital deste livro expirou. Edições físicas permanecem definitivas.';
-      } else if (item.PDF_Disponivel) {
-        document.getElementById('leitor-aviso').textContent = item.Data_Expiracao_PDF
-          ? `Acesso digital liberado até ${item.Data_Expiracao_PDF}. A entrega do arquivo ocorre por canal privado autorizado.`
-          : 'Acesso digital liberado. A entrega do arquivo ocorre por canal privado autorizado.';
+      const gridEstante = document.getElementById('grid-estante');
+      if (!st.estanteTemp.length) {
+        gridEstante.innerHTML = '<div class="empty-state">Você ainda não possui livros pagos liberados na sua estante.</div>';
       } else {
-        document.getElementById('leitor-aviso').textContent = 'Acompanhe aqui o progresso da sua leitura.';
+        gridEstante.innerHTML = st.estanteTemp.map((i, idx) => {
+          const tot = Math.max(1, num(i.Total_Paginas) || 300);
+          const pct = Math.min(100, Math.round((num(i.Pagina_Atual) / tot) * 100));
+          const infoPrazo = i.Data_Expiracao_PDF ? ` · Válido até ${esc(i.Data_Expiracao_PDF)}` : '';
+          return `<article class="cat-card">
+            <div class="cat-cover">${safeUrl(i.Capa_URL) ? `<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">` : ''}</div>
+            <h4>${esc(i.Titulo)}</h4>
+            <div class="cat-meta">${esc(i.Formato)} · ${esc(i.Status_Entrega)}${infoPrazo}</div>
+            <div class="cat-meta">${num(i.Pagina_Atual)}/${tot} pág. (${pct}%)</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <button class="btn-dark" style="margin-top:8px" onclick="abrirLeitor(${idx})">Acompanhar leitura</button>
+          </article>`;
+        }).join('');
       }
-      document.getElementById('leitor-box').style.display = 'block';
-    }
 
-    function fecharLeitor() { document.getElementById('leitor-box').style.display = 'none'; st.leituraAtual = null; }
-
-    async function salvarLeituraAtual() {
-      if (!st.leituraAtual) return;
-      const pag = Math.max(0, num(document.getElementById('leitor-pag').value));
-      const tot = Math.max(1, num(st.leituraAtual.Total_Paginas) || 300);
-      const pct = Math.min(100, Math.round((pag / tot) * 100));
-      const r = await post({ acao: 'atualizarProgresso', userToken: st.usrToken, idPedido: st.leituraAtual.ID_Pedido, idLivro: st.leituraAtual.ID_Livro, paginaAtual: pag, progresso: pct });
-      if (!r.ok) return toast(r.erro);
-      st.leituraAtual.Pagina_Atual = pag;
-      toast('Progresso salvo (' + pct + '%).');
-    }
-
-    async function salvarPromo(v) {
-      const r = await post({ acao: 'atualizarPromocoes', userToken: st.usrToken, aceitaPromocoes: v });
-      if (r.ok) toast('Preferência salva.');
-    }
-
-    async function loginAdmin() {
-      const r = await post({ acao: 'loginAdmin', senha: document.getElementById('adm-senha').value });
-      if (!r.ok) return toast(r.erro);
-      st.admToken = r.token;
-      sessionStorage.setItem('ss_adm', r.token);
-      document.getElementById('adm-senha').value = '';
-      document.getElementById('adm-login').style.display = 'none';
-      document.getElementById('adm-painel').style.display = 'block';
-      await listarAdmin();
-    }
-
-    function sairAdmin() {
-      st.admToken = '';
-      sessionStorage.removeItem('ss_adm');
-      document.getElementById('adm-painel').style.display = 'none';
-      document.getElementById('adm-login').style.display = 'block';
-    }
-
-    async function listarAdmin() {
-      const r = await post({ acao: 'adminListarLivros', token: st.admToken });
-      if (!r.ok) { sairAdmin(); return; }
-      st.livrosAdmin = r.livros || [];
-      document.getElementById('adm-lista').innerHTML = st.livrosAdmin.map((l, idx) => {
-        const ativo = String(l.Ativo || 'SIM').toUpperCase() === 'SIM';
-        return `<div class="admin-item">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0">
-            <img class="admin-thumb" src="${safeUrl(l.Capa_URL) ? esc(l.Capa_URL) : ''}" alt="${esc(l.Titulo)}" onerror="this.style.opacity='0.2'">
-            <div style="min-width:0">
-              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.Titulo)}</strong>
-              <span style="font-size:.76rem;color:var(--muted)">Ativo: ${ativo ? 'SIM' : 'NAO'} · PDF ${l.Dias_Acesso_PDF || 0}d</span>
+      const pedidos = r.pedidos || [];
+      document.getElementById('lista-pedidos-usuario').innerHTML = pedidos.length
+        ? pedidos.map(p => `<div class="pedido-row">
+            <div>
+              <strong>${esc(p.Titulo)}</strong>
+              <div class="cat-meta">Pedido ${esc(p.ID_Pedido)} · ${esc(p.Data_Hora)} · Formato: ${esc(p.Formato)}</div>
+              ${p.Codigo_Rastreio ? `<div class="cat-meta">Rastreio: <strong>${esc(p.Codigo_Rastreio)}</strong></div>` : ''}
             </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-shrink:0">
-            <button class="pill" onclick="editarLivro(${idx})">Editar</button>
-            <button class="pill" onclick="alternarAtivoLivro('${esc(l.ID_Livro)}', '${ativo ? 'NAO' : 'SIM'}')">${ativo ? 'Tirar' : 'Reativar'}</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function editarLivro(idx) {
-      const l = st.livrosAdmin[idx];
-      if (!l) return;
-      st.capaBase64 = '';
-      document.getElementById('adm-form-titulo').textContent = 'Editar: ' + l.Titulo;
-      document.getElementById('f-id').value = l.ID_Livro || '';
-      document.getElementById('f-capa-url').value = l.Capa_URL || '';
-      document.getElementById('f-titulo').value = l.Titulo || '';
-      document.getElementById('f-subtitulo').value = l.Subtitulo || '';
-      document.getElementById('f-colecao').value = l.Colecao || 'Obras Mediúnicas';
-      document.getElementById('f-formato').value = (l.Formato_Venda || 'AMBOS').toUpperCase();
-      document.getElementById('f-pf').value = l.Preco_Fisico || 0;
-      document.getElementById('f-pp').value = l.Preco_PDF || 0;
-      document.getElementById('f-pc').value = l.Preco_Combo || 0;
-      document.getElementById('f-pags').value = l.Total_Paginas || 300;
-      document.getElementById('f-dias').value = l.Dias_Acesso_PDF || 0;
-      document.getElementById('f-sinopse').value = l.Sinopse || '';
-      document.getElementById('f-destaque').value = (l.Destaque_Home || 'NAO').toUpperCase();
-      document.getElementById('f-capa-arquivo').value = '';
-      document.getElementById('f-capa-preview').src = safeUrl(l.Capa_URL) ? l.Capa_URL : '';
-    }
-
-    function limparFormLivro() {
-      st.capaBase64 = '';
-      document.getElementById('adm-form-titulo').textContent = 'Cadastrar livro';
-      ['f-id', 'f-capa-url', 'f-titulo', 'f-subtitulo', 'f-sinopse', 'f-capa-arquivo'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('f-colecao').value = 'Obras Mediúnicas';
-      document.getElementById('f-formato').value = 'AMBOS';
-      document.getElementById('f-pf').value = '';
-      document.getElementById('f-pp').value = '';
-      document.getElementById('f-pc').value = '';
-      document.getElementById('f-pags').value = 300;
-      document.getElementById('f-dias').value = 0;
-      document.getElementById('f-destaque').value = 'NAO';
-      document.getElementById('f-capa-preview').removeAttribute('src');
-    }
-
-    function prepararCapa(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 800;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          st.capaBase64 = canvas.toDataURL('image/jpeg', 0.82);
-          document.getElementById('f-capa-preview').src = st.capaBase64;
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function salvarObra() {
-      const titulo = document.getElementById('f-titulo').value.trim();
-      if (!titulo) return toast('Informe o título do livro.');
-      const livro = {
-        ID_Livro: document.getElementById('f-id').value.trim(),
-        Titulo: titulo,
-        Subtitulo: document.getElementById('f-subtitulo').value.trim(),
-        Colecao: document.getElementById('f-colecao').value.trim(),
-        Formato_Venda: document.getElementById('f-formato').value,
-        Preco_Fisico: document.getElementById('f-pf').value,
-        Preco_PDF: document.getElementById('f-pp').value,
-        Preco_Combo: document.getElementById('f-pc').value,
-        Total_Paginas: document.getElementById('f-pags').value,
-        Dias_Acesso_PDF: document.getElementById('f-dias').value,
-        Sinopse: document.getElementById('f-sinopse').value.trim(),
-        Destaque_Home: document.getElementById('f-destaque').value,
-        Capa_URL: document.getElementById('f-capa-url').value.trim(),
-        Capa_Base64: st.capaBase64 || ''
-      };
-      const r = await post({ acao: 'adminSalvarLivro', token: st.admToken, livro });
-      if (!r.ok) return toast(r.erro);
-      toast('Livro salvo.');
-      limparFormLivro();
-      await listarAdmin();
-      await carregarVitrine();
-    }
-
-    async function alternarAtivoLivro(idLivro, novoStatus) {
-      if (novoStatus === 'NAO' && !confirm('Deseja tirar este livro do catálogo (Ativo = NAO)? A linha será mantida na planilha.')) {
-        return;
-      }
-      const r = await post({ acao: 'adminSetAtivoLivro', token: st.admToken, idLivro, ativo: novoStatus });
-      if (!r.ok) return toast(r.erro);
-      toast(novoStatus === 'NAO' ? 'Livro tirado do catálogo.' : 'Livro reativado.');
-      await listarAdmin();
-      await carregarVitrine();
-    }
-  </script>
-</body>
-</html>
+            <div style="text-align:right">
+              <div style="font-weight:700">${moeda(p.Valor_Total)}</div>
+              <span class="badge-status">${esc(p.Status_Pagamento)} · ${esc(p.Status_Entrega)}</span>
+            </div>
+          </div>`).join('')
+        : '<p
