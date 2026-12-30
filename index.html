@@ -337,7 +337,7 @@
 
   <div id="modal-ck" class="modal">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="ck-titulo" style="font-family:var(--serif);font-size:1.6rem">Pedido</h3><button onclick="fecharModal()">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="ck-titulo" style="font-family:var(--font-serif);font-size:1.6rem">Pedido</h3><button onclick="fecharModal()">✕</button></div>
       <div id="ck-formatos" class="fmt-grid"></div>
       <div class="form-group"><label>Nome *</label><input id="ck-nome" type="text" /></div>
       <div class="form-group"><label>E-mail *</label><input id="ck-email" type="email" /></div>
@@ -367,6 +367,7 @@
     const st = {
       livros: [],
       livrosAdmin: [],
+      estanteTemp: [],
       novidades: [],
       eventos: [],
       avaliacoes: [],
@@ -404,8 +405,7 @@
           body: JSON.stringify(payload)
         });
         const txt = await r.text();
-        const data = JSON.parse(txt);
-        return data;
+        return JSON.parse(txt);
       } catch (err) {
         return { ok: false, erro: 'Falha ao comunicar com o servidor: ' + (err.message || 'verifique a conexão ou implantação.') };
       }
@@ -442,7 +442,8 @@
     async function carregarVitrine() {
       try {
         const r = await fetch(`${API_URL}?acao=vitrine`, { cache: 'no-store' });
-        const data = await r.json();
+        const txt = await r.text();
+        const data = JSON.parse(txt);
         if (!data.ok) return toast(data.erro || 'Erro ao carregar catálogo.');
         st.config = data.config || {};
         st.livros = data.livros || [];
@@ -609,10 +610,8 @@
       document.getElementById('btn-sair-leitor').style.display = 'inline-flex';
       document.getElementById('pref-promo').checked = !!r.aceitaPromocoes;
       document.getElementById('leitor-nome').textContent = 'Olá, ' + (r.leitor || 'Leitor').split(' ')[0];
-      document.getElementById('grid-estante').innerHTML = (r.estante || []).map(i => {
-        const idx = st.estanteTemp ? st.estanteTemp.length : 0;
-        st.estanteTemp = st.estanteTemp || [];
-        st.estanteTemp.push(i);
+      st.estanteTemp = r.estante || [];
+      document.getElementById('grid-estante').innerHTML = st.estanteTemp.map((i, idx) => {
         const infoPrazo = i.Data_Expiracao_PDF ? ` · Válido até ${esc(i.Data_Expiracao_PDF)}` : '';
         return `<article class="cat-card">
           <div class="cat-cover">${safeUrl(i.Capa_URL) ? `<img src="${esc(i.Capa_URL)}" alt="${esc(i.Titulo)}">` : ''}</div>
@@ -624,7 +623,7 @@
     }
 
     function abrirLeitor(idx) {
-      const item = (st.estanteTemp || [])[idx];
+      const item = st.estanteTemp[idx];
       if (!item) return;
       st.leituraAtual = item;
       document.getElementById('leitor-livro-titulo').textContent = item.Titulo;
