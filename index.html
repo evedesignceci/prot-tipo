@@ -9,51 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy-950: #071426;
-      --navy-900: #0B1D36;
-      --navy-800: #132C4E;
-      --navy-700: #1D3E6B;
-      --gold-700: #8C6A22;
-      --gold-600: #AC8736;
-      --gold-500: #C8A24A;
-      --gold-400: #DFC072;
-      --gold-200: #F0E0B6;
-      --gold-100: #F8F0DC;
-      --ivory-50: #FDFBF7;
-      --ivory-100: #F7F2E8;
-      --ivory-200: #EFE8D9;
-      --ivory-300: #E2D7C3;
-      --studio-wall: #ECE6DA;
-      --ink: #162232;
-      --muted: #5B6777;
-      --line: #E5DCCB;
-      --ok: #1D6A4C;
-      --ok-bg: #E7F4EE;
-      --warn: #8E5F04;
-      --warn-bg: #FCF1D6;
-      --err: #9E2A2B;
-      --err-bg: #FDECEC;
-      --white: #FFFFFF;
+      --navy-950: #071426; --navy-900: #0B1D36; --navy-800: #132C4E; --navy-700: #1D3E6B;
+      --gold-700: #8C6A22; --gold-600: #AC8736; --gold-500: #C8A24A; --gold-400: #DFC072;
+      --gold-200: #F0E0B6; --gold-100: #F8F0DC; --ivory-50: #FDFBF7; --ivory-100: #F7F2E8;
+      --ivory-200: #EFE8D9; --ivory-300: #E2D7C3; --studio-wall: #ECE6DA; --ink: #162232;
+      --muted: #5B6777; --line: #E5DCCB; --ok: #1D6A4C; --ok-bg: #E7F4EE; --warn: #8E5F04;
+      --warn-bg: #FCF1D6; --err: #9E2A2B; --err-bg: #FDECEC; --white: #FFFFFF;
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --r-md: 16px;
-      --r-lg: 22px;
+      --r-md: 16px; --r-lg: 22px;
       --shadow-1: 0 6px 20px rgba(11, 29, 54, 0.06);
       --shadow-2: 0 16px 38px rgba(11, 29, 54, 0.11);
       --shadow-3: 0 26px 58px rgba(7, 20, 38, 0.22);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     html, body { min-height: 100%; overflow-x: hidden; max-width: 100vw; }
     body {
-      font-family: var(--font-sans);
-      color: var(--ink);
-      line-height: 1.6;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(200, 162, 74, 0.12), transparent 65%), var(--ivory-100);
+      font-family: var(--font-sans); color: var(--ink); line-height: 1.6;
+      display: flex; flex-direction: column;
+      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(200, 162, 74, 0.14), transparent 65%), var(--ivory-100);
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
@@ -64,8 +40,6 @@
     h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; color: var(--navy-900); }
     .ico { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .ico-fill { fill: currentColor; stroke: none; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
     .view-section { display: none; flex: 1 0 auto; width: 100%; }
     .view-section.active { display: block; animation: viewIn 0.32s var(--ease); }
     @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -73,15 +47,13 @@
     .topbar { position: sticky; top: 0; z-index: 120; background: rgba(253, 251, 247, 0.96); backdrop-filter: blur(14px); border-bottom: 1.5px solid rgba(200, 162, 74, 0.55); box-shadow: 0 4px 18px rgba(11, 29, 54, 0.05); }
     .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .brand { display: flex; align-items: center; gap: 12px; min-height: 44px; text-align: left; }
-    .brand-monogram { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(155deg, var(--ivory-50), var(--gold-100)); border: 1.5px solid var(--gold-500); display: grid; place-items: center; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; color: var(--gold-700); flex-shrink: 0; }
+    .brand-monogram { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(155deg, var(--ivory-50), var(--gold-100)); border: 1.5px solid var(--gold-500); display: grid; place-items: center; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--gold-700); flex-shrink: 0; }
     .brand-text strong { display: block; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--navy-900); line-height: 1.05; }
     .brand-text span { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1.8px; color: var(--muted); font-weight: 600; margin-top: 1px; }
-
     .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-link { font-size: 0.9rem; font-weight: 600; color: var(--navy-900); padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; position: relative; transition: color 0.2s var(--ease); }
+    .nav-link { font-size: 0.92rem; font-weight: 600; color: var(--navy-900); padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; position: relative; transition: color 0.2s var(--ease); }
     .nav-link:hover, .nav-link.active { color: var(--gold-700); }
     .nav-link.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--gold-600), var(--gold-400)); }
-
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 1px solid var(--line); color: var(--navy-900); box-shadow: var(--shadow-1); transition: all 0.2s var(--ease); }
     .icon-btn:hover, .icon-btn.active { border-color: var(--gold-500); background: var(--gold-100); transform: translateY(-1px); }
@@ -91,7 +63,6 @@
     .btn-secondary { min-height: 44px; padding: 10px 18px; border-radius: 8px; background: var(--gold-100); color: var(--navy-900); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--gold-500); }
     .btn-secondary:hover { background: var(--gold-200); }
     .btn-ghost-light { min-height: 44px; padding: 6px 4px; color: var(--ivory-50); font-weight: 500; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(223, 192, 114, 0.55); }
-
     .pill { min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .pill:hover { border-color: var(--gold-500); color: var(--navy-900); }
     .pill.active { background: var(--navy-900); color: var(--gold-200); border-color: var(--navy-900); }
@@ -99,20 +70,11 @@
     .pill.active .pill-count { background: rgba(200, 162, 74, 0.26); color: var(--gold-200); }
     .is-loading { opacity: 0.62; pointer-events: none; }
 
-    .fav-btn { position: absolute; top: 10px; right: 10px; z-index: 10; width: 44px; height: 44px; border-radius: 50%; background: rgba(253, 251, 247, 0.95); border: 1px solid rgba(200, 162, 74, 0.5); color: var(--navy-900); display: grid; place-items: center; box-shadow: var(--shadow-1); }
+    .fav-btn { position: absolute; top: 10px; right: 10px; z-index: 20; width: 44px; height: 44px; border-radius: 50%; background: rgba(253, 251, 247, 0.96); border: 1px solid rgba(200, 162, 74, 0.55); color: var(--navy-900); display: grid; place-items: center; box-shadow: var(--shadow-1); }
     .fav-btn.is-fav { background: #A94438; color: var(--white); border-color: #A94438; }
     .fav-btn.is-fav .ico { fill: currentColor; }
-
     .tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--gold-100); border: 1px solid rgba(200, 162, 74, 0.35); color: var(--gold-700); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
     .tag.ok { background: var(--ok-bg); border-color: rgba(29, 106, 76, 0.25); color: var(--ok); }
-
-    .book-3d { position: relative; width: 100%; height: 100%; border-radius: 2px 8px 8px 2px; overflow: hidden; background: linear-gradient(150deg, var(--navy-800), var(--navy-950)); box-shadow: -3px 0 0 rgba(7, 20, 38, 0.38), 2px 0 0 #FAF5EA, 4px 0 0 #E1D5BF, 8px 12px 22px rgba(7, 20, 38, 0.28); }
-    .capa-slot { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(160deg, var(--navy-900), var(--navy-950)); }
-    .capa-slot img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
-    .capa-slot .capa-fallback { position: absolute; inset: 0; z-index: 1; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; color: var(--gold-200); }
-    .capa-slot .capa-fallback span { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-400); font-weight: 600; }
-    .capa-slot .capa-fallback strong { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; line-height: 1.12; color: var(--ivory-50); }
-    .capa-slot.sem-img img { display: none; }
 
     .container { max-width: 1200px; margin: 0 auto; padding: 28px 22px 54px; width: 100%; display: flex; flex-direction: column; gap: 34px; }
     .section-hdr { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -124,7 +86,7 @@
     .editorial-card h3 { font-size: 1.38rem; line-height: 1.14; }
     .editorial-card p { font-size: 0.88rem; color: var(--muted); }
 
-    .hero-split { display: grid; grid-template-columns: 1fr 1.04fr; border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgba(200, 162, 74, 0.42); box-shadow: var(--shadow-3); min-height: 440px; background: var(--studio-wall); }
+    .hero-split { display: grid; grid-template-columns: 1fr 1.08fr; border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgba(200, 162, 74, 0.45); box-shadow: var(--shadow-3); min-height: 450px; background: var(--studio-wall); }
     .hero-left { position: relative; overflow: hidden; padding: 46px 42px; display: flex; flex-direction: column; justify-content: center; color: var(--ivory-50); background: radial-gradient(circle at 86% 18%, rgba(223, 192, 114, 0.22), transparent 42%), linear-gradient(145deg, #0D2340 0%, #09182D 55%, #071222 100%); }
     .hero-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold-400); margin-bottom: 12px; }
     .hero-title { font-family: var(--font-serif); font-size: clamp(2.15rem, 3.4vw, 3.1rem); font-weight: 600; line-height: 1.07; color: var(--white); margin-bottom: 14px; }
@@ -132,9 +94,9 @@
     .hero-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .hero-right { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 36px 22px 42px; background: radial-gradient(ellipse 90% 70% at 50% 25%, #F8F4EC 0%, #EAE3D5 72%, #E0D7C6 100%); }
     .shelf-stage { width: 100%; display: flex; flex-direction: column; align-items: center; }
-    .hero-books { display: flex; align-items: flex-end; gap: 12px; width: 100%; padding: 10px 14px 4px; overflow-x: auto; }
-    .hero-book { flex: 0 0 clamp(84px, 21%, 118px); aspect-ratio: 2 / 3; cursor: pointer; }
-    .wood-shelf { width: 100%; height: 18px; border-radius: 3px; background: linear-gradient(180deg, #E8D5B9 0%, #CCA97E 45%, #A57E52 100%); border-top: 1px solid #F6EBD8; }
+    .hero-books { display: flex; align-items: flex-end; gap: 18px; width: 100%; padding: 22px 18px 8px; overflow-x: auto; }
+    .hero-book { flex: 0 0 clamp(92px, 22%, 126px); aspect-ratio: 2 / 3; cursor: pointer; }
+    .wood-shelf { width: 100%; height: 18px; border-radius: 3px; background: linear-gradient(180deg, #E8D5B9 0%, #CCA97E 45%, #A57E52 100%); border-top: 1px solid #F6EBD8; box-shadow: 0 10px 24px rgba(7, 20, 38, 0.16); }
 
     .pillars-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .pillar-card { background: linear-gradient(180deg, var(--white), var(--ivory-50)); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px 22px; display: flex; gap: 14px; }
@@ -151,14 +113,185 @@
     .catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
     .cat-card { background: linear-gradient(180deg, var(--white), var(--ivory-50)); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: flex; flex-direction: column; box-shadow: var(--shadow-1); }
     .cat-cover { position: relative; aspect-ratio: 2 / 3; cursor: pointer; }
-    .cat-card h3 { font-size: 1.28rem; margin-top: 10px; }
+    .cat-card h3 { font-size: 1.28rem; margin-top: 12px; }
     .cat-meta { font-size: 0.78rem; color: var(--muted); }
     .cat-sinopse { font-size: 0.82rem; color: var(--muted); margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .cat-price { font-size: 0.98rem; font-weight: 700; color: var(--navy-900); margin-top: 8px; }
     .cat-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
     .btn-mini { flex: 1; min-height: 44px; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; background: var(--navy-900); color: var(--ivory-50); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-mini.alt { background: var(--gold-100); color: var(--navy-900); border: 1px solid var(--gold-500); }
 
+    /* Livros 3D */
+    .book-3d-scene { position: relative; width: 100%; height: 100%; perspective: 1300px; cursor: grab; user-select: none; touch-action: pan-y; }
+    .book-3d-scene:active { cursor: grabbing; }
+    .book-3d { --depth: 22px; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(-14deg) rotateX(2deg) translateZ(0); transition: transform 0.55s var(--ease), filter 0.45s var(--ease); filter: drop-shadow(0 14px 22px rgba(7, 20, 38, 0.24)); }
+    .hero-book:hover .book-3d, .hero-book:focus-visible .book-3d, .cat-cover:hover .book-3d, .cat-cover:focus-within .book-3d { transform: rotateY(-24deg) rotateX(3deg) translateY(-14px) translateZ(26px); filter: drop-shadow(0 24px 32px rgba(7, 20, 38, 0.34)); }
+    .book-3d.is-flipped { transform: rotateY(166deg) rotateX(1deg) translateY(-8px) translateZ(20px); }
+    .book-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px 8px 8px 2px; overflow: hidden; }
+    .book-front { transform: translateZ(calc(var(--depth) / 2)); background: linear-gradient(155deg, var(--navy-800), var(--navy-950)); border: 1px solid rgba(200, 162, 74, 0.36); }
+    .book-front::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: linear-gradient(90deg, rgba(7, 20, 38, 0.42) 0%, rgba(7, 20, 38, 0.08) 7%, rgba(255, 255, 255, 0.14) 14%, transparent 34%); }
+    .book-back { transform: rotateY(180deg) translateZ(calc(var(--depth) / 2)); border-radius: 8px 2px 2px 8px; background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-950) 100%); border: 1px solid rgba(200, 162, 74, 0.55); color: var(--ivory-50); padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .book-back-kicker { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold-400); font-weight: 700; }
+    .book-back-title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; color: var(--white); line-height: 1.12; }
+    .book-back-copy { font-size: 0.72rem; line-height: 1.42; color: rgba(253, 251, 247, 0.88); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+    .book-back-meta { border-top: 1px solid rgba(200, 162, 74, 0.35); padding-top: 6px; font-size: 0.64rem; color: var(--gold-200); display: flex; flex-direction: column; gap: 2px; }
+    .book-spine { position: absolute; top: 0; bottom: 0; left: 0; width: var(--depth); transform: rotateY(-90deg) translateZ(calc(var(--depth) / 2)); background: linear-gradient(180deg, var(--navy-800) 0%, var(--navy-950) 100%); border-left: 1px solid rgba(223, 192, 114, 0.45); border-right: 1px solid rgba(7, 20, 38, 0.6); display: flex; align-items: center; justify-content: center; padding: 8px 2px; }
+    .book-spine-text { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-serif); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.8px; color: var(--gold-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 92%; }
+    .book-pages { position: absolute; top: 3px; bottom: 3px; right: 0; width: calc(var(--depth) - 2px); transform: rotateY(90deg) translateZ(calc(var(--depth) / 2 - 1px)); background: repeating-linear-gradient(to bottom, #FCF8EF 0px, #F3EBDA 2px, #E6DAC2 3px); border-top: 1px solid rgba(200, 162, 74, 0.35); border-bottom: 1px solid rgba(200, 162, 74, 0.35); box-shadow: inset 2px 0 5px rgba(7, 20, 38, 0.16); }
+    .capa-slot { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(160deg, var(--navy-900), var(--navy-950)); }
+    .capa-slot img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+    .capa-slot .capa-fallback { position: absolute; inset: 0; z-index: 1; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; color: var(--gold-200); border: 1px solid rgba(200, 162, 74, 0.35); margin: 6px; border-radius: 4px; }
+    .capa-slot .capa-fallback span { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-400); font-weight: 600; }
+    .capa-slot .capa-fallback strong { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; line-height: 1.12; color: var(--ivory-50); }
+    .capa-slot.sem-img img { display: none; }
+
+    .detail-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .detail-layout { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .detail-stage-card { background: radial-gradient(circle at 50% 25%, var(--ivory-50) 0%, var(--studio-wall) 100%); border: 1px solid rgba(200, 162, 74, 0.45); border-radius: var(--r-lg); padding: 26px 20px 20px; box-shadow: var(--shadow-2); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .detail-book-wrap { width: 225px; aspect-ratio: 2 / 3; }
+    .detail-book-wrap .book-3d { --depth: 36px; }
+    .detail-book-wrap .book-back { padding: 20px 18px; }
+    .detail-book-wrap .book-back-title { font-size: 1.28rem; }
+    .detail-book-wrap .book-back-copy { font-size: 0.84rem; -webkit-line-clamp: 9; }
+    .stage-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .stage-hint { font-size: 0.76rem; color: var(--muted); text-align: center; }
+    .detail-price-box { margin: 14px 0; padding: 16px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
+    .detail-price { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--navy-900); }
+    .detail-sinopse { font-size: 0.94rem; line-height: 1.72; color: var(--ink); margin-bottom: 16px; }
+    .fmt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .fmt-btn { min-height: 52px; border: 1px solid var(--line); background: var(--ivory-50); border-radius: 10px; padding: 8px; font-size: 0.82rem; font-weight: 600; color: var(--navy-900); }
+    .fmt-btn.active { border-color: var(--gold-600); background: var(--gold-100); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" data-nav="home">
+        <span class="brand-monogram" id="brand-monogram" aria-hidden="true">SS</span>
+        <div class="brand-text"><strong id="brand-titulo"></strong><span id="brand-subtitulo"></span></div>
+      </button>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button type="button" class="nav-link active" data-v="home" data-nav="home">Início</button>
+        <button type="button" class="nav-link" data-v="explorar" data-nav="explorar">Livros</button>
+        <button type="button" class="nav-link" data-v="autor" data-nav="autor">Autor</button>
+        <button type="button" class="nav-link" data-v="area" data-nav="area">Minha Estante</button>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" data-v="area" data-nav="area" title="Minha Estante" aria-label="Minha Estante">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view-home" class="view-section active">
+    <div class="container">
+      <section class="hero-split">
+        <div class="hero-left">
+          <span id="hero-eyebrow" class="hero-eyebrow"></span>
+          <h1 id="hero-titulo" class="hero-title"></h1>
+          <p id="hero-desc" class="hero-desc"></p>
+          <div class="hero-cta">
+            <button type="button" class="btn-gold" data-nav="explorar">
+              <span id="hero-cta-label">Explorar Livros</span>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" class="btn-ghost-light" data-nav="autor">Autor</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="shelf-stage">
+            <div id="home-shelf" class="hero-books" aria-label="Livros em destaque na estante"></div>
+            <div class="wood-shelf" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+      <section id="home-pillars" class="pillars-strip" aria-label="Destaques editoriais"></section>
+      <section><div class="section-hdr"><div><h2 id="sec-av-titulo"></h2><p id="sec-av-sub"></p></div><button type="button" class="pill" data-nav="explorar">Ver no catálogo</button></div><div id="home-avaliacoes" class="grid-3"></div></section>
+      <section><div class="section-hdr"><div><h2 id="sec-nov-titulo"></h2><p id="sec-nov-sub"></p></div></div><div id="home-novidades" class="grid-3"></div></section>
+      <section><div class="section-hdr"><div><h2 id="sec-evt-titulo"></h2><p id="sec-evt-sub"></p></div></div><div id="home-eventos" class="grid-3"></div></section>
+    </div>
+  </main>
+
+  <section id="view-explorar" class="view-section">
+    <div class="container">
+      <div class="catalog-head-card">
+        <div><span id="cat-eyebrow" class="hero-eyebrow" style="margin-bottom:6px;display:inline-block"></span><h1 id="cat-titulo"></h1><p id="cat-sub"></p></div>
+        <span class="tag" id="cat-contador">0</span>
+      </div>
+      <div class="catalog-controls">
+        <div class="search-box"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca" type="search" placeholder="Buscar por título, coleção ou ISBN..." /></div>
+        <select id="select-colecao" class="select-box" aria-label="Filtrar por coleção"><option value="TODAS">Todas as coleções</option></select>
+        <button type="button" class="btn-secondary" id="btn-limpar-filtros">Limpar</button>
+      </div>
+      <div id="collections-strip" class="chips-row" aria-label="Coleções"></div>
+      <div class="chips-row" aria-label="Filtros de formato">
+        <button type="button" class="pill active" data-filtro="TODOS">Todos</button>
+        <button type="button" class="pill" data-filtro="FISICO">Físico</button>
+        <button type="button" class="pill" data-filtro="PDF">PDF</button>
+        <button type="button" class="pill" data-filtro="COMBO">Físico e PDF</button>
+        <button type="button" class="pill" data-filtro="FAVORITOS">Favoritos</button>
+      </div>
+      <div id="grid-catalogo" class="catalog-grid"></div>
+      <section class="card-box">
+        <h2 style="font-size:1.75rem;margin-bottom:14px">Avaliações</h2>
+        <div id="resumo-avaliacoes" class="reviews-summary"></div>
+        <div id="lista-avaliacoes" style="margin-bottom:14px"></div>
+        <button type="button" class="btn-secondary" id="btn-ver-mais-av" style="display:none;margin-bottom:18px">Ver mais</button>
+        <h3 style="font-size:1.4rem;margin-bottom:4px">Enviar avaliação</h3>
+        <div class="auth-grid">
+          <div class="form-group"><label for="av-livro">Livro</label><select id="av-livro"></select></div>
+          <div class="form-group"><label for="av-nome">Nome</label><input id="av-nome" type="text" /></div>
+        </div>
+        <div class="form-group"><label>Nota</label><select id="av-nota" style="display:none"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select><div id="av-estrelas" class="stars-row" role="radiogroup"></div></div>
+        <div class="form-group"><label for="av-texto">Comentário</label><textarea id="av-texto" rows="2"></textarea></div>
+        <button type="button" class="btn-navy" id="btn-enviar-av">Enviar</button>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-livro" class="view-section">
+    <div class="container">
+      <div class="detail-topbar">
+        <button type="button" class="btn-secondary" id="btn-voltar-detalhe"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Voltar</span></button>
+        <span class="tag" id="det-colecao"></span>
+      </div>
+      <div class="detail-layout">
+        <div class="detail-stage-card">
+          <div class="detail-book-wrap"><div id="det-livro-3d"></div></div>
+          <div class="stage-controls">
+            <button type="button" class="btn-secondary" id="btn-girar-3d"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Girar</span></button>
+            <button type="button" class="btn-navy" id="btn-verso-3d"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg><span>Verso</span></button>
+            <button type="button" class="btn-secondary" id="btn-reset-3d">Frente</button>
+          </div>
+          <p class="stage-hint">Arraste o livro para girar 360° ou use os botões.</p>
+          <p id="det-meta-extra" class="cat-meta" style="text-align:center"></p>
+        </div>
+        <div class="card-box">
+          <h1 id="det-titulo" style="font-size:clamp(2rem,3vw,2.65rem);line-height:1.08"></h1>
+          <p id="det-subtitulo" class="cat-meta" style="font-size:0.95rem;margin-top:4px"></p>
+          <p id="det-isbn" class="cat-meta" style="margin-top:2px"></p>
+          <div class="detail-price-box"><div id="det-formatos" class="fmt-grid"></div><div id="det-preco" class="detail-price"></div><div id="det-frete" class="cat-meta"></div></div>
+          <div id="det-sinopse" class="detail-sinopse"></div>
+          <div id="ck-etapa-1">
+            <div class="form-group"><label for="ck-nome">Nome</label><input id="ck-nome" type="text" /></div>
+            <div class="form-group"><label for="ck-email">E-mail</label><input id="ck-email" type="email" /></div>
+            <div id="ck-end-wrap" class="form-group"><label for="ck-endereco">Endereço de entrega</label><input id="ck-endereco" type="text" /></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn-navy" style="flex:1" id="btn-ir-resumo">Continuar</button><button type="button" class="btn-secondary" id="det-fav">Favoritar</button></div>
+          </div>
+          <div id="ck-etapa-2" style="display:none">
+            <div id="ck-resumo-box" class="feedback-card" style="margin-bottom:12px"></div>
+            <label style="display:flex;gap:8px;font-size:0.84rem;margin-bottom:12px;align-items:center;cursor:pointer"><input id="ck-aceite" type="checkbox" /><span id="ck-aceite-texto"></span></label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-confirmar-pedido">Mercado Pago</button><button type="button" class="btn-secondary" id="btn-voltar-etapa-1">Voltar</button></div>
+          </div>
+          <div id="ck-aguardando" style="display:none" class="feedback-card">
+            <strong id="ck-aguardando-titulo" style="display:block;font-size:1.1rem;color:var(--navy-900)"></strong>
+            <p id="ck-status-texto" class="cat-meta" style="margin:6px 0 12px"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a id="ck-link-mp" class="btn-gold" target="_blank" rel="noopener noreferrer">Checkout</a><button type="button" class="btn-secondary" id="btn-verificar-agora">Verificar</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
     .reviews-summary { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 18px; }
     .rating-big { font-family: var(--font-serif); font-size: 3.3rem; font-weight: 700; color: var(--navy-900); line-height: 1; }
     .stars-row { display: inline-flex; gap: 4px; color: var(--gold-500); flex-wrap: wrap; }
@@ -213,16 +346,6 @@
     .modal-box { background: var(--ivory-50); border: 1px solid rgba(200, 162, 74, 0.55); border-radius: var(--r-lg); max-width: 880px; width: 100%; padding: 26px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-3); }
     .modal-box.narrow { max-width: 540px; }
     .modal-hdr { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .amazon-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
-    .amazon-cover-col { background: var(--studio-wall); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; }
-    .amazon-cover-box { aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; }
-    .amazon-meta-col h2 { font-size: 2rem; line-height: 1.08; }
-    .amazon-price-box { margin: 14px 0; padding: 16px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
-    .amazon-price { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; color: var(--navy-900); }
-    .amazon-sinopse { font-size: 0.9rem; max-height: 170px; overflow-y: auto; margin-bottom: 14px; }
-    .fmt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .fmt-btn { min-height: 52px; border: 1px solid var(--line); background: var(--ivory-50); border-radius: 10px; padding: 8px; font-size: 0.82rem; font-weight: 600; color: var(--navy-900); }
-    .fmt-btn.active { border-color: var(--gold-600); background: var(--gold-100); font-weight: 700; }
 
     .pdf-reader-wrap { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--navy-950); padding: 16px; min-height: 60vh; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; }
     .pdf-canvas-box { position: relative; max-width: 100%; background: var(--white); border-radius: 6px; overflow: hidden; }
@@ -242,7 +365,7 @@
     .mobile-nav { display: none; }
 
     @media (max-width: 1040px) {
-      .hero-split, .pillars-strip, .grid-3, .catalog-controls, .amazon-layout, .autor-grid, .auth-grid, .admin-grid, .reviews-summary { grid-template-columns: 1fr; }
+      .hero-split, .pillars-strip, .grid-3, .catalog-controls, .detail-layout, .autor-grid, .auth-grid, .admin-grid, .reviews-summary { grid-template-columns: 1fr; }
       .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -262,118 +385,6 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
   </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button type="button" class="brand" data-nav="home">
-        <span class="brand-monogram" aria-hidden="true">SS</span>
-        <div class="brand-text">
-          <strong id="brand-titulo">SILVIO SIQUEIRA</strong>
-          <span id="brand-subtitulo">OBRAS &amp; CONSCIÊNCIA</span>
-        </div>
-      </button>
-      <nav class="nav-links" aria-label="Navegação principal">
-        <button type="button" class="nav-link active" data-v="home" data-nav="home">Início</button>
-        <button type="button" class="nav-link" data-v="explorar" data-nav="explorar">Catálogo</button>
-        <button type="button" class="nav-link" data-v="area" data-nav="area">Minha Estante</button>
-        <button type="button" class="nav-link" data-v="autor" data-nav="autor">Sobre</button>
-      </nav>
-      <div class="nav-actions">
-        <button type="button" class="icon-btn" data-v="area" data-nav="area" title="Minha Estante" aria-label="Minha Estante">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="view-home" class="view-section active">
-    <div class="container">
-      <section class="hero-split">
-        <div class="hero-left">
-          <span id="hero-eyebrow" class="hero-eyebrow">LIVROS E ENSINAMENTOS</span>
-          <h1 id="hero-titulo" class="hero-title">Silvio Siqueira — Obras de Luz, Consciência e Saúde</h1>
-          <p id="hero-desc" class="hero-desc">Descubra ensinamentos que unem espiritualidade, saúde integral e expansão da consciência para uma vida plena e longa.</p>
-          <div class="hero-cta">
-            <button type="button" class="btn-gold" data-nav="explorar">
-              <span>Explorar Catálogo</span>
-              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button type="button" class="btn-ghost-light" data-nav="autor">Conheça o Autor</button>
-          </div>
-        </div>
-        <div class="hero-right">
-          <div class="shelf-stage">
-            <div id="home-shelf" class="hero-books" aria-label="Livros em destaque na prateleira"></div>
-            <div class="wood-shelf" aria-hidden="true"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="pillars-strip" aria-label="Essência das obras">
-        <article class="pillar-card">
-          <div class="pillar-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-          <div><h3>Saúde Integral &amp; Natureza</h3><p>Caminhos práticos que unem alimentação natural, equilíbrio emocional e autocura.</p></div>
-        </article>
-        <article class="pillar-card">
-          <div class="pillar-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-          <div><h3>Espiritualidade Aplicada</h3><p>Estudos claros sobre reforma íntima, poder do pensamento e Evangelho no Lar.</p></div>
-        </article>
-        <article class="pillar-card">
-          <div class="pillar-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-          <div><h3>Propósito Social</h3><p>Direitos autorais revertidos em benefício do Lar Espírita Frei Betto de Cristo.</p></div>
-        </article>
-      </section>
-
-      <section>
-        <div class="section-hdr"><div><h2>Leitores que Recomendaram</h2><p>Depoimentos aprovados de quem leu e aplicou os ensinamentos.</p></div><button type="button" class="pill" data-nav="explorar">Ver todas no Catálogo</button></div>
-        <div id="home-avaliacoes" class="grid-3"></div>
-      </section>
-      <section><div class="section-hdr"><div><h2>Novidades do Acervo</h2><p>Lançamentos, novas edições e recados do autor.</p></div></div><div id="home-novidades" class="grid-3"></div></section>
-      <section><div class="section-hdr"><div><h2>Agenda e Encontros</h2><p>Palestras, estudos e transmissões.</p></div></div><div id="home-eventos" class="grid-3"></div></section>
-    </div>
-  </main>
-
-  <section id="view-explorar" class="view-section">
-    <div class="container">
-      <div class="catalog-head-card">
-        <div>
-          <span class="hero-eyebrow" style="margin-bottom:6px;display:inline-block">ACERVO COMPLETO</span>
-          <h1>Catálogo e Coleções</h1>
-          <p>Explore as obras em formato físico, leitura digital em PDF ou Físico e PDF.</p>
-        </div>
-        <span class="tag" id="cat-contador">0 obras</span>
-      </div>
-      <div class="catalog-controls">
-        <div class="search-box"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca" type="search" placeholder="Buscar por título, coleção ou assunto..." /></div>
-        <select id="select-colecao" class="select-box" aria-label="Filtrar por coleção"><option value="TODAS">Todas as coleções</option></select>
-        <button type="button" class="btn-secondary" id="btn-limpar-filtros">Limpar filtros</button>
-      </div>
-      <div id="collections-strip" class="chips-row" aria-label="Coleções"></div>
-      <div class="chips-row" aria-label="Filtros de formato">
-        <button type="button" class="pill active" data-filtro="TODOS">Todos</button>
-        <button type="button" class="pill" data-filtro="FISICO">Físico</button>
-        <button type="button" class="pill" data-filtro="PDF">PDF</button>
-        <button type="button" class="pill" data-filtro="COMBO">Físico e PDF</button>
-        <button type="button" class="pill" data-filtro="FAVORITOS">Favoritos</button>
-      </div>
-      <div id="grid-catalogo" class="catalog-grid"></div>
-      <section class="card-box">
-        <h2 style="font-size:1.75rem;margin-bottom:14px">Avaliações de Leitores</h2>
-        <div id="resumo-avaliacoes" class="reviews-summary"></div>
-        <div id="lista-avaliacoes" style="margin-bottom:14px"></div>
-        <button type="button" class="btn-secondary" id="btn-ver-mais-av" style="display:none;margin-bottom:18px">Ver mais avaliações</button>
-        <h3 style="font-size:1.4rem;margin-bottom:4px">Deixe sua avaliação</h3>
-        <div class="auth-grid">
-          <div class="form-group"><label for="av-livro">Livro *</label><select id="av-livro"></select></div>
-          <div class="form-group"><label for="av-nome">Seu nome *</label><input id="av-nome" type="text" /></div>
-        </div>
-        <div class="form-group"><label>Nota (1 a 5)</label><select id="av-nota" style="display:none"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select><div id="av-estrelas" class="stars-row" role="radiogroup"></div></div>
-        <div class="form-group"><label for="av-texto">Comentário *</label><textarea id="av-texto" rows="2"></textarea></div>
-        <button type="button" class="btn-navy" id="btn-enviar-av">Enviar avaliação</button>
-      </section>
-    </div>
-  </section>
 
   <section id="view-autor" class="view-section">
     <div class="container">
@@ -381,11 +392,11 @@
         <div class="autor-grid">
           <div>
             <div class="autor-foto-wrap"><div id="autor-foto-box" class="autor-foto-frame"></div></div>
-            <div id="autor-thumbs" class="autor-thumbs" aria-label="Galeria de fotos do autor"></div>
+            <div id="autor-thumbs" class="autor-thumbs" aria-label="Galeria do autor"></div>
           </div>
           <div>
-            <span id="autor-cargo" class="tag">Autor &amp; Terapeuta Holístico</span>
-            <h1 id="autor-nome" style="font-size:clamp(2rem,3vw,2.65rem);margin:10px 0 8px;line-height:1.06">Silvio Tadeu de Siqueira</h1>
+            <span id="autor-cargo" class="tag"></span>
+            <h1 id="autor-nome" style="font-size:clamp(2rem,3vw,2.65rem);margin:10px 0 8px;line-height:1.06"></h1>
             <p id="bio-autor" style="color:var(--muted);font-size:0.95rem"></p>
             <blockquote id="citacao-autor" class="autor-quote" style="display:none"></blockquote>
             <div id="redes-sociais" class="chips-row" style="margin-top:18px"></div>
@@ -394,7 +405,7 @@
       </div>
       <div class="auth-grid">
         <div class="card-box"><h2 style="font-size:1.55rem;margin-bottom:10px">Novidades</h2><div id="lista-novidades"></div></div>
-        <div class="card-box"><h2 style="font-size:1.55rem;margin-bottom:10px">Agenda e Eventos</h2><div id="lista-eventos"></div></div>
+        <div class="card-box"><h2 style="font-size:1.55rem;margin-bottom:10px">Eventos</h2><div id="lista-eventos"></div></div>
       </div>
     </div>
   </section>
@@ -408,29 +419,29 @@
         </div>
         <div class="auth-single">
           <div id="box-login" class="card-box">
-            <h2 style="font-size:1.75rem;margin-bottom:14px">Entrar na sua conta</h2>
+            <h2 style="font-size:1.75rem;margin-bottom:14px">Entrar</h2>
             <form id="form-login-leitor" autocomplete="on">
               <div class="form-group"><label for="login-email">E-mail</label><input id="login-email" name="username" type="email" autocomplete="username" /></div>
-              <div class="form-group"><label for="login-senha">Senha</label><div class="pass-wrap"><input id="login-senha" name="password" type="password" autocomplete="current-password" /><button type="button" class="pass-toggle" data-pass="login-senha" aria-label="Mostrar ou ocultar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+              <div class="form-group"><label for="login-senha">Senha</label><div class="pass-wrap"><input id="login-senha" name="password" type="password" autocomplete="current-password" /><button type="button" class="pass-toggle" data-pass="login-senha" aria-label="Alternar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
               <button type="submit" class="btn-navy" style="width:100%" id="btn-login-leitor">Entrar</button>
-              <div style="margin-top:10px;text-align:center"><button type="button" class="btn-secondary" id="btn-abrir-recuperar">Esqueci minha senha</button></div>
+              <div style="margin-top:10px;text-align:center"><button type="button" class="btn-secondary" id="btn-abrir-recuperar">Recuperar senha</button></div>
             </form>
           </div>
           <div id="box-recuperar" class="card-box" style="display:none">
             <h2 style="font-size:1.65rem;margin-bottom:12px">Recuperar senha</h2>
-            <div class="form-group"><label for="rec-email">E-mail cadastrado</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rec-email" type="email" style="flex:1;min-width:160px" /><button type="button" class="btn-secondary" id="btn-enviar-rec">Enviar código</button></div></div>
-            <div class="form-group"><label for="rec-codigo">Código de 6 dígitos</label><input id="rec-codigo" type="text" inputmode="numeric" /></div>
-            <div class="form-group"><label for="rec-senha">Nova senha (mínimo 6 caracteres)</label><input id="rec-senha" type="password" /></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-salvar-rec">Redefinir senha</button><button type="button" class="btn-secondary" id="btn-voltar-login">Voltar</button></div>
+            <div class="form-group"><label for="rec-email">E-mail</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rec-email" type="email" style="flex:1;min-width:160px" /><button type="button" class="btn-secondary" id="btn-enviar-rec">Enviar código</button></div></div>
+            <div class="form-group"><label for="rec-codigo">Código</label><input id="rec-codigo" type="text" inputmode="numeric" /></div>
+            <div class="form-group"><label for="rec-senha">Nova senha</label><input id="rec-senha" type="password" /></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-salvar-rec">Redefinir</button><button type="button" class="btn-secondary" id="btn-voltar-login">Voltar</button></div>
           </div>
           <div id="box-cadastro" class="card-box" style="display:none">
-            <h2 style="font-size:1.75rem;margin-bottom:14px">Criar conta em 3 passos</h2>
-            <div class="form-group"><label for="cad-nome">1. Nome completo</label><input id="cad-nome" type="text" /></div>
+            <h2 style="font-size:1.75rem;margin-bottom:14px">Criar conta</h2>
+            <div class="form-group"><label for="cad-nome">Nome completo</label><input id="cad-nome" type="text" /></div>
             <div class="form-group"><label for="cad-email">E-mail</label><input id="cad-email" type="email" /></div>
-            <div class="form-group"><label for="cad-codigo">2. Código de verificação</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cad-codigo" type="text" inputmode="numeric" placeholder="6 dígitos" style="flex:1;min-width:140px" /><button type="button" class="btn-secondary" id="btn-enviar-codigo">Enviar código</button></div></div>
-            <div class="form-group"><label for="cad-senha">3. Senha (mínimo 6 caracteres)</label><div class="pass-wrap"><input id="cad-senha" type="password" /><button type="button" class="pass-toggle" data-pass="cad-senha" aria-label="Mostrar ou ocultar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-            <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:16px;align-items:center;cursor:pointer"><input id="cad-promo" type="checkbox" checked /><span>Receber lançamentos e novidades por e-mail</span></label>
-            <button type="button" class="btn-gold" style="width:100%" id="btn-registrar-leitor">Cadastrar e entrar</button>
+            <div class="form-group"><label for="cad-codigo">Código</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cad-codigo" type="text" inputmode="numeric" style="flex:1;min-width:140px" /><button type="button" class="btn-secondary" id="btn-enviar-codigo">Enviar código</button></div></div>
+            <div class="form-group"><label for="cad-senha">Senha</label><div class="pass-wrap"><input id="cad-senha" type="password" /><button type="button" class="pass-toggle" data-pass="cad-senha" aria-label="Alternar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+            <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:16px;align-items:center;cursor:pointer"><input id="cad-promo" type="checkbox" checked /><span>Novidades por e-mail</span></label>
+            <button type="button" class="btn-gold" style="width:100%" id="btn-registrar-leitor">Cadastrar</button>
           </div>
         </div>
       </div>
@@ -438,50 +449,50 @@
       <div id="painel-logado" style="display:none;flex-direction:column;gap:22px">
         <div class="profile-hero">
           <div style="display:flex;align-items:center;gap:14px"><div id="perfil-avatar" class="avatar-init" style="width:54px;height:54px;font-size:1.45rem">L</div><div><span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold-400);font-weight:700">Minha Estante</span><h2 id="leitor-nome" style="font-size:2rem;color:var(--white);line-height:1.06"></h2></div></div>
-          <button type="button" class="btn-secondary" id="btn-sair-leitor">Sair da conta</button>
+          <button type="button" class="btn-secondary" id="btn-sair-leitor">Sair</button>
         </div>
         <div id="perfil-resumo" class="stats-4"></div>
         <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-          <div><span class="tag">Ritmo de leitura</span><h3 style="font-size:1.4rem;margin-top:6px">Meta diária: <span id="meta-paginas-label">15</span> páginas/dia</h3><p id="meta-previsao" class="cat-meta"></p></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="meta-paginas-input" type="number" min="1" max="500" value="15" style="width:92px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><button type="button" class="btn-navy" id="btn-salvar-meta">Salvar meta</button></div>
+          <div><span class="tag">Meta</span><h3 style="font-size:1.4rem;margin-top:6px"><span id="meta-paginas-label">15</span> pág./dia</h3><p id="meta-previsao" class="cat-meta"></p></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="meta-paginas-input" type="number" min="1" max="500" value="15" style="width:92px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><button type="button" class="btn-navy" id="btn-salvar-meta">Salvar</button></div>
         </div>
         <div id="continuar-lendo" class="card-box" style="display:none"></div>
         <div class="user-tabs" role="tablist">
-          <button type="button" class="pill active" data-utab="estante">Minha Estante</button>
+          <button type="button" class="pill active" data-utab="estante">Estante</button>
           <button type="button" class="pill" data-utab="favoritos">Favoritos <span class="pill-count" id="count-favs">0</span></button>
-          <button type="button" class="pill" data-utab="pedidos">Meus Pedidos</button>
-          <button type="button" class="pill" data-utab="dados">Dados &amp; Conta</button>
-          <button type="button" class="pill" data-utab="atendimento">Atendimento &amp; LGPD</button>
+          <button type="button" class="pill" data-utab="pedidos">Pedidos</button>
+          <button type="button" class="pill" data-utab="dados">Dados</button>
+          <button type="button" class="pill" data-utab="atendimento">Atendimento</button>
         </div>
         <div id="utab-estante">
           <div class="chips-row" style="margin-bottom:16px"><button type="button" class="pill active" data-efiltro="TODOS">Todos</button><button type="button" class="pill" data-efiltro="LENDO">Lendo</button><button type="button" class="pill" data-efiltro="CONCLUIDO">Concluídos</button></div>
           <div id="grid-estante" class="catalog-grid"></div>
           <div id="leitor-box" class="card-box" style="display:none;margin-top:20px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><strong id="leitor-livro-titulo" style="font-family:var(--font-serif);font-size:1.55rem"></strong><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="leitor-pag" type="number" min="0" placeholder="Página atual" style="width:128px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><button type="button" class="btn-gold" id="btn-salvar-leitura">Salvar progresso</button><button type="button" class="btn-navy" id="btn-abrir-pdf-box" style="display:none">Abrir PDF</button><button type="button" class="btn-secondary" id="btn-fechar-leitor">Fechar</button></div></div>
-            <div class="form-group"><label for="leitor-nota">Minha anotação de leitura</label><textarea id="leitor-nota" rows="2"></textarea></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><strong id="leitor-livro-titulo" style="font-family:var(--font-serif);font-size:1.55rem"></strong><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="leitor-pag" type="number" min="0" style="width:128px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px" /><button type="button" class="btn-gold" id="btn-salvar-leitura">Salvar</button><button type="button" class="btn-navy" id="btn-abrir-pdf-box" style="display:none">PDF</button><button type="button" class="btn-secondary" id="btn-fechar-leitor">Fechar</button></div></div>
+            <div class="form-group"><label for="leitor-nota">Anotação</label><textarea id="leitor-nota" rows="2"></textarea></div>
             <p id="leitor-aviso" class="cat-meta"></p>
           </div>
         </div>
         <div id="utab-favoritos" style="display:none"><div id="grid-favoritos" class="catalog-grid"></div></div>
-        <div id="utab-pedidos" style="display:none"><div class="card-box"><h3 style="font-size:1.55rem;margin-bottom:10px">Histórico de Pedidos</h3><div id="lista-pedidos-usuario"></div></div></div>
+        <div id="utab-pedidos" style="display:none"><div class="card-box"><h3 style="font-size:1.55rem;margin-bottom:10px">Pedidos</h3><div id="lista-pedidos-usuario"></div></div></div>
         <div id="utab-dados" style="display:none">
           <div class="card-box" style="max-width:740px">
-            <h3 style="font-size:1.55rem;margin-bottom:14px">Dados Cadastrais, Endereço &amp; Segurança</h3>
-            <div class="auth-grid"><div class="form-group"><label for="usr-nome">Nome completo</label><input id="usr-nome" type="text" /></div><div class="form-group"><label for="usr-email">E-mail atual</label><input id="usr-email" type="email" disabled style="opacity:0.7" /></div></div>
+            <h3 style="font-size:1.55rem;margin-bottom:14px">Dados e conta</h3>
+            <div class="auth-grid"><div class="form-group"><label for="usr-nome">Nome</label><input id="usr-nome" type="text" /></div><div class="form-group"><label for="usr-email">E-mail</label><input id="usr-email" type="email" disabled style="opacity:0.7" /></div></div>
             <div class="auth-grid"><div class="form-group"><label for="usr-tel">Telefone</label><input id="usr-tel" type="tel" /></div><div class="form-group"><label for="usr-cep">CEP</label><input id="usr-cep" type="text" /></div></div>
-            <div class="auth-grid"><div class="form-group"><label for="usr-cidade">Cidade / UF</label><input id="usr-cidade" type="text" /></div><div class="form-group"><label for="usr-endereco">Endereço completo</label><input id="usr-endereco" type="text" /></div></div>
-            <div class="auth-grid"><div class="form-group"><label for="usr-novo-email">Alterar e-mail (opcional)</label><input id="usr-novo-email" type="email" /></div><div class="form-group"><label for="usr-nova-senha">Nova senha (opcional, mín. 6)</label><input id="usr-nova-senha" type="password" /></div></div>
-            <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:16px;align-items:center;cursor:pointer"><input id="pref-promo" type="checkbox" /><span>Receber lançamentos e novidades por e-mail</span></label>
-            <button type="button" class="btn-gold" style="width:100%" id="btn-salvar-dados">Salvar dados e conta</button>
+            <div class="auth-grid"><div class="form-group"><label for="usr-cidade">Cidade / UF</label><input id="usr-cidade" type="text" /></div><div class="form-group"><label for="usr-endereco">Endereço</label><input id="usr-endereco" type="text" /></div></div>
+            <div class="auth-grid"><div class="form-group"><label for="usr-novo-email">Novo e-mail</label><input id="usr-novo-email" type="email" /></div><div class="form-group"><label for="usr-nova-senha">Nova senha</label><input id="usr-nova-senha" type="password" /></div></div>
+            <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:16px;align-items:center;cursor:pointer"><input id="pref-promo" type="checkbox" /><span>Novidades por e-mail</span></label>
+            <button type="button" class="btn-gold" style="width:100%" id="btn-salvar-dados">Salvar</button>
           </div>
         </div>
         <div id="utab-atendimento" style="display:none">
           <div class="card-box" style="max-width:740px">
-            <h3 style="font-size:1.55rem;margin-bottom:10px">Fale conosco, Solicitações &amp; LGPD</h3>
-            <div class="form-group"><label for="at-tipo">Tipo de solicitação</label><select id="at-tipo"><option value="FALE_CONOSCO">Fale conosco</option><option value="COMPROVANTE">Pedir comprovante</option><option value="CANCELAMENTO">Solicitar cancelamento</option><option value="REEMBOLSO">Solicitar reembolso</option><option value="PEDIR_DADOS">Solicitar meus dados (LGPD)</option><option value="EXCLUIR_CONTA">Excluir minha conta</option></select></div>
-            <div class="form-group"><label for="at-pedido">ID do pedido (se aplicável)</label><input id="at-pedido" type="text" placeholder="PED-..." /></div>
+            <h3 style="font-size:1.55rem;margin-bottom:10px">Atendimento &amp; LGPD</h3>
+            <div class="form-group"><label for="at-tipo">Tipo</label><select id="at-tipo"><option value="FALE_CONOSCO">Contato</option><option value="COMPROVANTE">Comprovante</option><option value="CANCELAMENTO">Cancelamento</option><option value="REEMBOLSO">Reembolso</option><option value="PEDIR_DADOS">Dados (LGPD)</option><option value="EXCLUIR_CONTA">Excluir conta</option></select></div>
+            <div class="form-group"><label for="at-pedido">Pedido</label><input id="at-pedido" type="text" /></div>
             <div class="form-group"><label for="at-msg">Mensagem</label><textarea id="at-msg" rows="3"></textarea></div>
-            <button type="button" class="btn-navy" id="btn-enviar-atendimento">Enviar e gerar protocolo</button>
+            <button type="button" class="btn-navy" id="btn-enviar-atendimento">Enviar</button>
             <div id="at-resultado"></div>
           </div>
         </div>
@@ -493,114 +504,90 @@
     <div class="container">
       <div id="adm-login" class="card-box auth-single">
         <span class="tag">Área do autor</span>
-        <h2 style="font-size:1.85rem;margin:8px 0 14px">Painel do Autor</h2>
-        <div class="form-group"><label for="adm-senha">Senha do autor</label><div class="pass-wrap"><input id="adm-senha" type="password" autocomplete="current-password" /><button type="button" class="pass-toggle" data-pass="adm-senha" aria-label="Mostrar ou ocultar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-        <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:14px;align-items:center;cursor:pointer"><input id="adm-lembrar" type="checkbox" /><span>Manter conectado por 30 dias</span></label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-login-admin">Entrar</button><button type="button" class="btn-secondary" id="btn-rec-admin">Recuperar senha</button></div>
+        <h2 style="font-size:1.85rem;margin:8px 0 14px">Painel</h2>
+        <div class="form-group"><label for="adm-senha">Senha</label><div class="pass-wrap"><input id="adm-senha" type="password" autocomplete="current-password" /><button type="button" class="pass-toggle" data-pass="adm-senha" aria-label="Alternar senha"><svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <label style="display:flex;gap:8px;font-size:0.86rem;margin-bottom:14px;align-items:center;cursor:pointer"><input id="adm-lembrar" type="checkbox" /><span>Manter conectado</span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-login-admin">Entrar</button><button type="button" class="btn-secondary" id="btn-rec-admin">Recuperar</button></div>
       </div>
       <div id="adm-painel" style="display:none;flex-direction:column;gap:20px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <div><span class="tag">Gestão editorial</span><h2 style="font-size:2rem;margin-top:4px">Painel do Autor</h2></div>
+          <div><span class="tag">Gestão</span><h2 style="font-size:2rem;margin-top:4px">Painel do Autor</h2></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-secondary" id="btn-atualizar-stats">Atualizar</button><button type="button" class="btn-secondary" id="btn-novo-livro">Novo livro</button><button type="button" class="btn-navy" id="btn-sair-admin">Sair</button></div>
         </div>
         <div class="user-tabs" role="tablist">
-          <button type="button" class="pill active" data-atab="livros">Livros &amp; Estoque</button>
-          <button type="button" class="pill" data-atab="pedidos">Vendas &amp; Ações</button>
-          <button type="button" class="pill" data-atab="conteudo">Textos, Fotos &amp; Agenda</button>
-          <button type="button" class="pill" data-atab="stats">Relatórios &amp; Logs</button>
+          <button type="button" class="pill active" data-atab="livros">Livros</button>
+          <button type="button" class="pill" data-atab="pedidos">Vendas</button>
+          <button type="button" class="pill" data-atab="conteudo">Conteúdo</button>
+          <button type="button" class="pill" data-atab="stats">Relatórios</button>
         </div>
         <div id="atab-livros" class="admin-grid">
           <div id="adm-form-card" class="card-box">
-            <h3 id="adm-form-titulo" style="font-size:1.55rem;margin-bottom:12px">Cadastrar livro</h3>
+            <h3 id="adm-form-titulo" style="font-size:1.55rem;margin-bottom:12px">Livro</h3>
             <input type="hidden" id="f-id" />
             <div id="f-dropzone" class="dropzone">
-              <div class="dropzone-preview"><img id="f-capa-preview" alt="Prévia da capa" style="display:none" /><span id="f-capa-placeholder" class="cat-meta" style="text-align:center;padding:4px">Sem capa</span></div>
-              <div style="display:flex;flex-direction:column;gap:8px"><span id="f-capa-status" class="cat-meta">Arraste uma imagem ou escolha do aparelho.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn-navy" style="cursor:pointer"><span>Escolher foto</span><input id="f-capa-arquivo" type="file" accept="image/*" style="display:none" /></label><button type="button" class="btn-secondary" id="btn-limpar-capa">Limpar</button></div></div>
+              <div class="dropzone-preview"><img id="f-capa-preview" alt="" style="display:none" /><span id="f-capa-placeholder" class="cat-meta" style="text-align:center;padding:4px">SVG</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px"><span id="f-capa-status" class="cat-meta"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn-navy" style="cursor:pointer"><span>Capa</span><input id="f-capa-arquivo" type="file" accept="image/*" style="display:none" /></label><button type="button" class="btn-secondary" id="btn-limpar-capa">Limpar</button></div></div>
             </div>
-            <div class="form-group"><label for="f-capa-url">URL direta da capa</label><input id="f-capa-url" type="url" /></div>
-            <div class="form-group"><label for="f-pdf-id">ID do PDF privado no Drive</label><input id="f-pdf-id" type="text" /></div>
-            <div class="form-group"><label for="f-titulo">Título *</label><input id="f-titulo" type="text" /></div>
+            <div class="form-group"><label for="f-capa-url">URL da capa</label><input id="f-capa-url" type="url" /></div>
+            <div class="form-group"><label for="f-pdf-id">ID do PDF</label><input id="f-pdf-id" type="text" /></div>
+            <div class="form-group"><label for="f-titulo">Título</label><input id="f-titulo" type="text" /></div>
             <div class="form-group"><label for="f-subtitulo">Subtítulo</label><input id="f-subtitulo" type="text" /></div>
             <div class="auth-grid" style="gap:10px"><div class="form-group"><label for="f-isbn">ISBN</label><input id="f-isbn" type="text" /></div><div class="form-group"><label for="f-colecao">Coleção</label><input id="f-colecao" type="text" /></div></div>
             <div class="form-group"><label for="f-formato">Formato</label><select id="f-formato"><option value="AMBOS">AMBOS</option><option value="FISICO">FISICO</option><option value="PDF">PDF</option></select></div>
-            <div class="form-group"><label>Preços (Físico / PDF / Combo)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><input id="f-pf" type="number" step="0.01" placeholder="Físico" /><input id="f-pp" type="number" step="0.01" placeholder="PDF" /><input id="f-pc" type="number" step="0.01" placeholder="Combo" /></div></div>
-            <div class="auth-grid" style="gap:10px"><div class="form-group"><label for="f-estoque">Estoque físico</label><input id="f-estoque" type="number" min="0" value="0" /></div><div class="form-group"><label for="f-pags">Total de páginas</label><input id="f-pags" type="number" min="1" value="300" /></div></div>
-            <div class="auth-grid" style="gap:10px"><div class="form-group"><label for="f-dias">Dias de acesso PDF</label><input id="f-dias" type="number" min="1" value="15" /></div><div class="form-group"><label for="f-destaque">Destaque Home</label><select id="f-destaque"><option value="NAO">NAO</option><option value="SIM">SIM</option></select></div></div>
+            <div class="form-group"><label>Preços</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><input id="f-pf" type="number" step="0.01" /><input id="f-pp" type="number" step="0.01" /><input id="f-pc" type="number" step="0.01" /></div></div>
+            <div class="auth-grid" style="gap:10px"><div class="form-group"><label for="f-estoque">Estoque</label><input id="f-estoque" type="number" min="0" value="0" /></div><div class="form-group"><label for="f-pags">Páginas</label><input id="f-pags" type="number" min="1" value="300" /></div></div>
+            <div class="auth-grid" style="gap:10px"><div class="form-group"><label for="f-dias">Dias PDF</label><input id="f-dias" type="number" min="1" value="15" /></div><div class="form-group"><label for="f-destaque">Destaque</label><select id="f-destaque"><option value="NAO">NAO</option><option value="SIM">SIM</option></select></div></div>
             <div class="form-group"><label for="f-sinopse">Sinopse</label><textarea id="f-sinopse" rows="3"></textarea></div>
-            <button type="button" class="btn-gold" style="width:100%" id="btn-salvar-obra">Salvar livro</button>
+            <button type="button" class="btn-gold" style="width:100%" id="btn-salvar-obra">Salvar</button>
           </div>
-          <div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h3 style="font-size:1.55rem">Acervo e Estoque</h3><input id="adm-busca" type="search" placeholder="Filtrar livros..." style="max-width:220px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px" /></div><div id="adm-lista"></div></div>
+          <div class="card-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h3 style="font-size:1.55rem">Acervo</h3><input id="adm-busca" type="search" style="max-width:220px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px" /></div><div id="adm-lista"></div></div>
         </div>
         <div id="atab-pedidos" style="display:none" class="card-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-            <h3 style="font-size:1.55rem">Vendas, Devoluções &amp; Acessos</h3>
+            <h3 style="font-size:1.55rem">Pedidos</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="adm-filtro-status" class="select-box"><option value="TODOS">Todos</option><option value="PAGO">Pagos</option><option value="PENDENTE">Pendentes</option><option value="ESTORNADO">Estornados</option><option value="CANCELADO">Cancelados</option></select>
-              <button type="button" class="btn-secondary" id="btn-exportar-csv">Exportar CSV</button>
+              <select id="adm-filtro-status" class="select-box"><option value="TODOS">TODOS</option><option value="PAGO">PAGO</option><option value="PENDENTE">PENDENTE</option><option value="ESTORNADO">ESTORNADO</option><option value="CANCELADO">CANCELADO</option></select>
+              <button type="button" class="btn-secondary" id="btn-exportar-csv">CSV</button>
             </div>
           </div>
           <div id="adm-lista-pedidos"></div>
         </div>
         <div id="atab-conteudo" style="display:none" class="auth-grid">
           <div class="card-box">
-            <h3 style="font-size:1.55rem;margin-bottom:12px">Textos, Fotos &amp; Dados do Vendedor</h3>
-            <div class="form-group"><label for="cfg-chave">Configuração</label><select id="cfg-chave"><option value="BIO_AUTOR">Biografia do autor</option><option value="CITACAO_AUTOR">Citação do autor</option><option value="FOTO_AUTOR_URL">Fotos do autor (URLs)</option><option value="VENDEDOR_NOME">Nome do vendedor</option><option value="VENDEDOR_DOC">CPF/CNPJ</option><option value="VENDEDOR_ENDERECO">Endereço do vendedor</option><option value="VENDEDOR_CONTATO">Contato do vendedor</option><option value="REEMBOLSO_TEXTO">Regras de reembolso</option></select></div>
+            <h3 style="font-size:1.55rem;margin-bottom:12px">Configurações</h3>
+            <div class="form-group"><label for="cfg-chave">Chave</label><select id="cfg-chave"><option value="BIO_AUTOR">BIO_AUTOR</option><option value="CITACAO_AUTOR">CITACAO_AUTOR</option><option value="FOTO_AUTOR_URL">FOTO_AUTOR_URL</option><option value="VENDEDOR_NOME">VENDEDOR_NOME</option><option value="VENDEDOR_DOC">VENDEDOR_DOC</option><option value="VENDEDOR_ENDERECO">VENDEDOR_ENDERECO</option><option value="VENDEDOR_CONTATO">VENDEDOR_CONTATO</option><option value="REEMBOLSO_TEXTO">REEMBOLSO_TEXTO</option></select></div>
             <div class="form-group"><label for="cfg-valor">Valor</label><textarea id="cfg-valor" rows="3"></textarea></div>
-            <button type="button" class="btn-gold" id="btn-salvar-cfg">Salvar configuração</button>
+            <button type="button" class="btn-gold" id="btn-salvar-cfg">Salvar</button>
           </div>
           <div class="card-box">
-            <h3 style="font-size:1.55rem;margin-bottom:12px">Publicar Novidade</h3>
+            <h3 style="font-size:1.55rem;margin-bottom:12px">Novidade</h3>
             <div class="form-group"><label for="nov-titulo">Título</label><input id="nov-titulo" type="text" /></div>
             <div class="form-group"><label for="nov-resumo">Resumo</label><textarea id="nov-resumo" rows="2"></textarea></div>
-            <button type="button" class="btn-navy" id="btn-salvar-nov">Publicar novidade</button>
+            <button type="button" class="btn-navy" id="btn-salvar-nov">Publicar</button>
           </div>
         </div>
         <div id="atab-stats" style="display:none;flex-direction:column;gap:20px">
           <div id="adm-kpis" class="stats-4"></div>
           <div class="auth-grid">
-            <div class="card-box"><h3 style="font-size:1.45rem;margin-bottom:10px">Últimos Acessos</h3><div id="adm-ultimos-acessos"></div></div>
-            <div class="card-box"><h3 style="font-size:1.45rem;margin-bottom:10px">Últimos Erros &amp; Segurança</h3><div id="adm-ultimos-erros"></div></div>
+            <div class="card-box"><h3 style="font-size:1.45rem;margin-bottom:10px">Acessos</h3><div id="adm-ultimos-acessos"></div></div>
+            <div class="card-box"><h3 style="font-size:1.45rem;margin-bottom:10px">Erros &amp; Segurança</h3><div id="adm-ultimos-erros"></div></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <div id="modal-livro" class="modal" role="dialog" aria-modal="true" aria-labelledby="amz-titulo">
-    <div class="modal-box">
-      <div class="modal-hdr"><span class="tag" id="amz-colecao">OBRA</span><button type="button" class="icon-btn" id="btn-fechar-amz" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-      <div class="amazon-layout">
-        <div class="amazon-cover-col"><div id="amz-capa" class="amazon-cover-box"></div><p id="amz-meta-extra" class="cat-meta" style="text-align:center;margin-top:12px"></p></div>
-        <div class="amazon-meta-col">
-          <h2 id="amz-titulo"></h2>
-          <p id="amz-subtitulo" class="cat-meta" style="font-size:0.9rem;margin-top:4px"></p>
-          <p id="amz-isbn" class="cat-meta" style="margin-top:2px"></p>
-          <div class="amazon-price-box"><div id="amz-formatos" class="fmt-grid"></div><div id="amz-preco" class="amazon-price"></div><div id="amz-frete" class="cat-meta"></div></div>
-          <div id="amz-sinopse" class="amazon-sinopse"></div>
-          <div id="ck-etapa-1">
-            <div class="form-group"><label for="ck-nome">Seu nome *</label><input id="ck-nome" type="text" /></div>
-            <div class="form-group"><label for="ck-email">Seu e-mail *</label><input id="ck-email" type="email" /></div>
-            <div id="ck-end-wrap" class="form-group"><label for="ck-endereco">Endereço completo para entrega *</label><input id="ck-endereco" type="text" /></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn-navy" style="flex:1" id="btn-ir-resumo">Revisar resumo</button><button type="button" class="btn-secondary" id="amz-fav">Favoritar</button></div>
-          </div>
-          <div id="ck-etapa-2" style="display:none">
-            <div id="ck-resumo-box" class="feedback-card" style="margin-bottom:12px"></div>
-            <label style="display:flex;gap:8px;font-size:0.84rem;margin-bottom:12px;align-items:center;cursor:pointer"><input id="ck-aceite" type="checkbox" /><span>Li e aceito os termos, privacidade e regras de reembolso.</span></label>
-            <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn-gold" style="flex:1" id="btn-confirmar-pedido">Pagar com Mercado Pago</button><button type="button" class="btn-secondary" id="btn-voltar-etapa-1">Voltar</button></div>
-          </div>
-          <div id="ck-aguardando" style="display:none" class="feedback-card">
-            <strong style="display:block;font-size:1.1rem;color:var(--navy-900)">Aguardando confirmação do pagamento</strong>
-            <p id="ck-status-texto" class="cat-meta" style="margin:6px 0 12px"></p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><a id="ck-link-mp" class="btn-gold" target="_blank" rel="noopener noreferrer">Abrir checkout</a><button type="button" class="btn-secondary" id="btn-verificar-agora">Verificar agora</button></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="modal-pdf" class="modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-titulo">
     <div class="modal-box">
-      <div class="modal-hdr"><h3 id="pdf-modal-titulo" style="font-size:1.55rem">Leitura digital</h3><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn-secondary" id="btn-pdf-prev">Anterior</button><span id="pdf-page-info" class="cat-meta">1 / 1</span><button type="button" class="btn-secondary" id="btn-pdf-next">Próxima</button><button type="button" class="icon-btn" id="btn-fechar-pdf" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></div>
+      <div class="modal-hdr">
+        <h3 id="pdf-modal-titulo" style="font-size:1.55rem">Leitura</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn-secondary" id="btn-pdf-prev">Anterior</button>
+          <span id="pdf-page-info" class="cat-meta">1 / 1</span>
+          <button type="button" class="btn-secondary" id="btn-pdf-next">Próxima</button>
+          <button type="button" class="icon-btn" id="btn-fechar-pdf" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
+      </div>
       <div class="pdf-reader-wrap" oncontextmenu="return false">
         <div class="pdf-canvas-box"><canvas id="pdf-canvas"></canvas><div id="pdf-watermark" class="pdf-watermark"></div></div>
         <p id="pdf-status-msg" class="cat-meta" style="color:var(--gold-200)"></p>
@@ -617,13 +604,13 @@
 
   <nav class="mobile-nav" aria-label="Navegação mobile">
     <button type="button" class="active" data-v="home" data-nav="home"><svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Início</span></button>
-    <button type="button" data-v="explorar" data-nav="explorar"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Catálogo</span></button>
+    <button type="button" data-v="explorar" data-nav="explorar"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Livros</span></button>
+    <button type="button" data-v="autor" data-nav="autor"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Autor</span></button>
     <button type="button" data-v="area" data-nav="area"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Estante</span></button>
-    <button type="button" data-v="autor" data-nav="autor"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Sobre</span></button>
   </nav>
 
   <footer class="footer">
-    <p id="footer-texto">Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo</p>
+    <p id="footer-texto"></p>
     <div class="footer-links">
       <button type="button" id="btn-abrir-priv">Privacidade</button>
       <button type="button" data-nav="admin">Área do autor</button>
@@ -631,305 +618,6 @@
   </footer>
 
   <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
-  <script>
-    (function () {
-      'use strict';
-
-      const API_URL = 'https://script.google.com/macros/s/AKfycbx5ZV7sSfhCYF65p9NEQKIL_RXujkDNHXH4Op2Wgl9ZDkZMDnJmnFslk-K6l2eRvhsE/exec';
-      const CACHE_KEY = 'ss_vitrine_cache_v5';
-      const CACHE_TTL_MS = 5 * 60 * 1000;
-      const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-      const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-      const st = {
-        livros: [], livrosAdmin: [], pedidosAdmin: [], estanteTemp: [], perfilUsuario: null,
-        favoritos: lerJsonLocal('ss_favs_anon', []),
-        metaPaginasDia: Number(localStorage.getItem('ss_meta_dia') || 15) || 15,
-        estanteFiltro: 'TODOS', novidades: [], eventos: [], avaliacoes: [], config: {},
-        filtro: 'TODOS', colecao: 'TODAS', busca: '', admBusca: '', admStatusFiltro: 'TODOS', reviewLimit: 4,
-        modalLivro: null, modalFmt: 'PDF', pedidoAtual: null, pollTimer: null,
-        leituraAtual: null, capaBase64: '', capaCarregando: false,
-        telaAtual: 'home', admToken: sessionStorage.getItem('ss_adm') || localStorage.getItem('ss_adm_30d') || '',
-        usrToken: localStorage.getItem('ss_usr') || '',
-        statsCarregadas: false, autorTimer: null, autorIdx: 0,
-        pdfDoc: null, pdfPageNum: 1, pdfTotalPages: 1, pdfWatermarkEmail: ''
-      };
-
-      function lerJsonLocal(chave, padrao) {
-        try { const v = JSON.parse(localStorage.getItem(chave) || 'null'); return Array.isArray(v) ? v : padrao; } catch (_) { return padrao; }
-      }
-      function chaveFavsConta(email) {
-        const e = String(email || (st.perfilUsuario && st.perfilUsuario.email) || '').trim().toLowerCase();
-        return e ? 'ss_favs_' + e : 'ss_favs_anon';
-      }
-      function salvarFavsConta() {
-        try { localStorage.setItem(chaveFavsConta(), JSON.stringify(st.favoritos)); } catch (_) {}
-      }
-
-      const $ = id => document.getElementById(id);
-      const onId = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
-      const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v ?? ''; };
-      const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      const num = v => { const n = Number(String(v ?? '0').replace(/R\$/gi, '').replace(/\s+/g, '').replace(/\.(?=\d{3}(,|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-      const moeda = v => 'R$ ' + num(v).toFixed(2).replace('.', ',');
-      const normUrl = u => { const s = String(u || '').trim(); if (!s) return ''; if (s.includes('drive.google.com')) { const m = s.match(/[?&]id=([a-zA-Z0-9_-]+)/) || s.match(/\/d\/([a-zA-Z0-9_-]+)/); if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`; } return s; };
-      const safeUrl = u => { try { const p = new URL(normUrl(u), location.origin); return p.protocol === 'https:' || p.protocol === 'http:'; } catch (_) { return false; } };
-      const inicial = n => (String(n || 'L').trim().charAt(0) || 'L').toUpperCase();
-      const tipoAparelho = () => (window.innerWidth <= 780 ? 'celular' : (window.innerWidth <= 1040 ? 'tablet' : 'computador'));
-      const isFav = id => st.favoritos.includes(String(id || '').trim());
-      const cfg = (k, d) => (st.config && st.config[k] !== undefined && String(st.config[k]).trim() !== '') ? String(st.config[k]).trim() : d;
-
-      function mensagemAmigavel(erroBruto) {
-        const cod = 'ATD-' + Math.abs(String(erroBruto || 'ERR').split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0) % 9000 + 1000);
-        const low = String(erroBruto || '').toLowerCase();
-        if (low.includes('login') || low.includes('leitura digital') || low.includes('sessão')) {
-          return { texto: 'Entre na sua conta para continuar.', codigo: cod };
-        }
-        if (low.includes('estoque')) {
-          return { texto: 'Exemplar físico indisponível no momento.', codigo: cod };
-        }
-        return { texto: 'Não foi possível concluir agora. Tente novamente.', codigo: cod };
-      }
-
-      const estrelaSvg = filled => `<svg class="ico ${filled ? 'ico-fill' : ''}" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-      const coracaoSvg = () => `<svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
-
-      function toast(msg) {
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = String(msg || '');
-        const wrap = $('toast-wrap');
-        if (wrap) { wrap.appendChild(el); setTimeout(() => el.remove(), 4200); }
-      }
-
-      async function comEstadoBotao(btn, texto, fn) {
-        if (!btn || btn.dataset.busy === '1') return;
-        const original = btn.innerHTML;
-        btn.dataset.busy = '1'; btn.classList.add('is-loading'); btn.textContent = texto;
-        try { return await fn(); } finally { btn.dataset.busy = '0'; btn.classList.remove('is-loading'); btn.innerHTML = original; }
-      }
-
-      function capaHtml(l) {
-        const u = normUrl(l.Capa_URL), ok = safeUrl(u);
-        return `<div class="capa-slot ${ok ? '' : 'sem-img'}"><div class="capa-fallback"><span>${esc(l.Colecao || 'Obra')}</span><strong>${esc(l.Titulo || '')}</strong></div>${ok ? `<img src="${esc(u)}" alt="${esc(l.Titulo || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</div>`;
-      }
-
-      function registrarAcesso(evento, tela) {
-        try {
-          const body = { acao: 'registrarAcesso', evento: evento || 'visita', tela: tela || st.telaAtual, aparelho: tipoAparelho() };
-          if (st.usrToken) body.userToken = st.usrToken;
-          fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {});
-        } catch (_) {}
-      }
-
-      function reportarErro(acaoOrigem, mensagem) {
-        try {
-          if (['registrarErro', 'registrarAcesso'].includes(acaoOrigem)) return;
-          fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'registrarErro', origem: 'site', acaoOrigem: String(acaoOrigem || '').slice(0, 60), tela: st.telaAtual, mensagem: String(mensagem || 'Erro').slice(0, 400), navegador: (navigator.userAgent || '').slice(0, 180) }) }).catch(() => {});
-        } catch (_) {}
-      }
-
-      async function post(payload) {
-        const acaoNome = String((payload && payload.acao) || '');
-        const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 25000);
-        try {
-          const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', signal: ctrl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ aparelho: tipoAparelho() }, payload)) });
-          const data = JSON.parse(await r.text());
-          if (!data.ok && data.erro && !['loginAdmin', 'loginConta', 'verificarSessaoAdmin'].includes(acaoNome)) reportarErro('api:' + acaoNome, data.erro);
-          return data;
-        } catch (_) {
-          const m = mensagemAmigavel('rede');
-          return { ok: false, erro: `${m.texto} (${m.codigo})` };
-        } finally { clearTimeout(tid); }
-      }
-
-      function showView(v, pushHist) {
-        const alvo = $('view-' + v) || $('view-home');
-        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-        alvo.classList.add('active');
-        const id = alvo.id.replace('view-', ''); st.telaAtual = id;
-        document.querySelectorAll('.nav-link, .mobile-nav button, .nav-actions .icon-btn').forEach(b => b.classList.toggle('active', b.dataset.v === id));
-        try {
-          if (pushHist !== false) history.pushState({ view: id }, '', '#' + id);
-          else history.replaceState({ view: id }, '', '#' + id);
-        } catch (_) {}
-        registrarAcesso('tela aberta', id);
-        if (id === 'admin' && st.admToken) { listarAdmin(); carregarEstatisticasAdmin(); carregarPedidosAdmin(); }
-        if (id === 'area' && st.usrToken) carregarBiblioteca();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      window.addEventListener('popstate', e => {
-        const v = (e.state && e.state.view) || location.hash.replace('#', '') || 'home';
-        showView(v, false);
-      });
-
-      function aplicarConfig() {
-        document.title = cfg('TITULO_SITE', 'Silvio Siqueira — Obras & Consciência');
-        setTxt('brand-titulo', cfg('MARCA_TITULO', 'SILVIO SIQUEIRA'));
-        setTxt('brand-subtitulo', cfg('SUBTITULO_MARCA', 'OBRAS & CONSCIÊNCIA'));
-        setTxt('hero-eyebrow', cfg('HERO_EYEBROW', 'LIVROS E ENSINAMENTOS'));
-        setTxt('hero-titulo', cfg('HERO_TITULO', 'Silvio Siqueira — Obras de Luz, Consciência e Saúde'));
-        setTxt('hero-desc', cfg('HERO_DESCRICAO', 'Descubra ensinamentos que unem espiritualidade, saúde integral e expansão da consciência para uma vida plena e longa.'));
-        setTxt('autor-cargo', cfg('AUTOR_CARGO', 'Autor & Terapeuta Holístico'));
-        setTxt('autor-nome', cfg('AUTOR_NOME', 'Silvio Tadeu de Siqueira'));
-        setTxt('bio-autor', cfg('BIO_AUTOR', 'Terapeuta holístico há mais de 30 anos em Santos/SP.'));
-        const cit = cfg('CITACAO_AUTOR', ''), citEl = $('citacao-autor');
-        if (citEl) { if (cit) { citEl.style.display = 'block'; citEl.textContent = `“${cit.replace(/^["“]|["”]$/g, '')}”`; } else citEl.style.display = 'none'; }
-        setTxt('footer-texto', cfg('TEXTO_RODAPE', 'Todos os direitos autorais e renda revertidos em benefício do Lar Espírita Frei Betto de Cristo'));
-        const vendNome = cfg('VENDEDOR_NOME', 'Silvio Tadeu de Siqueira');
-        const vendDoc = cfg('VENDEDOR_DOC', 'A informar');
-        const vendEnd = cfg('VENDEDOR_ENDERECO', 'Santos/SP');
-        const vendCont = cfg('VENDEDOR_CONTATO', 'silviotsiqueira@gmail.com');
-        const reemb = cfg('REEMBOLSO_TEXTO', 'Direito de arrependimento em até 7 dias corridos para compras físicas conforme CDC.');
-        $('priv-conteudo').innerHTML = `
-          <p><strong>Vendedor:</strong> ${esc(vendNome)} · Doc: ${esc(vendDoc)} · ${esc(vendEnd)} · Contato: ${esc(vendCont)}</p>
-          <p style="margin-top:10px"><strong>Privacidade:</strong> Registramos eventos técnicos de navegação, data/hora, aparelho e e-mail quando conectado. Senhas, códigos e tokens nunca são gravados em texto.</p>
-          <p style="margin-top:10px"><strong>Reembolso e Prazo:</strong> ${esc(reemb)}</p>
-        `;
-      }
-
-      function renderSkeletons() {
-        const shelf = $('home-shelf'); if (shelf) shelf.innerHTML = Array.from({ length: 4 }, () => `<div class="hero-book"><div class="skel" style="width:100%;height:100%"></div></div>`).join('');
-        const grid = $('grid-catalogo'); if (grid) grid.innerHTML = Array.from({ length: 4 }, () => `<div class="skel" style="aspect-ratio:2/3.5"></div>`).join('');
-      }
-
-      function renderHome() {
-        const shelf = st.livros.slice(0, 4);
-        $('home-shelf').innerHTML = shelf.length ? shelf.map(l => `<div class="hero-book" data-open-livro="${esc(l.ID_Livro)}"><div class="book-3d">${capaHtml(l)}</div></div>`).join('') : '';
-        $('home-avaliacoes').innerHTML = st.avaliacoes.length ? st.avaliacoes.slice(0, 3).map(a => { const liv = st.livros.find(x => x.ID_Livro === a.ID_Livro); const nota = Math.max(1, Math.min(5, Number(a.Nota_Estrelas) || 5)); return `<article class="editorial-card"><div style="display:flex;align-items:center;gap:12px"><div class="avatar-init">${inicial(a.Nome_Leitor)}</div><div><strong>${esc(a.Nome_Leitor)}</strong><div class="cat-meta">${esc(liv ? liv.Titulo : '')}</div></div></div><div class="stars-row">${Array.from({ length: 5 }, (_, i) => estrelaSvg(i < nota)).join('')}</div><p>${esc(a.Comentario || '')}</p></article>`; }).join('') : `<div class="state-box">Ainda não há avaliações publicadas.</div>`;
-        $('home-novidades').innerHTML = st.novidades.length ? st.novidades.slice(0, 3).map(n => `<article class="editorial-card"><span class="tag">${esc(n.Data || n.Tag || 'Novidade')}</span><h3>${esc(n.Titulo)}</h3><p>${esc(n.Resumo || '')}</p></article>`).join('') : `<div class="state-box">Nenhuma novidade publicada no momento.</div>`;
-        $('home-eventos').innerHTML = st.eventos.length ? st.eventos.slice(0, 3).map(e => `<article class="editorial-card"><span class="tag">${esc(e.Data_Evento || 'Agenda')}</span><h3>${esc(e.Titulo)}</h3><p>${esc(e.Local_ou_Link || e.Descricao || '')}</p></article>`).join('') : `<div class="state-box">Nenhum evento agendado no momento.</div>`;
-      }
-
-      function renderColecoes() {
-        const contagens = new Map(); st.livros.forEach(l => { const c = String(l.Colecao || '').trim(); if (c) contagens.set(c, (contagens.get(c) || 0) + 1); });
-        const cols = [...contagens.keys()], sel = $('select-colecao');
-        if (sel) { sel.innerHTML = `<option value="TODAS">Todas as coleções (${st.livros.length})</option>` + cols.map(c => `<option value="${esc(c)}">${esc(c)} (${contagens.get(c)})</option>`).join(''); sel.value = st.colecao; }
-        const strip = $('collections-strip');
-        if (strip) strip.innerHTML = `<button type="button" class="pill ${st.colecao === 'TODAS' ? 'active' : ''}" data-col="TODAS">Todas <span class="pill-count">${st.livros.length}</span></button>` + cols.map(c => `<button type="button" class="pill ${st.colecao === c ? 'active' : ''}" data-col="${esc(c)}">${esc(c)} <span class="pill-count">${contagens.get(c)}</span></button>`).join('');
-        const avSel = $('av-livro');
-        if (avSel) { const cur = avSel.value; avSel.innerHTML = '<option value="">Selecione uma obra</option>' + st.livros.map(l => `<option value="${esc(l.ID_Livro)}">${esc(l.Titulo)}</option>`).join(''); if (cur && st.livros.some(l => l.ID_Livro === cur)) avSel.value = cur; }
-      }
-
-      function renderCatalogo() {
-        renderColecoes();
-        const lista = st.livros.filter(l => (!st.busca || String(l.Titulo).toLowerCase().includes(st.busca) || String(l.Colecao || '').toLowerCase().includes(st.busca) || String(l.ISBN || '').toLowerCase().includes(st.busca) || String(l.Sinopse || '').toLowerCase().includes(st.busca)) && (st.colecao === 'TODAS' || String(l.Colecao || '').toLowerCase() === st.colecao.toLowerCase()) && (st.filtro === 'FAVORITOS' ? isFav(l.ID_Livro) : (st.filtro === 'TODOS' || String(l.Formato_Venda || '').toUpperCase() === st.filtro || String(l.Formato_Venda || '').toUpperCase() === 'AMBOS')));
-        setTxt('cat-contador', `${lista.length} ${lista.length === 1 ? 'obra' : 'obras'}`);
-        const grid = $('grid-catalogo');
-        if (!lista.length) { grid.innerHTML = `<div class="state-box" style="grid-column:1/-1">Nenhuma obra encontrada para este filtro.</div>`; return; }
-        grid.innerHTML = lista.map(l => { const preco = num(l.Preco_PDF) || num(l.Preco_Fisico) || num(l.Preco_Combo), fav = isFav(l.ID_Livro), fmt = String(l.Formato_Venda || 'AMBOS').toUpperCase() === 'AMBOS' ? 'Físico e PDF' : String(l.Formato_Venda || 'PDF'), est = num(l.Estoque_Fisico), dias = num(l.Dias_Acesso_PDF) || 15; return `<article class="cat-card"><div class="cat-cover" data-open-livro="${esc(l.ID_Livro)}"><button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" data-fav="${esc(l.ID_Livro)}" aria-label="Favoritar">${coracaoSvg()}</button><div class="book-3d">${capaHtml(l)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="tag">${esc(fmt)}</span><span class="tag">${dias} dias PDF</span>${est > 0 ? `<span class="tag ok">${est} un.</span>` : ''}</div><h3>${esc(l.Titulo)}</h3><div class="cat-meta">${esc(l.Colecao || '')}</div>${l.Sinopse ? `<p class="cat-sinopse">${esc(l.Sinopse)}</p>` : ''}<div class="cat-price">${moeda(preco)}</div><div class="cat-actions"><button type="button" class="btn-mini" data-open-livro="${esc(l.ID_Livro)}">Ver e comprar</button></div></article>`; }).join('');
-      }
-
-      function renderEstrelasInput() { const nota = Number(($('av-nota') && $('av-nota').value) || 5), box = $('av-estrelas'); if (box) box.innerHTML = Array.from({ length: 5 }, (_, i) => `<button type="button" class="star-pick ${i + 1 <= nota ? 'active' : ''}" data-nota="${i + 1}" aria-label="${i + 1} estrelas">${estrelaSvg(i + 1 <= nota)}</button>`).join(''); }
-      function renderAvaliacoes() {
-        const total = st.avaliacoes.length, soma = st.avaliacoes.reduce((acc, a) => acc + (Number(a.Nota_Estrelas) || 5), 0), media = total ? (soma / total).toFixed(1) : '0.0';
-        const counts = [5, 4, 3, 2, 1].map(n => ({ n, c: st.avaliacoes.filter(a => (Number(a.Nota_Estrelas) || 5) === n).length }));
-        $('resumo-avaliacoes').innerHTML = `<div><div class="rating-big">${media}</div><div class="stars-row">${Array.from({ length: 5 }, (_, i) => estrelaSvg(i < Math.round(Number(media)))).join('')}</div><div class="cat-meta">${total} ${total === 1 ? 'avaliação' : 'avaliações'}</div></div><div>${counts.map(x => `<div class="bar-row"><span>${x.n}</span><div class="bar-track"><div class="bar-fill" style="width:${total ? Math.round((x.c / total) * 100) : 0}%"></div></div><span>${x.c}</span></div>`).join('')}</div>`;
-        const el = $('lista-avaliacoes'); if (!total) { el.innerHTML = `<div class="state-box">Seja o primeiro leitor a deixar uma avaliação.</div>`; $('btn-ver-mais-av').style.display = 'none'; return; }
-        el.innerHTML = st.avaliacoes.slice(0, st.reviewLimit).map(a => { const liv = st.livros.find(x => x.ID_Livro === a.ID_Livro), nota = Math.max(1, Math.min(5, Number(a.Nota_Estrelas) || 5)); return `<div class="review-card"><div class="avatar-init">${inicial(a.Nome_Leitor)}</div><div style="flex:1;min-width:0"><strong>${esc(a.Nome_Leitor)}</strong> <span class="cat-meta">${liv ? '· ' + esc(liv.Titulo) : ''}</span><div class="stars-row" style="margin:4px 0">${Array.from({ length: 5 }, (_, i) => estrelaSvg(i < nota)).join('')}</div><p class="cat-meta" style="color:var(--ink)">${esc(a.Comentario || '')}</p></div></div>`; }).join('');
-        $('btn-ver-mais-av').style.display = total > st.reviewLimit ? 'inline-flex' : 'none';
-      }
-
-      function renderAutor() {
-        if (st.autorTimer) { clearInterval(st.autorTimer); st.autorTimer = null; }
-        const fotos = String(cfg('FOTO_AUTOR_URL', '')).split(',').map(s => s.trim()).filter(safeUrl), box = $('autor-foto-box'), thumbs = $('autor-thumbs');
-        if (fotos.length) {
-          st.autorIdx = 0; box.innerHTML = fotos.map((u, i) => `<img src="${esc(normUrl(u))}" alt="Foto do autor ${i + 1}" class="${i === 0 ? 'is-active' : ''}" loading="lazy">`).join('');
-          thumbs.innerHTML = fotos.map((u, i) => `<button type="button" class="autor-thumb ${i === 0 ? 'is-active' : ''}" data-at-foto="${i}" aria-label="Ver foto ${i + 1}"><img src="${esc(normUrl(u))}" alt=""></button>`).join('');
-          if (fotos.length > 1) st.autorTimer = setInterval(() => { if (!document.hidden && box.offsetParent) ativarFotoAutor(st.autorIdx + 1); }, 5200);
-        } else { box.innerHTML = `<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--gold-400)"><svg class="ico" style="width:48px;height:48px" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`; thumbs.innerHTML = ''; }
-        const email = cfg('REDE_EMAIL', 'silviotsiqueira@gmail.com');
-        const redes = [['YouTube', cfg('REDE_YOUTUBE', '')], ['Instagram', cfg('REDE_INSTAGRAM', '')], ['Site', cfg('REDE_SITE', '')], ['E-mail', 'mailto:' + email]].filter(([, u]) => u && (u.startsWith('mailto:') || safeUrl(u)));
-        $('redes-sociais').innerHTML = redes.map(([n, u]) => `<a class="pill" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join('');
-        $('lista-novidades').innerHTML = st.novidades.length ? st.novidades.map(n => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${esc(n.Titulo)}</strong> <span class="cat-meta">${esc(n.Data || '')}</span><p class="cat-meta">${esc(n.Resumo || '')}</p></div>`).join('') : `<div class="state-box">Sem novidades no momento.</div>`;
-        $('lista-eventos').innerHTML = st.eventos.length ? st.eventos.map(e => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${esc(e.Titulo)}</strong><p class="cat-meta">${esc(e.Data_Evento || '')} ${e.Hora ? '· ' + esc(e.Hora) : ''} ${e.Local_ou_Link ? '· ' + esc(e.Local_ou_Link) : ''}</p></div>`).join('') : `<div class="state-box">Sem eventos agendados no momento.</div>`;
-      }
-
-      function ativarFotoAutor(idx) { const imgs = [...document.querySelectorAll('#autor-foto-box img')]; if (!imgs.length) return; st.autorIdx = ((idx % imgs.length) + imgs.length) % imgs.length; imgs.forEach((im, i) => im.classList.toggle('is-active', i === st.autorIdx)); document.querySelectorAll('#autor-thumbs .autor-thumb').forEach((b, i) => b.classList.toggle('is-active', i === st.autorIdx)); }
-      function opcoesFormatoLivro(l) { const fmt = String(l.Formato_Venda || 'AMBOS').toUpperCase(), ops = []; if (fmt !== 'FISICO') ops.push({ id: 'PDF', label: 'PDF', p: num(l.Preco_PDF) }); if (fmt !== 'PDF') ops.push({ id: 'FISICO', label: 'Físico', p: num(l.Preco_Fisico) }); if (fmt === 'AMBOS') ops.push({ id: 'COMBO', label: 'Físico e PDF', p: num(l.Preco_Combo) }); return ops.length ? ops : [{ id: 'PDF', label: 'PDF', p: num(l.Preco_PDF) }]; }
-
-      function pararPollingPedido() { if (st.pollTimer) { clearInterval(st.pollTimer); st.pollTimer = null; } }
-
-      function abrirModalLivro(id) {
-        pararPollingPedido();
-        const l = st.livros.find(x => x.ID_Livro === id); if (!l) return;
-        st.modalLivro = l; st.pedidoAtual = null;
-        const ops = opcoesFormatoLivro(l); st.modalFmt = ops[0].id;
-        setTxt('amz-colecao', l.Colecao || 'OBRA'); $('amz-capa').innerHTML = `<div class="book-3d">${capaHtml(l)}</div>`; setTxt('amz-titulo', l.Titulo); setTxt('amz-subtitulo', l.Subtitulo || '');
-        setTxt('amz-isbn', l.ISBN ? `ISBN: ${l.ISBN}` : '');
-        const est = num(l.Estoque_Fisico), dias = num(l.Dias_Acesso_PDF) || 15;
-        setTxt('amz-meta-extra', `${num(l.Total_Paginas) || 300} pág. · ${dias} dias de acesso PDF${est > 0 ? ` · ${est} em estoque` : ''}`);
-        setTxt('amz-sinopse', l.Sinopse || 'Sinopse não informada.');
-        $('amz-formatos').innerHTML = ops.map(o => `<button type="button" class="fmt-btn ${o.id === st.modalFmt ? 'active' : ''}" data-mfmt="${o.id}">${esc(o.label)}<br>${moeda(o.p)}</button>`).join('');
-        $('amz-fav').textContent = isFav(l.ID_Livro) ? 'Nos favoritos' : 'Favoritar';
-        if (st.perfilUsuario) { $('ck-nome').value = st.perfilUsuario.nome || ''; $('ck-email').value = st.perfilUsuario.email || ''; $('ck-endereco').value = [st.perfilUsuario.endereco, st.perfilUsuario.cidadeUf, st.perfilUsuario.cep ? 'CEP ' + st.perfilUsuario.cep : ''].filter(Boolean).join(' - '); }
-        $('ck-etapa-1').style.display = 'block'; $('ck-etapa-2').style.display = 'none'; $('ck-aguardando').style.display = 'none'; $('ck-aceite').checked = false;
-        atualizarPrecoModal(); $('modal-livro').classList.add('open');
-      }
-
-      function atualizarPrecoModal() {
-        const l = st.modalLivro; if (!l) return;
-        const pdf = st.modalFmt === 'PDF'; $('ck-end-wrap').style.display = pdf ? 'none' : 'block';
-        const p = st.modalFmt === 'FISICO' ? num(l.Preco_Fisico) : st.modalFmt === 'COMBO' ? num(l.Preco_Combo) : num(l.Preco_PDF);
-        const fr = pdf ? 0 : (num(st.config.FRETE_FIXO_FALLBACK) || 18);
-        setTxt('amz-preco', moeda(p + fr));
-        setTxt('amz-frete', pdf ? `Leitura digital por ${num(l.Dias_Acesso_PDF) || 15} dias (login obrigatório)` : `Inclui frete fixo de ${moeda(fr)}`);
-      }
-
-      function carregarPdfJs_() {
-        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-        return new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = PDFJS_CDN;
-          s.onload = () => {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-            resolve(window.pdfjsLib);
-          };
-          s.onerror = () => reject(new Error('Leitor PDF indisponível.'));
-          document.head.appendChild(s);
-        });
-      }
-
-      async function renderPdfPage_(numPag) {
-        if (!st.pdfDoc) return;
-        st.pdfPageNum = Math.max(1, Math.min(st.pdfTotalPages, numPag));
-        const page = await st.pdfDoc.getPage(st.pdfPageNum);
-        const viewport = page.getViewport({ scale: window.innerWidth <= 780 ? 1.05 : 1.35 });
-        const canvas = $('pdf-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = viewport.width; canvas.height = viewport.height;
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        setTxt('pdf-page-info', `${st.pdfPageNum} / ${st.pdfTotalPages}`);
-        setTxt('pdf-watermark', st.pdfWatermarkEmail || 'Leitura protegida');
-      }
-
-      async function abrirPdfPrivadoModal(item) {
-        if (!st.usrToken) return toast('Entre na sua conta para abrir o PDF.');
-        setTxt('pdf-modal-titulo', item.Titulo || 'Leitura digital');
-        setTxt('pdf-status-msg', 'Carregando leitura protegida...');
-        $('modal-pdf').classList.add('open');
-        try {
-          const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 30000);
-          const r = await fetch(`${API_URL}?acao=pdf_bytes&userToken=${encodeURIComponent(st.usrToken)}&idPedido=${encodeURIComponent(item.ID_Pedido)}`, { signal: ctrl.signal });
-          clearTimeout(tid);
-          const data = JSON.parse(await r.text());
-          if (!data.ok || !data.base64) { setTxt('pdf-status-msg', data.erro || 'Acesso digital indisponível.'); return; }
-          const pdfjsLib = await carregarPdfJs_();
-          const bin = atob(data.base64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          st.pdfWatermarkEmail = data.email || '';
-          st.pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
-          st.pdfTotalPages = st.pdfDoc.numPages || 1;
-          setTxt('pdf-status-msg', data.expiraEm ? `Acesso válido até ${data.expiraEm}. Download desativado.` : 'Download desativado.');
-          await renderPdfPage_(item.Pagina_Atual || 1);
-        } catch (_) {
-          setTxt('pdf-status-msg', 'Não foi possível carregar o PDF agora.');
-        }
-      }
-
-      function fecharPdfModal() { pararPollingPedido(); $('modal-pdf').classList.remove('open'); st.pdfDoc = null; }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
